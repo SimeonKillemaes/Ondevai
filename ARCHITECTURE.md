@@ -87,8 +87,9 @@ OndeVai/
 | Continente till | A **simulated till** page (`/till`), clearly labelled "Continente till – simulation", where a store, the request code, the card number and the amount are entered. It creates a `till_transactions` row. | No access to Continente's real systems. The rest of the app treats the result exactly like a real till confirmation. |
 | Helper without a card | Enters the amount by hand; the request is marked "not verified, no points". | Receipt photo upload is postponed: Render's free file system is not persistent. |
 | Money | Never handled by the app; repayment is confirmed by both users. | As in the specification (MB Way or cash outside the platform). |
-| Request life cycle | `open → accepted → bought → delivered → closed`, plus `expired` and `cancelled`. Transitions only through `RequestService`. | One place that enforces the rules. |
+| Request life cycle | `open → accepted → bought → delivered → closed`, plus `expired` and `cancelled`. Transitions only through `RequestService`. A request can also be cancelled by the system (`open → cancelled`) when it loses its last visibility; this also goes through `RequestService`. | One place that enforces the rules. |
 | Expiry | Checked when requests are read (`deadline < now()` and status `open` → `expired`). | No cron job needed on the free host. |
+| Leaving a group | `GroupService::leave()` runs in one database transaction: remove the membership, hand over the admin role (longest-standing member, ties by lowest user id) or delete the group, unlink the leaver's open requests and cancel those with no visibility left (`cancel_reason = no_visibility_left`). | Either everything happens or nothing does; no half-left groups. |
 | Points | `points_ledger` table (one row per credit). Balance = sum. | Auditable and easy to test. |
 | Time zone | Stored as `timestamptz`, shown in Europe/Lisbon. | |
 | Language of the UI | English | Course language. |
@@ -106,7 +107,7 @@ OndeVai/
 - Prepared statements only; no string-built SQL.
 - Escape all output (`htmlspecialchars` via `e()`).
 - CSRF token on every form; session cookie `HttpOnly`, `SameSite=Lax`, `Secure` in production.
-- Authorization checks in controllers: only the requester can edit/cancel their request; only the accepted helper sees the exact address; only group members see group-only requests.
+- Authorization checks in controllers: only the requester can edit/cancel their request; only the accepted helper sees the exact address; only group members see group-only requests; the requester and the accepted helper always keep access to their own request.
 - Secrets only in environment variables.
 
 ## 7. Environments

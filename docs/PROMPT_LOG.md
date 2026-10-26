@@ -189,3 +189,42 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-10-26 14:51 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Update the documents only, no code. Show me the changes before saving.
+>
+> docs/PLAN.md: remove all target dates from the steps table (remove the date column) and any other dates, except the deadline and demo week at the top.
+> SPEC.md: add a new MVP user story under Groups:
+> US-27 Leave a group. As a member, I want to leave a group so that I no longer see or share its requests.
+> A member can leave a group from the group page, after a confirmation.
+> If the admin leaves, the longest-standing remaining member becomes admin; if no members remain, the group is deleted.
+> Open requests of the leaver that were shared with that group are no longer shown to it; if such a request has no visibility left, it is cancelled and the requester sees a message.
+> Requests already accepted are not affected.
+> After leaving, the user no longer sees the group’s requests (also not via a direct URL).
+> Check whether ARCHITECTURE.md or docs/PLAN.md (data tables) need a change for this, and propose it.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-26 14:58 · Claude Code
+
+**Prompt**
+> go with everything
+
+**Result:** Docs only: removed target dates from PLAN.md, added US-27 Leave a group to SPEC.md, and updated data tables (visible_to_all, cancel_reason, cascades) and ARCHITECTURE.md (system cancel, GroupService::leave, access rule) to match.
+
+---
+
+## 2026-10-26 15:01 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

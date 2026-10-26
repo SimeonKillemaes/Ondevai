@@ -113,6 +113,14 @@ As a helper, I want points after a verified delivery.
 **US-23 Join a public group** (Should, in MVP if time allows)
 - Search public groups by name and join them.
 
+**US-27 Leave a group**
+As a member, I want to leave a group so that I no longer see or share its requests.
+- A member can leave a group from the group page, after a confirmation.
+- If the admin leaves, the longest-standing remaining member becomes admin; if no members remain, the group is deleted.
+- Open requests of the leaver that were shared with that group are no longer shown to it; if such a request has no visibility left, it is cancelled and the requester sees a message.
+- Requests already accepted are not affected.
+- After leaving, the user no longer sees the group's requests (also not via a direct URL).
+
 ## 4. Not in the MVP
 
 Chat (US-15), helper cancelling an accepted request (US-21), report button (US-26), urgent / first-help / streak bonuses, levels and badges, group leaderboard, notifications, reuse of lists, admin approval, catalogue prices, receipt photo upload, real payments, real Continente integration, native apps.
