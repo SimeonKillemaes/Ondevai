@@ -18,7 +18,7 @@ Every account can act in every role.
 ### Accounts
 **US-01 Register and log in**
 As a user, I want to register and log in so that my requests and help are linked to my profile.
-- Registration needs name, email (unique), password, street address + postcode, and "my usual Continente" (chosen from the store list).
+- Registration needs name, email (unique), password (minimum 5 characters), street address + postcode, and "my usual Continente" (chosen from the store list).
 - The address is converted to coordinates when saved; if it cannot be found, the user is told and the usual Continente is used as their location.
 - The street address is shown only to the helper who accepted that user's request.
 - Address and usual Continente can be changed on the profile page.
