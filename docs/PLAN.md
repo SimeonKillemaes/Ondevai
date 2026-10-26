@@ -44,7 +44,7 @@
 
 | Table | Key attributes | Keys |
 |---|---|---|
-| users | name, email, password_hash, address, lat/lng, card_number (optional), phone | PK id |
+| users | name, email, password_hash, address, postcode, lat/lng (from geocoding, may be empty), home_store_id, card_number (optional), phone | PK id, FK home_store_id → stores |
 | stores | name, format (Hiper/Modelo/Bom Dia), address, lat/lng | PK id |
 | requests | requester_id, deadline, status, visibility (open/groups), estimated_total, created_at | PK id, FK requester_id → users |
 | request_items | request_id, name, quantity, rule (alternative_ok / only_this), state (open/bought/alternative/skipped) | PK id, FK request_id → requests |
@@ -64,8 +64,8 @@
 | # | Step | Output | Target date |
 |---|---|---|---|
 | 0 | **Set-up:** install Git, PHP 8.3, Composer, PostgreSQL (or Docker), VS Code + Claude Code; create GitHub repo; Render and Neon accounts | Empty repo with folder structure, prompt-logging hook working | 26–28 Oct |
-| 1 | **Walking skeleton online:** a "Hello OndeVai" page connected to Neon, deployed on Render | Public URL works from day one | 29 Oct |
-| 2 | **Write before prompting:** `ARCHITECTURE.md` (stack, layers, folder structure), `SPEC.md` (MVP user stories + acceptance criteria from Assignment 1), `CLAUDE.md` (project rules) | Three documents committed | 30 Oct |
+| 1 | **Write before prompting:** `ARCHITECTURE.md` (stack, layers, folder structure), `SPEC.md` (MVP user stories + acceptance criteria from Assignment 1), `CLAUDE.md` (project rules) | Three documents committed | 26–28 Oct |
+| 2 | **Walking skeleton online:** a "Hello OndeVai" page connected to Neon, deployed on Render, built with Claude Code following `CLAUDE.md` | Public URL works from day one | 29 Oct |
 | 3 | **Data tables:** final schema with PKs/FKs, `schema.sql`, `seed.sql` with realistic data (Fernanda, Inês, Matosinhos stores), ER diagram | Database running locally and on Neon | 31 Oct – 1 Nov |
 | 4 | **Flow 1 – Accounts:** register, log in, log out, profile with optional card | Tests + manual check + commit | 2 Nov |
 | 5 | **Flow 2 – Requests:** create request, my requests, status, expiry | Tests + manual check + commit | 3–4 Nov |

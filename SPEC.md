@@ -1,0 +1,132 @@
+# OndeVai – MVP specification
+
+Based on the user stories of Assignment 1 (Product Specification Report). Story IDs are kept from Assignment 1 so every feature can be traced back. Only the stories marked **MVP** are built in Assignment 2.
+
+## 1. Goal of the MVP
+
+Prove the core value end to end with real data: **a requester posts a Continente shopping list, a neighbour who is going anyway accepts it, shops, pays at the (simulated) till, delivers, is repaid and earns verified points.** Trusted groups limit who sees a request.
+
+## 2. Roles
+
+- **Requester:** posts shopping requests.
+- **Helper:** accepts and delivers requests.
+- **Group admin:** creates a group.
+Every account can act in every role.
+
+## 3. User stories in the MVP
+
+### Accounts
+**US-01 Register and log in**
+As a user, I want to register and log in so that my requests and help are linked to my profile.
+- Registration needs name, email (unique), password, street address + postcode, and "my usual Continente" (chosen from the store list).
+- The address is converted to coordinates when saved; if it cannot be found, the user is told and the usual Continente is used as their location.
+- The street address is shown only to the helper who accepted that user's request.
+- Address and usual Continente can be changed on the profile page.
+- Wrong email or password shows one generic error message.
+- All pages except landing, register and log in require login.
+- Log out ends the session.
+
+**US-11 Link Cartão Continente** (optional)
+As a helper, I want to link my Cartão Continente so that I can earn points.
+- 13-digit card number and a phone number; one card per account, one account per card.
+- The card can be removed again.
+
+### Requests
+**US-02 / US-03 Shopping list with a rule per item**
+As a requester, I want to post a list with a rule per item so that nobody has to wait for my answer in the store.
+- At least 1 item; each item has a name, a quantity (≥ 1) and a rule: *alternative is fine* (default) or *only this one*.
+
+**US-04 Stores and deadline**
+As a requester, I want to choose one or more Continente stores and a deadline.
+- At least one store; stores apply to the whole list.
+- Deadline must be in the future and at most 7 days ahead.
+- An estimated total (€) is entered by the requester.
+
+**US-05 Visibility**
+As a requester, I want to choose who can see my request.
+- *Everyone nearby* and/or one or more of my groups; at least one choice.
+- A group-only request is never shown to non-members (also not via a direct URL).
+
+**US-06 Expiry**
+As a requester, I want my request to disappear at the deadline.
+- An open request whose deadline has passed gets status *expired* and disappears from all feeds.
+
+**US-14 Status of my request**
+As a requester, I want to see the status of my request and the verified amount.
+- Timeline: open → accepted → bought → delivered → closed (or expired / cancelled).
+- The amount shows "verified by Continente" when it comes from the till.
+
+**US-22 Cancel** (Should, in MVP)
+- The requester can cancel only while the request is *open*.
+
+### Helping
+**US-07 / US-08 Feed and detail**
+As a helper, I want to browse requests and see the full list before accepting.
+- The helper chooses the Continente store they are going to (default: their usual Continente).
+- Two tabs: *My groups* and *All open requests*; both show only requests that allow the chosen store, sorted by distance from that store to the requester's home.
+- Only open, unexpired requests of other users.
+- Card shows stores, deadline, item count, estimated total, distance from the store (e.g. "1.2 km from Continente Matosinhos") and requester rating; never the exact address.
+- Detail shows all items with their rules.
+
+**US-09 Accept the whole list**
+- Only the whole list can be accepted; one helper per request.
+- If two helpers accept at the same time, only the first succeeds; the second sees a message.
+- After accepting: the helper sees the requester's address and the request code.
+
+**US-10 In-store checklist**
+- Each item can be marked *bought*, *alternative taken* (only if allowed) or *skipped*.
+- Every item must be handled before checkout.
+
+**US-12 Simulated Continente till**
+As a helper with a linked card, I want my purchase verified at the till.
+- The till page (labelled as a simulation) takes store, request code, card number and amount.
+- It only accepts a store allowed by the request, a valid code of an accepted request, and the card of the accepted helper.
+- On success the request becomes *bought* with a verified amount.
+
+**US-13 Without a card**
+- A helper without a linked card enters the amount by hand; the request becomes *bought*, marked "not verified, no points".
+
+### Closing
+**US-16 Delivered and repaid**
+- Helper marks *delivered*; requester confirms "paid and received"; helper confirms "payment received"; then status *closed*.
+
+**US-17 Points**
+As a helper, I want points after a verified delivery.
+- 100 points per closed request, only if: the amount is till-verified, the amount is ≥ €10, the same requester–helper pair has fewer than 5 rewarded deliveries this calendar month, and the helper has fewer than 5 rewarded deliveries this week (Monday–Sunday).
+- Points are stored in the points ledger; 100 points = €1 discount.
+
+**US-20 Rewards page** (Should, in MVP)
+- Shows balance in points and in euros, and the list of credited deliveries.
+
+**US-25 Mutual rating** (Should, in MVP)
+- After *closed*, each side can rate the other once (1–5 stars, optional comment).
+- Average rating and count are shown on request cards and profiles.
+
+### Groups
+**US-18 Create a group**
+- Name and type (*private* or *public*) required; the creator becomes admin and member.
+- A private group gets a random invite code / link.
+
+**US-19 Join with an invite link**
+- A valid link adds the logged-in user as member; an invalid link shows an error; joining twice has no effect.
+
+**US-23 Join a public group** (Should, in MVP if time allows)
+- Search public groups by name and join them.
+
+## 4. Not in the MVP
+
+Chat (US-15), helper cancelling an accepted request (US-21), report button (US-26), urgent / first-help / streak bonuses, levels and badges, group leaderboard, notifications, reuse of lists, admin approval, catalogue prices, receipt photo upload, real payments, real Continente integration, native apps.
+
+## 5. Demo data (seed)
+
+- Stores: a set of real Continente stores in Porto and Matosinhos (name, format, address and coordinates taken from the Continente store locator), e.g. Continente Matosinhos, a Continente Bom Dia in Foz, a Continente Modelo in Boavista.
+- Users with real-looking addresses in Matosinhos and Porto: Fernanda (requester, Matosinhos, no card), Inês (helper, Matosinhos, card linked), Rui (Foz) and Marta (Boavista). Seed users get fixed coordinates (no geocoding calls during seeding).
+- Group: "My building, Rua Brito Capelo" (private), "Matosinhos Runners" (public).
+- A few open, accepted and closed requests so every screen has content.
+
+## 6. Definition of done (per story)
+
+1. Acceptance criteria above are met.
+2. Automated tests for the rules (PHPUnit) and, for critical flows, an end-to-end test (Playwright) pass.
+3. Checked by hand on desktop and phone width.
+4. Committed with a clear message.

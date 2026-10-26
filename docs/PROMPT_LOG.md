@@ -53,3 +53,72 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Yes. The UserPromptSubmit hook added this entry to `docs/PROMPT_LOG.md` automatically.
 
 ---
+
+## 2026-10-26 · Claude (chat) · Step 0 set-up (troubleshooting)
+
+**Prompts** (short set-up questions and pasted terminal output, in order)
+> In github its created with Ondevai
+
+> give me again all steps
+
+> *(pasted PowerShell output: `cd OndeVai` failed because the terminal was already in the folder; the zip file itself was committed and pushed)*
+
+> *(pasted error: `php` is not recognized)*
+
+> *(pasted output of `winget list php`: PHP 8.3 8.3.36 installed)*
+
+> it works, next step?
+
+> *(pasted error: `composer` is not recognized)*
+
+> it works, next step?
+
+> why not europe west London?
+
+**Result:** Repository linked to `SimeonKillemaes/Ondevai`; zip unpacked and committed correctly; PHP 8.3 working after restarting the terminal; `php.ini` created with curl, mbstring, openssl, pdo_pgsql and pgsql enabled; Composer working; Neon project in Frankfurt (same region as Render, so app and database sit together) with branches `main`, `dev`, `test`; Render account; prompt-log hook tested.
+
+---
+
+## 2026-10-26 · Claude (chat) · Step 2 documents
+
+**Prompt**
+> step 0 is finished
+
+**Result:** First drafts of `ARCHITECTURE.md` (stack, layers, folder structure, key decisions such as neighbourhood-based distance and the simulated till), `SPEC.md` (MVP user stories with acceptance criteria, traced to Assignment 1 IDs) and `CLAUDE.md` (project rules for Claude Code), to be reviewed and adjusted by me before the first build prompt.
+
+---
+
+## 2026-10-26 · Claude (chat) · Reviewing the step 1 decisions
+
+**Prompts**
+> *(pasted PowerShell error: `Remove-Item .\prompt-log-additions.md` – path not found)*
+
+> 1. maybe use these ones: Because the giant merged historic parish (number 5 above) is too vast for practical navigation, the Official Porto Tourism Board (Visit Porto) officially promotes the city center using 8 descriptive tourism districts:
+>    * Historic District (Ribeira/Miragaia)
+>    * Downtown District (Baixa/Aliados)
+>    * Republic District (Cedofeita area)
+>    * Boavista District (Modern/Business)
+>    * Atlantic District (Foz do Douro)
+>    * Bonfim District (Local/Trendy)
+>    * Campanhã District (Transit gateway)
+>    * University District (Paranhos)
+> 2. yes for the simple version
+> 3. okay
+> 4. yes
+> 5. okay for first version
+> 6. yes
+
+**Result:** Location uses the eight Visit Porto districts plus Matosinhos (so the Fernanda/Inês story still fits), each with an approximate centre point. Other decisions confirmed: no receipt photo, no chat, Should stories included (cancel, rating, rewards page, public groups if time allows), base points only, deadline max 7 days. `ARCHITECTURE.md` and `SPEC.md` updated.
+
+---
+
+## 2026-10-26 · Claude (chat) · Location: address instead of districts
+
+**Prompts**
+> the only thing I am afraid for is that we are missing neighborhoods or tourist who don't know it. can't we work with adress alone or closest continente?
+
+> yes
+
+**Result:** Location changed from fixed districts to the user's address, converted once to coordinates with OpenStreetMap Nominatim (free), with "my usual Continente" as fallback when an address is not found. Helper feed now filters on the store the helper is going to and sorts requests by distance from that store to the requester's home. `ARCHITECTURE.md`, `SPEC.md` and `docs/PLAN.md` updated.
+
+---
