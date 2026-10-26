@@ -1,0 +1,22 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Test output
+/test-results/
+/playwright-report/
+.phpunit.result.cache
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Claude Code local (personal) settings
+.claude/settings.local.json
