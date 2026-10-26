@@ -20,3 +20,6 @@ Thumbs.db
 
 # Claude Code local (personal) settings
 .claude/settings.local.json
+
+# Composer binary (installed globally instead)
+composer.phar

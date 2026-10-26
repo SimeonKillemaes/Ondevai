@@ -1,0 +1,153 @@
+/* OndeVai – the only stylesheet. Mobile-first: base styles are for phones (360 px),
+   media queries add space on larger screens. */
+
+:root {
+    /* Palette from the Assignment 1 design */
+    --color-bg: #F7F4EF;        /* off-white */
+    --color-accent: #B23A3A;    /* deep red */
+    --color-text: #2B2B2B;      /* charcoal */
+    --color-surface: #FFFFFF;
+    --color-muted: #5C5C5C;     /* 6.4:1 on --color-bg */
+    --color-ok: #2E6B3A;        /* 6.0:1 on white */
+
+    /* Type */
+    --font-heading: "Libre Baskerville", Georgia, serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Spacing and sizes */
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+    --radius: 8px;
+    --touch-target: 44px;
+    --max-width: 60rem;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-heading);
+    line-height: 1.25;
+    margin: 0 0 var(--space-2);
+}
+
+h1 {
+    font-size: 1.75rem;
+}
+
+a {
+    color: var(--color-accent);
+}
+
+/* Visible focus for keyboard users */
+:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    left: var(--space-1);
+    top: -100px;
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.skip-link:focus {
+    top: var(--space-1);
+}
+
+.container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-2);
+}
+
+.site-header {
+    background: var(--color-accent);
+    padding: var(--space-1) var(--space-2);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand:focus-visible {
+    outline-color: #FFFFFF;
+}
+
+.site-footer {
+    padding: var(--space-3) var(--space-2);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.muted {
+    color: var(--color-muted);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius);
+    background: var(--color-accent);
+    color: #FFFFFF;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.status {
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    border-left: 4px solid;
+    font-weight: 500;
+}
+
+.status--ok {
+    border-color: var(--color-ok);
+    color: var(--color-ok);
+}
+
+.status--error {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+@media (min-width: 48rem) {
+    h1 {
+        font-size: 2.25rem;
+    }
+
+    .container {
+        padding: var(--space-4) var(--space-3);
+    }
+}

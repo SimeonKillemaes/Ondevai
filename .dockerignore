@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.claude
+vendor
+node_modules
+tests
+docs
+composer.phar
+test-results
+playwright-report
+.phpunit.result.cache
