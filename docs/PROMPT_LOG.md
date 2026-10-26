@@ -44,3 +44,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Stack stays PHP (taught in class). Step 0 instructions for Windows: repository, PHP 8.3 + Composer, Neon database with branches instead of a local PostgreSQL install, Render account. Files: `.claude/settings.json` + `.claude/hooks/log_prompt.py` (automatic prompt logging in Claude Code) and `.gitignore`.
 
 ---
+
+## 2026-10-26 11:09 · Claude Code
+
+**Prompt**
+> Test: is the prompt log working?
+
+**Result:** Yes. The UserPromptSubmit hook added this entry to `docs/PROMPT_LOG.md` automatically.
+
+---
