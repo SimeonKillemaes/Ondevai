@@ -23,15 +23,27 @@ final class Database
                 throw new InvalidArgumentException('DATABASE_URL is not set.');
             }
 
-            $config = self::parseUrl($url);
-            self::$pdo = new PDO($config['dsn'], $config['user'], $config['password'], [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+            self::$pdo = self::fromUrl($url);
         }
 
         return self::$pdo;
+    }
+
+    /** A new connection to any PostgreSQL URL (used by bin/db.php and the integration tests). */
+    public static function fromUrl(string $url): PDO
+    {
+        $config = self::parseUrl($url);
+
+        return new PDO($config['dsn'], $config['user'], $config['password'], [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            // Send SQL and values together in one step (still separately, so still safe
+            // against SQL injection) instead of named server-side statements. Neon's
+            // connection pooler cannot DEALLOCATE named statements, which silently
+            // breaks the open transaction.
+            PDO::PGSQL_ATTR_DISABLE_PREPARES => true,
+        ]);
     }
 
     /** True when the database answers a simple query. Never throws. */

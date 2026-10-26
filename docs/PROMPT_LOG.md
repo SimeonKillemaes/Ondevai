@@ -228,3 +228,51 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-10-26 16:04 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Read CLAUDE.md, ARCHITECTURE.md, SPEC.md and docs/data-model.md. Task: step 3 of docs/PLAN.md, the database. No screens yet.
+>
+> database/schema.sql implementing docs/data-model.md exactly: all tables, PKs, FKs (with the on delete rules), unique and check constraints, and the listed indexes. It must be re-runnable: drop and recreate the tables.
+> bin/db.php with the commands reset (schema + seed) and seed. Refuse to run when APP_ENV is production.
+> A one-time script bin/geocode-stores.php that looks up the coordinates of the four stores in docs/data-model.md with Nominatim (descriptive User-Agent, 1 request per second) and prints them. I will check them on a map before they go into the seed.
+> database/seed.sql: the four stores (with the coordinates I approve), and users, groups and requests as described in SPEC.md §5, including at least one open, one accepted and one closed request. Passwords hashed with password_hash.
+> PHPUnit integration tests (tests/Integration) against the Neon test branch, using a TEST_DATABASE_URL environment variable, that prove the constraints work, for example: a duplicate email fails, a second assignment for the same request fails, a rating with 6 stars fails, a till transaction for an unknown request fails, and a points credit for the same request twice fails.
+>
+> If anything in docs/data-model.md seems wrong or missing, tell me before changing it. First give me your plan and wait for my “go”.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-26 16:10 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> 1. I agree with everything
+> 2. explain more easy?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-26 16:11 · Claude Code
+
+**Prompt**
+> C if it is not illegal and everything will work
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-26 16:11 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Step 3 database: schema.sql (all constraints, incl. till store FK and one admin per group), seed.sql with demo data, bin/db.php reset|seed, bin/geocode-stores.php, 27 integration tests on the Neon test branch; fixed a Neon-pooler prepared-statement bug in Database. All 51 tests pass.
+
+---

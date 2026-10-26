@@ -40,22 +40,9 @@
 
 ---
 
-## 3. Data tables (first draft, to be finalised in step 3)
+## 3. Data tables
 
-| Table | Key attributes | Keys |
-|---|---|---|
-| users | name, email, password_hash, address, postcode, lat/lng (from geocoding, may be empty), home_store_id, card_number (optional), phone | PK id, FK home_store_id → stores |
-| stores | name, format (Hiper/Modelo/Bom Dia), address, lat/lng | PK id |
-| requests | requester_id, deadline, status, visible_to_all (boolean; groups via request_groups), cancel_reason (empty / by_requester / no_visibility_left), estimated_total, created_at | PK id, FK requester_id → users |
-| request_items | request_id, name, quantity, rule (alternative_ok / only_this), state (open/bought/alternative/skipped) | PK id, FK request_id → requests |
-| request_stores | request_id, store_id | PK (request_id, store_id), FKs |
-| groups | name, type (private/public), invite_code, admin_id | PK id, FK admin_id → users |
-| group_members | group_id, user_id, joined_at | PK (group_id, user_id), FKs; ON DELETE CASCADE on group_id |
-| request_groups | request_id, group_id | PK (request_id, group_id), FKs; ON DELETE CASCADE on group_id |
-| assignments | request_id, helper_id, accepted_at, delivered_at, repaid_at, confirmed_at | PK id, FK request_id → requests, FK helper_id → users |
-| till_transactions | request_id, store_id, amount, paid_at, card_number | PK id, FKs |
-| ratings | request_id, from_user_id, to_user_id, stars, comment | PK id, FKs, unique (request_id, from_user_id) |
-| points_ledger | user_id, request_id, points, reason, created_at | PK id, FKs |
+Final model: see `docs/data-model.md`.
 
 ---
 

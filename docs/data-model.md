@@ -1,0 +1,198 @@
+# OndeVai – Data model
+
+Designed before any screens are built (step 3 of `docs/PLAN.md`). `database/schema.sql` must match this document; change this document first, then the schema.
+
+## 1. Overview (ER diagram)
+
+```mermaid
+erDiagram
+    stores ||--o{ users : "is usual store of"
+    users ||--o{ requests : "posts"
+    requests ||--|{ request_items : "contains"
+    requests ||--|{ request_stores : "may be bought at"
+    stores ||--o{ request_stores : ""
+    requests ||--o{ request_groups : "is shared with"
+    user_groups ||--o{ request_groups : ""
+    user_groups ||--|{ group_members : "has"
+    users ||--o{ group_members : "is member of"
+    requests ||--o| assignments : "is accepted in"
+    users ||--o{ assignments : "helps in"
+    requests ||--o| till_transactions : "is paid in"
+    stores ||--o{ till_transactions : ""
+    requests ||--o{ ratings : "is rated in"
+    users ||--o{ ratings : "gives / receives"
+    users ||--o{ points_ledger : "earns"
+    requests ||--o| points_ledger : "rewards"
+```
+
+## 2. Tables
+
+### stores
+Real Continente stores (seed data). Read-only in the MVP.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| name | text | not null, unique |
+| format | text | not null, one of `hipermercado`, `modelo`, `bom_dia` |
+| address | text | not null |
+| postcode | text | not null |
+| latitude | numeric(9,6) | not null |
+| longitude | numeric(9,6) | not null |
+
+### users
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| name | text | not null |
+| email | text | not null, unique; check: stored in lower case (`email = lower(email)`) |
+| password_hash | text | not null (`password_hash()`, never the password) |
+| address | text | not null; shown only to the accepted helper |
+| postcode | text | not null |
+| latitude | numeric(9,6) | null when the address could not be geocoded |
+| longitude | numeric(9,6) | null when the address could not be geocoded |
+| home_store_id | integer | not null, **FK → stores.id**; also the location fallback |
+| card_number | char(13) | null, unique (one card per account, one account per card); check: 13 digits |
+| phone | text | null; check: required when card_number is set |
+| created_at | timestamptz | not null, default now() |
+
+### user_groups
+Named `user_groups` because `GROUPS` is an SQL keyword.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| name | text | not null |
+| type | text | not null, one of `private`, `public` |
+| invite_code | text | not null, unique (random, used in the invite link) |
+| created_by | integer | not null, **FK → users.id** |
+| created_at | timestamptz | not null, default now() |
+
+### group_members
+Admin is a role here (not a column on the group), so the admin role can move to another member when the admin leaves (US-27).
+
+| Column | Type | Rules |
+|---|---|---|
+| group_id | integer | **PK (part)**, **FK → user_groups.id**, on delete cascade |
+| user_id | integer | **PK (part)**, **FK → users.id** |
+| role | text | not null, one of `admin`, `member` |
+| joined_at | timestamptz | not null, default now() (used to pick the next admin) |
+| | | at most one `admin` per group (partial unique index on `group_id` where `role = 'admin'`) |
+
+### requests
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| requester_id | integer | not null, **FK → users.id** |
+| status | text | not null, one of `open`, `accepted`, `bought`, `delivered`, `closed`, `expired`, `cancelled` |
+| visible_to_all | boolean | not null (true = shown in *All open requests*) |
+| deadline | timestamptz | not null |
+| estimated_total | numeric(8,2) | not null, > 0 |
+| request_code | char(8) | not null, unique (random; entered at the simulated till) |
+| cancel_reason | text | null, one of `by_requester`, `no_visibility_left`; check: set exactly when `status = 'cancelled'` |
+| created_at | timestamptz | not null, default now() |
+
+Rules checked in `RequestService` (not possible as a simple SQL constraint): at least one item, at least one store, and `visible_to_all` or at least one group.
+
+### request_items
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| request_id | integer | not null, **FK → requests.id**, on delete cascade |
+| position | integer | not null (order in the list) |
+| name | text | not null |
+| quantity | integer | not null, ≥ 1 |
+| rule | text | not null, one of `alternative_ok`, `only_this` |
+| outcome | text | not null, default `pending`; one of `pending`, `bought`, `alternative`, `skipped` |
+
+Rule checked in the service: `alternative` is only allowed when `rule = alternative_ok`.
+
+### request_stores
+
+| Column | Type | Rules |
+|---|---|---|
+| request_id | integer | **PK (part)**, **FK → requests.id**, on delete cascade |
+| store_id | integer | **PK (part)**, **FK → stores.id** |
+
+### request_groups
+
+| Column | Type | Rules |
+|---|---|---|
+| request_id | integer | **PK (part)**, **FK → requests.id**, on delete cascade |
+| group_id | integer | **PK (part)**, **FK → user_groups.id**, on delete cascade |
+
+### assignments
+One row when a helper accepts a request. `request_id` is unique, so two helpers can never accept the same request: if two accept at the same moment, the database rejects the second.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| request_id | integer | not null, unique, **FK → requests.id** |
+| helper_id | integer | not null, **FK → users.id** (not the requester) |
+| accepted_at | timestamptz | not null, default now() |
+| amount | numeric(8,2) | null until bought; > 0 when set |
+| amount_verified | boolean | not null, default false (true when it comes from the till) |
+| delivered_at | timestamptz | null |
+| requester_confirmed_at | timestamptz | null ("paid and received") |
+| helper_confirmed_at | timestamptz | null ("payment received") |
+
+### till_transactions
+Represents data from Continente's till system (simulated).
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| request_id | integer | not null, unique, **FK → requests.id** |
+| store_id | integer | not null, **FK → stores.id** |
+| card_number | char(13) | not null; check: 13 digits (must be the accepted helper's card: checked in the service) |
+| amount | numeric(8,2) | not null, > 0 |
+| paid_at | timestamptz | not null, default now() |
+| | | **FK (request_id, store_id) → request_stores**: the store must be one of the request's stores |
+
+### ratings
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| request_id | integer | not null, **FK → requests.id** |
+| from_user_id | integer | not null, **FK → users.id** |
+| to_user_id | integer | not null, **FK → users.id**; check: different from from_user_id |
+| stars | smallint | not null, 1–5 |
+| comment | text | null |
+| created_at | timestamptz | not null, default now() |
+| | | unique (request_id, from_user_id): one rating per person per request |
+
+### points_ledger
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| user_id | integer | not null, **FK → users.id** |
+| request_id | integer | not null, unique, **FK → requests.id** (one credit per request) |
+| points | integer | not null, > 0 |
+| created_at | timestamptz | not null, default now() |
+
+Balance = sum of `points`; 100 points = €1.
+
+## 3. Indexes (besides PKs and unique constraints)
+
+- `requests (status, deadline)` – feed and expiry checks
+- `request_stores (store_id)` – feed filtered by store
+- `group_members (user_id)` – "my groups"
+- `points_ledger (user_id, created_at)` – caps per week/month and rewards page
+
+## 4. Seed data
+
+Real Continente stores (addresses from the Continente store pages; coordinates looked up once and written into `seed.sql`):
+
+| Store | Format | Address |
+|---|---|---|
+| Continente Matosinhos | hipermercado | Rua João Mendonça 505, 4464-503 Senhora da Hora (Matosinhos) |
+| Continente Bom Dia Matosinhos Retail Park | bom_dia | Rua Azemel 38, 4455-877 Santa Cruz do Bispo |
+| Continente Bom Dia Foz | bom_dia | Rua João de Barros 265, 4150-414 Porto |
+| Continente Bom Dia Senhora da Luz | bom_dia | Rua da Senhora da Luz 238, 4150-058 Porto |
+
+Users, groups and requests as described in `SPEC.md` §5, so every screen has content.

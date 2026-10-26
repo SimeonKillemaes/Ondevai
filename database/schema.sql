@@ -1,0 +1,146 @@
+-- OndeVai database schema. Implements docs/data-model.md; change that document first.
+-- Re-runnable: drops all tables and creates them again (all data is lost).
+-- Run with: php bin/db.php reset
+
+DROP TABLE IF EXISTS points_ledger, ratings, till_transactions, assignments,
+    request_groups, request_stores, request_items, requests,
+    group_members, user_groups, users, stores CASCADE;
+
+-- Real Continente stores (seed data, read-only in the MVP)
+CREATE TABLE stores (
+    id        serial PRIMARY KEY,
+    name      text NOT NULL UNIQUE,
+    format    text NOT NULL CHECK (format IN ('hipermercado', 'modelo', 'bom_dia')),
+    address   text NOT NULL,
+    postcode  text NOT NULL,
+    latitude  numeric(9,6) NOT NULL,
+    longitude numeric(9,6) NOT NULL
+);
+
+CREATE TABLE users (
+    id            serial PRIMARY KEY,
+    name          text NOT NULL,
+    email         text NOT NULL UNIQUE CHECK (email = lower(email)),
+    password_hash text NOT NULL,
+    address       text NOT NULL,
+    postcode      text NOT NULL,
+    latitude      numeric(9,6),          -- null when the address could not be geocoded
+    longitude     numeric(9,6),
+    home_store_id integer NOT NULL REFERENCES stores (id),
+    card_number   char(13) UNIQUE CHECK (card_number ~ '^[0-9]{13}$'),
+    phone         text,
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT users_card_needs_phone CHECK (card_number IS NULL OR phone IS NOT NULL)
+);
+
+-- "groups" is an SQL keyword, hence user_groups
+CREATE TABLE user_groups (
+    id          serial PRIMARY KEY,
+    name        text NOT NULL,
+    type        text NOT NULL CHECK (type IN ('private', 'public')),
+    invite_code text NOT NULL UNIQUE,
+    created_by  integer NOT NULL REFERENCES users (id),
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE group_members (
+    group_id  integer NOT NULL REFERENCES user_groups (id) ON DELETE CASCADE,
+    user_id   integer NOT NULL REFERENCES users (id),
+    role      text NOT NULL CHECK (role IN ('admin', 'member')),
+    joined_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (group_id, user_id)
+);
+
+-- At most one admin per group
+CREATE UNIQUE INDEX group_members_one_admin ON group_members (group_id) WHERE role = 'admin';
+
+CREATE TABLE requests (
+    id              serial PRIMARY KEY,
+    requester_id    integer NOT NULL REFERENCES users (id),
+    status          text NOT NULL CHECK (status IN
+                        ('open', 'accepted', 'bought', 'delivered', 'closed', 'expired', 'cancelled')),
+    visible_to_all  boolean NOT NULL,
+    deadline        timestamptz NOT NULL,
+    estimated_total numeric(8,2) NOT NULL CHECK (estimated_total > 0),
+    request_code    char(8) NOT NULL UNIQUE,
+    cancel_reason   text CHECK (cancel_reason IN ('by_requester', 'no_visibility_left')),
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    -- a reason is given exactly when the request is cancelled
+    CONSTRAINT requests_cancel_reason_iff_cancelled
+        CHECK ((status = 'cancelled') = (cancel_reason IS NOT NULL))
+);
+
+CREATE TABLE request_items (
+    id         serial PRIMARY KEY,
+    request_id integer NOT NULL REFERENCES requests (id) ON DELETE CASCADE,
+    position   integer NOT NULL,
+    name       text NOT NULL,
+    quantity   integer NOT NULL CHECK (quantity >= 1),
+    rule       text NOT NULL CHECK (rule IN ('alternative_ok', 'only_this')),
+    outcome    text NOT NULL DEFAULT 'pending'
+                   CHECK (outcome IN ('pending', 'bought', 'alternative', 'skipped'))
+);
+
+CREATE TABLE request_stores (
+    request_id integer NOT NULL REFERENCES requests (id) ON DELETE CASCADE,
+    store_id   integer NOT NULL REFERENCES stores (id),
+    PRIMARY KEY (request_id, store_id)
+);
+
+CREATE TABLE request_groups (
+    request_id integer NOT NULL REFERENCES requests (id) ON DELETE CASCADE,
+    group_id   integer NOT NULL REFERENCES user_groups (id) ON DELETE CASCADE,
+    PRIMARY KEY (request_id, group_id)
+);
+
+-- request_id is unique: two helpers can never accept the same request
+CREATE TABLE assignments (
+    id                     serial PRIMARY KEY,
+    request_id             integer NOT NULL UNIQUE REFERENCES requests (id),
+    helper_id              integer NOT NULL REFERENCES users (id),
+    accepted_at            timestamptz NOT NULL DEFAULT now(),
+    amount                 numeric(8,2) CHECK (amount > 0),
+    amount_verified        boolean NOT NULL DEFAULT false,
+    delivered_at           timestamptz,
+    requester_confirmed_at timestamptz,
+    helper_confirmed_at    timestamptz
+);
+
+-- Simulated Continente till
+CREATE TABLE till_transactions (
+    id          serial PRIMARY KEY,
+    request_id  integer NOT NULL UNIQUE REFERENCES requests (id),
+    store_id    integer NOT NULL REFERENCES stores (id),
+    card_number char(13) NOT NULL CHECK (card_number ~ '^[0-9]{13}$'),
+    amount      numeric(8,2) NOT NULL CHECK (amount > 0),
+    paid_at     timestamptz NOT NULL DEFAULT now(),
+    -- the store must be one of the request's stores
+    CONSTRAINT till_store_allowed_for_request
+        FOREIGN KEY (request_id, store_id) REFERENCES request_stores (request_id, store_id)
+);
+
+CREATE TABLE ratings (
+    id           serial PRIMARY KEY,
+    request_id   integer NOT NULL REFERENCES requests (id),
+    from_user_id integer NOT NULL REFERENCES users (id),
+    to_user_id   integer NOT NULL REFERENCES users (id),
+    stars        smallint NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    comment      text,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT ratings_not_yourself CHECK (from_user_id <> to_user_id),
+    CONSTRAINT ratings_once_per_request UNIQUE (request_id, from_user_id)
+);
+
+-- request_id is unique: one credit per request
+CREATE TABLE points_ledger (
+    id         serial PRIMARY KEY,
+    user_id    integer NOT NULL REFERENCES users (id),
+    request_id integer NOT NULL UNIQUE REFERENCES requests (id),
+    points     integer NOT NULL CHECK (points > 0),
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX requests_status_deadline ON requests (status, deadline);
+CREATE INDEX request_stores_store ON request_stores (store_id);
+CREATE INDEX group_members_user ON group_members (user_id);
+CREATE INDEX points_ledger_user_created ON points_ledger (user_id, created_at);
