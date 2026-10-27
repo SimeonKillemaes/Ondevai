@@ -471,3 +471,25 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Feedback from manual tests: 4 new stores (Mota Pinto, Matosinhos, Cufra, Via Rápida) in seed + data model + SPEC §5; deadline as dd/mm/yyyy + hh:mm text fields with auto / and :; US-28 change an open request (edit page, locked update in one transaction). 206 PHPUnit + 22 Playwright pass.
 
 ---
+
+## 2026-10-27 14:45 · Claude Code
+
+**Prompt**
+> Do I need to test flow 1 again, because everything worked there so if not you can add that to the md. I will now do the testing of flow 2 again
+
+**Result:** TESTING.md: flow 1 manual checks recorded as passed (27/10/2026) with a note why no retest is needed after the postcode-code and store-name changes.
+
+---
+
+## 2026-10-27 14:56 · Claude Code
+
+**Prompt**
+> I have tested the two things so you can drop the note.
+>
+> for flow 2:
+>
+> all tests are done and succesful!
+
+**Result:** TESTING.md: note removed; all manual checks of flow 1 (14) and flow 2 (19) recorded as passed on 27/10/2026.
+
+---
