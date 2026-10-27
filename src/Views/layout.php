@@ -26,9 +26,9 @@ $flashes = Session::takeFlashes();
             <a class="brand" href="<?= Auth::check() ? '/dashboard' : '/' ?>">OndeVai</a>
             <nav class="site-nav" aria-label="Main">
                 <?php if (Auth::check()): ?>
-                    <a href="/requests">My requests</a>
-                    <a href="/help">Help</a>
-                    <a href="/tasks">Tasks</a>
+                    <a href="/requests">Requests</a>
+                    <a href="/bring-along">Bring along</a>
+                    <a href="/deliveries">Deliveries</a>
                     <a href="/profile">Profile</a>
                 <?php else: ?>
                     <a href="/login">Log in</a>

@@ -9,36 +9,46 @@ use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
+use OndeVai\Repositories\TillTransactionRepository;
 use OndeVai\Repositories\UserRepository;
-use OndeVai\Services\HelpService;
+use OndeVai\Services\BringAlongService;
 use OndeVai\Services\RequestService;
+use OndeVai\Tests\Support\FakeContinenteGateway;
 
 /**
  * The helper's side against the test database (flow 3).
  * Seed: Fernanda (1) and Inês (2) are in groups 1 and 2, Rui (3) only in group 2, Marta (4) in none.
  * Open requests at store 1 (Continente Matosinhos):
  *   1 Fernanda, group 1 only · 5 Rui, everyone · 6 Marta, everyone · 7 Rui, group 2 only.
- * Request 3 (Rui) is accepted by Inês, checklist still empty.
+ * Request 3 (Rui, stores 1 and 3) is accepted by Inês (card 2720004815162), checklist still empty.
  */
-final class HelpServiceTest extends DatabaseTestCase
+final class BringAlongServiceTest extends DatabaseTestCase
 {
-    private HelpService $help;
+    private BringAlongService $help;
     private RequestService $requests;
+    private FakeContinenteGateway $continente;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $requestRepository = new RequestRepository($this->db);
-        $this->help = new HelpService(
+        $this->continente = new FakeContinenteGateway(confirms: true);
+        $this->help = $this->service($this->continente);
+        $this->requests = new RequestService(new RequestRepository($this->db), new StoreRepository($this->db), new GroupRepository($this->db), new SystemClock());
+    }
+
+    private function service(FakeContinenteGateway $continente): BringAlongService
+    {
+        return new BringAlongService(
             $this->db,
-            $requestRepository,
+            new RequestRepository($this->db),
             new AssignmentRepository($this->db),
+            new TillTransactionRepository($this->db),
             new StoreRepository($this->db),
             new GroupRepository($this->db),
             new UserRepository($this->db),
+            $continente,
             new SystemClock(),
         );
-        $this->requests = new RequestService($requestRepository, new StoreRepository($this->db), new GroupRepository($this->db), new SystemClock());
     }
 
     private function statusOf(int $requestId): string
@@ -116,7 +126,7 @@ final class HelpServiceTest extends DatabaseTestCase
 
     public function testAcceptCreatesTheAssignment(): void
     {
-        $this->assertSame(HelpService::ACCEPTED, $this->help->accept(2, 6));
+        $this->assertSame(BringAlongService::ACCEPTED, $this->help->accept(2, 6));
 
         $this->assertSame('accepted', $this->statusOf(6));
         $this->assertSame(2, $this->fetchValue('SELECT helper_id FROM assignments WHERE request_id = 6'));
@@ -126,19 +136,19 @@ final class HelpServiceTest extends DatabaseTestCase
     {
         $this->help->accept(2, 6);
 
-        $this->assertSame(HelpService::TAKEN, $this->help->accept(3, 6));
+        $this->assertSame(BringAlongService::TAKEN, $this->help->accept(3, 6));
         $this->assertSame(1, (int) $this->fetchValue('SELECT count(*) FROM assignments WHERE request_id = 6'));
     }
 
     public function testYouCannotAcceptYourOwnRequest(): void
     {
-        $this->assertSame(HelpService::NOT_FOUND, $this->help->accept(4, 6));
+        $this->assertSame(BringAlongService::NOT_FOUND, $this->help->accept(4, 6));
         $this->assertSame('open', $this->statusOf(6));
     }
 
     public function testNonMemberCannotAcceptAGroupOnlyRequest(): void
     {
-        $this->assertSame(HelpService::NOT_FOUND, $this->help->accept(4, 1));
+        $this->assertSame(BringAlongService::NOT_FOUND, $this->help->accept(4, 1));
         $this->assertSame('open', $this->statusOf(1));
     }
 
@@ -182,13 +192,13 @@ final class HelpServiceTest extends DatabaseTestCase
 
     // --- task, checklist, amount, delivered ---
 
-    public function testOnlyTheAcceptedHelperGetsTheTaskWithTheAddress(): void
+    public function testOnlyTheAcceptedHelperGetsTheDeliveryWithTheAddress(): void
     {
-        $task = $this->help->task(2, 3);
+        $task = $this->help->delivery(2, 3);
 
         $this->assertSame('Rua do Passeio Alegre 520, Porto', $task['requester_address']);
         $this->assertSame('RUI9P5XC', $task['request_code']);
-        $this->assertNull($this->help->task(4, 3));
+        $this->assertNull($this->help->delivery(4, 3));
     }
 
     public function testChecklistRejectsOtherBrandForOnlyThisBrand(): void
@@ -203,10 +213,10 @@ final class HelpServiceTest extends DatabaseTestCase
     public function testChecklistIsSavedAndCanBeCompleted(): void
     {
         $this->assertSame([], $this->help->saveChecklist(2, 3, ['alternative', 'bought', '']));
-        $this->assertFalse($this->help->task(2, 3)['checklist_complete']);
+        $this->assertFalse($this->help->delivery(2, 3)['checklist_complete']);
 
         $this->assertSame([], $this->help->saveChecklist(2, 3, ['alternative', 'bought', 'skipped']));
-        $this->assertTrue($this->help->task(2, 3)['checklist_complete']);
+        $this->assertTrue($this->help->delivery(2, 3)['checklist_complete']);
     }
 
     public function testOtherUserCannotChangeTheChecklist(): void
@@ -214,34 +224,114 @@ final class HelpServiceTest extends DatabaseTestCase
         $this->assertArrayHasKey('checklist', $this->help->saveChecklist(4, 3, ['bought', 'bought', 'bought']));
     }
 
-    public function testHelperWithoutCardEntersTheAmountUnverified(): void
+    // --- reporting the payment (US-12, US-13) ---
+
+    /** @return array{amount: ?string, amount_verified: bool} */
+    private function amountOf(int $requestId): array
     {
-        // Marta (no card) accepts Rui's request 5 and buys everything
-        $this->help->accept(4, 5);
-        $this->help->saveChecklist(4, 5, ['bought', 'bought', 'skipped']);
-
-        $this->assertSame([], $this->help->enterAmountWithoutCard(4, 5, '12,30'));
-
-        $this->assertSame('bought', $this->statusOf(5));
-        $row = $this->db->query('SELECT amount, amount_verified FROM assignments WHERE request_id = 5')->fetch();
-        $this->assertSame(['amount' => '12.30', 'amount_verified' => false], $row);
+        return $this->db->query("SELECT amount, amount_verified FROM assignments WHERE request_id = $requestId")->fetch();
     }
 
-    public function testAmountWithoutCardNeedsACompleteChecklist(): void
+    private function tillRows(int $requestId): int
     {
-        $this->help->accept(4, 5);
-
-        $this->assertArrayHasKey('amount', $this->help->enterAmountWithoutCard(4, 5, '12,30'));
-        $this->assertSame('accepted', $this->statusOf(5));
+        return (int) $this->fetchValue('SELECT count(*) FROM till_transactions WHERE request_id = :id', ['id' => $requestId]);
     }
 
-    public function testHelperWithACardMustUseTheTill(): void
+    public function testScannedCardIsConfirmedByContinente(): void
+    {
+        // Inês (card 2720004815162) on request 3, paid at Continente Matosinhos
+        $this->help->saveChecklist(2, 3, ['alternative', 'bought', 'skipped']);
+
+        $result = $this->help->reportPayment(2, 3, ['store' => '1', 'amount' => '31,80', 'card_scanned' => 'yes']);
+
+        $this->assertSame(['errors' => [], 'outcome' => BringAlongService::PAYMENT_CONFIRMED], $result);
+        $this->assertSame([['card' => '2720004815162', 'store' => 1, 'amount' => '31.80']], $this->continente->calls, 'card from the profile');
+        $this->assertSame('bought', $this->statusOf(3));
+        $this->assertSame(['amount' => '31.80', 'amount_verified' => true], $this->amountOf(3));
+        $this->assertSame(
+            ['store_id' => 1, 'card_number' => '2720004815162', 'amount' => '31.80'],
+            $this->db->query('SELECT store_id, card_number, amount FROM till_transactions WHERE request_id = 3')->fetch()
+        );
+    }
+
+    public function testForgottenCardIsNotVerifiedAndContinenteIsNotAsked(): void
     {
         $this->help->saveChecklist(2, 3, ['bought', 'bought', 'bought']);
 
-        $errors = $this->help->enterAmountWithoutCard(2, 3, '12,30');
+        $result = $this->help->reportPayment(2, 3, ['store' => '3', 'amount' => '31,80', 'card_scanned' => 'no']);
 
-        $this->assertStringContainsString('till', $errors['amount']);
+        $this->assertSame(BringAlongService::PAYMENT_UNVERIFIED, $result['outcome']);
+        $this->assertSame([], $this->continente->calls);
+        $this->assertSame('bought', $this->statusOf(3), 'the request continues');
+        $this->assertSame(['amount' => '31.80', 'amount_verified' => false], $this->amountOf(3));
+        $this->assertSame(0, $this->tillRows(3));
+    }
+
+    public function testPurchaseContinenteDoesNotConfirmIsSavedUnverified(): void
+    {
+        $this->help = $this->service(new FakeContinenteGateway(confirms: false));
+        $this->help->saveChecklist(2, 3, ['bought', 'bought', 'bought']);
+
+        $result = $this->help->reportPayment(2, 3, ['store' => '1', 'amount' => '31,80', 'card_scanned' => 'yes']);
+
+        $this->assertSame(BringAlongService::PAYMENT_NOT_CONFIRMED, $result['outcome']);
+        $this->assertSame('bought', $this->statusOf(3));
+        $this->assertFalse($this->amountOf(3)['amount_verified']);
+        $this->assertSame(0, $this->tillRows(3));
+    }
+
+    public function testHelperWithoutCardReportsUnverified(): void
+    {
+        // Marta (no card) accepts Rui's request 5 and buys everything; no "did you scan" question
+        $this->help->accept(4, 5);
+        $this->help->saveChecklist(4, 5, ['bought', 'bought', 'skipped']);
+
+        $result = $this->help->reportPayment(4, 5, ['store' => '1', 'amount' => '12,30', 'card_scanned' => '']);
+
+        $this->assertSame(BringAlongService::PAYMENT_UNVERIFIED, $result['outcome']);
+        $this->assertSame([], $this->continente->calls);
+        $this->assertSame(['amount' => '12.30', 'amount_verified' => false], $this->amountOf(5));
+    }
+
+    public function testPaymentNeedsACompleteChecklistAndSavesNothing(): void
+    {
+        $result = $this->help->reportPayment(2, 3, ['store' => '1', 'amount' => '31,80', 'card_scanned' => 'yes']);
+
+        $this->assertSame('Handle every item on the checklist first.', $result['errors']['payment']);
+        $this->assertSame('accepted', $this->statusOf(3));
+        $this->assertNull($this->amountOf(3)['amount']);
+    }
+
+    public function testStoreNotAllowedByTheRequestIsRefused(): void
+    {
+        $this->help->saveChecklist(2, 3, ['bought', 'bought', 'bought']);
+
+        $result = $this->help->reportPayment(2, 3, ['store' => '2', 'amount' => '31,80', 'card_scanned' => 'yes']);
+
+        $this->assertArrayHasKey('store', $result['errors']);
+        $this->assertSame([], $this->continente->calls);
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
+
+    public function testPaymentCanOnlyBeReportedOnce(): void
+    {
+        $this->help->saveChecklist(2, 3, ['bought', 'bought', 'bought']);
+        $this->help->reportPayment(2, 3, ['store' => '1', 'amount' => '31,80', 'card_scanned' => 'yes']);
+
+        $second = $this->help->reportPayment(2, 3, ['store' => '1', 'amount' => '5,00', 'card_scanned' => 'yes']);
+
+        $this->assertSame('This payment has already been reported.', $second['errors']['payment']);
+        $this->assertSame('31.80', $this->amountOf(3)['amount']);
+        $this->assertSame(1, $this->tillRows(3));
+    }
+
+    public function testOtherUserCannotReportThePayment(): void
+    {
+        $this->help->saveChecklist(2, 3, ['bought', 'bought', 'bought']);
+
+        $result = $this->help->reportPayment(4, 3, ['store' => '1', 'amount' => '31,80', 'card_scanned' => '']);
+
+        $this->assertArrayHasKey('payment', $result['errors']);
         $this->assertSame('accepted', $this->statusOf(3));
     }
 
@@ -251,7 +341,7 @@ final class HelpServiceTest extends DatabaseTestCase
         $this->assertFalse($this->help->markDelivered(4, 5), 'not bought yet');
 
         $this->help->saveChecklist(4, 5, ['bought', 'bought', 'bought']);
-        $this->help->enterAmountWithoutCard(4, 5, '9,99');
+        $this->help->reportPayment(4, 5, ['store' => '1', 'amount' => '9,99', 'card_scanned' => '']);
         $this->assertFalse($this->help->markDelivered(2, 5), 'Inês is not the helper');
 
         $this->assertTrue($this->help->markDelivered(4, 5));
@@ -259,11 +349,11 @@ final class HelpServiceTest extends DatabaseTestCase
         $this->assertNotNull($this->fetchValue('SELECT delivered_at FROM assignments WHERE request_id = 5'));
     }
 
-    public function testMyTasksListsActiveTasks(): void
+    public function testMyDeliveriesListsActiveDeliveries(): void
     {
         $this->help->accept(2, 6);
 
-        $tasks = $this->help->tasks(2);
+        $tasks = $this->help->deliveries(2);
 
         $this->assertSame([3, 6], $this->sorted(array_column($tasks['active'], 'id')));
         $this->assertSame([4], array_column($tasks['past'], 'id'));

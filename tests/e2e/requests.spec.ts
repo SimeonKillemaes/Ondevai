@@ -58,7 +58,7 @@ test('Fernanda creates a request with two items, finds it in My requests and can
   expect(code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
 
   // My requests shows it under Active
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My requests' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Requests' }).click();
   const card = page.getByRole('link').filter({ hasText: code });
   await expect(card).toContainText('Waiting for a helper');
   await expect(card).toContainText('2 items');

@@ -152,7 +152,7 @@ a {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 0.25rem;
+    gap: 0;
 }
 
 .site-header__inner--guest .site-nav {
@@ -163,8 +163,9 @@ a {
     display: inline-flex;
     align-items: center;
     min-height: var(--touch-target);
-    padding: 0 var(--space-1);
+    padding: 0 0.4rem; /* tight on phones, so the four links fit on one row at 360 px */
     color: #FFFFFF;
+    font-size: 0.9375rem;
     font-weight: 500;
 }
 
@@ -799,10 +800,6 @@ a {
     line-height: 1.5;
 }
 
-.code--large {
-    font-size: 1.375rem;
-}
-
 .checklist-item {
     margin: 0;
     padding: var(--space-1) 0 var(--space-2);
@@ -822,8 +819,8 @@ a {
     column-gap: var(--space-3);
 }
 
-/* The till looks like a separate system: a dark label band on top of the card */
-.till__label {
+/* Marks what is simulated (Continente): a dark label band, so it looks like a separate system */
+.sim-label {
     margin: 0 0 var(--space-2);
     padding: 0.375rem 0.75rem;
     border-radius: var(--radius);
@@ -833,16 +830,12 @@ a {
     font-weight: 700;
 }
 
-.input--code {
-    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.receipt__amount {
-    font-family: var(--font-heading);
-    font-size: 1.75rem;
-    font-weight: 700;
+/* A question inside a form, not a section heading */
+.form-section > legend.legend--plain {
+    margin-bottom: 0.25rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 /* --- Wider screens --- */
@@ -914,6 +907,11 @@ a {
 
     .tabs__tab {
         padding: 0 var(--space-2);
+        font-size: 1rem;
+    }
+
+    .site-nav a {
+        padding: 0 var(--space-1);
         font-size: 1rem;
     }
 

@@ -20,8 +20,8 @@
         <h2>Going to Continente?</h2>
         <p>Take a neighbour's list along and earn points.</p>
         <div class="actions">
-            <a class="button" href="/help">Help a neighbour</a>
-            <a class="button button--secondary" href="/tasks">My tasks</a>
+            <a class="button" href="/bring-along">Bring along a list</a>
+            <a class="button button--secondary" href="/deliveries">My deliveries</a>
         </div>
     </section>
 </div>

@@ -196,6 +196,18 @@ final class RequestRepository
         return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
     }
 
+    /** @return list<array{id: int, name: string}> the stores of a request, by name */
+    public function storesOf(int $requestId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT s.id, s.name FROM request_stores rs JOIN stores s ON s.id = rs.store_id
+              WHERE rs.request_id = :id ORDER BY s.name'
+        );
+        $statement->execute(['id' => $requestId]);
+
+        return $statement->fetchAll();
+    }
+
     /** @return list<string> */
     public function storeNamesOf(int $requestId): array
     {
@@ -302,29 +314,6 @@ final class RequestRepository
         });
     }
 
-    /** The request with this till code, with what the till needs to check it. */
-    public function findForTill(string $code): ?array
-    {
-        $statement = $this->db->prepare(
-            'SELECT r.id, r.status, r.request_code, a.helper_id, h.card_number AS helper_card,
-                    (SELECT string_agg(rs.store_id::text, \',\') FROM request_stores rs WHERE rs.request_id = r.id) AS store_id_list
-               FROM requests r
-               LEFT JOIN assignments a ON a.request_id = r.id
-               LEFT JOIN users h ON h.id = a.helper_id
-              WHERE r.request_code = :code'
-        );
-        $statement->execute(['code' => $code]);
-        $row = $statement->fetch();
-        if (!$row) {
-            return null;
-        }
-
-        $row = $this->withIdLists($row + ['group_id_list' => null]);
-        $row['items'] = $this->itemsOf((int) $row['id']);
-
-        return $row;
-    }
-
     /**
      * Saves the checklist, but only while the request is accepted (not after checkout).
      *
@@ -349,7 +338,7 @@ final class RequestRepository
         });
     }
 
-    /** accepted → bought (after the till or the manual amount). */
+    /** accepted → bought (when the payment is reported). */
     public function markBought(int $requestId): bool
     {
         $statement = $this->db->prepare("UPDATE requests SET status = 'bought' WHERE id = :id AND status = 'accepted'");

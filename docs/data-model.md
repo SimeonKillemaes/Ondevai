@@ -90,7 +90,7 @@ Admin is a role here (not a column on the group), so the admin role can move to 
 | visible_to_all | boolean | not null (true = shown in *All open requests*) |
 | deadline | timestamptz | not null |
 | estimated_total | numeric(8,2) | null (optional, typed by the requester); > 0 when given |
-| request_code | char(8) | not null, unique (random; entered at the simulated till) |
+| request_code | char(8) | not null, unique (random; short reference for both people, e.g. in the MB Way description) |
 | cancel_reason | text | null, one of `by_requester`, `no_visibility_left`; check: set exactly when `status = 'cancelled'` |
 | created_at | timestamptz | not null, default now() |
 
@@ -141,14 +141,14 @@ One row when a helper accepts a request. `request_id` is unique, so two helpers 
 | helper_confirmed_at | timestamptz | null ("payment received") |
 
 ### till_transactions
-Represents data from Continente's till system (simulated).
+A purchase confirmed by Continente (simulated): the helper reported it, Continente confirmed it. `card_number` is the helper's linked card from the profile.
 
 | Column | Type | Rules |
 |---|---|---|
 | id | serial | **PK** |
 | request_id | integer | not null, unique, **FK → requests.id** |
 | store_id | integer | not null, **FK → stores.id** |
-| card_number | char(13) | not null; check: 13 digits (must be the accepted helper's card: checked in the service) |
+| card_number | char(13) | not null; check: 13 digits (the accepted helper's linked card, taken from the profile) |
 | amount | numeric(8,2) | not null, > 0 |
 | paid_at | timestamptz | not null, default now() |
 | | | **FK (request_id, store_id) → request_stores**: the store must be one of the request's stores |

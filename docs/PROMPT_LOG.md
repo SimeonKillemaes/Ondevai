@@ -546,3 +546,42 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 6 flow 3 Helping: feed with store choice, tabs and distance, helper detail, atomic accept (edit/cancel use the same WHERE status check), My tasks, checklist, simulated till, amount without card, delivered; ARCHITECTURE life-cycle wording; 3 extra seed requests; real two-process race test. 296 PHPUnit + 26 Playwright pass.
 
 ---
+
+## 2026-10-27 19:42 · Claude Code
+
+**Prompt**
+> The 20 manual checks work.
+>
+> Still some remarks:
+> - "accept the whole list" and "buy the whole list" are not good because you can skip items.
+> - The whole pay at the till system is difficult I think. Can't we fill in after payment that we have payed at till with same system and continente can confirm it after payment. SO not pay at till system in the shop itself. And another question. Why do they in this phase need to fill in their continente card number?
+> - Help is not a good name because it can be like an faq, find a better name
+>
+> I can answer questions from you if you want clarification
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 19:46 · Claude Code
+
+**Prompt**
+> 1. a
+> 2. bring along and my deliveries
+> 3. keep it
+> 4. yes
+>
+> one more question. What if people forget their continente card scanning. Then we are trapped?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 19:49 · Claude Code
+
+**Prompt**
+> go, do the short labels
+
+**Result:** Flow 3 rework after manual test: 'Accept request' wording, simulated till page replaced by 'Report payment' + ContinenteGateway (simulated confirmation, card from profile, 'forgot to scan' = not verified), Help → Bring along, Tasks → My deliveries, short menu labels; SPEC US-09/12/13, ARCHITECTURE, CLAUDE.md, data model, TESTING.md updated. 292 PHPUnit + 28 Playwright pass.
+
+---

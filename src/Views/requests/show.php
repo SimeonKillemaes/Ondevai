@@ -80,7 +80,7 @@ $cancelReasons = [
                 <dd>
                     <?= e(euro($request['amount'])) ?>
                     <?php if ($request['amount_verified']): ?>
-                        <span class="verified">✓ verified by Continente</span>
+                        <span class="verified">✓ confirmed by Continente (simulation)</span>
                     <?php else: ?>
                         <span class="muted">– not verified, no points</span>
                     <?php endif; ?>

@@ -8,12 +8,11 @@ declare(strict_types=1);
  */
 
 use OndeVai\Controllers\AuthController;
-use OndeVai\Controllers\HelpController;
+use OndeVai\Controllers\BringAlongController;
+use OndeVai\Controllers\DeliveryController;
 use OndeVai\Controllers\PageController;
 use OndeVai\Controllers\ProfileController;
 use OndeVai\Controllers\RequestController;
-use OndeVai\Controllers\TaskController;
-use OndeVai\Controllers\TillController;
 use OndeVai\Core\Database;
 use OndeVai\Core\Env;
 use OndeVai\Core\HttpException;
@@ -28,12 +27,12 @@ use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\TillTransactionRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AccountService;
+use OndeVai\Services\BringAlongService;
 use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
-use OndeVai\Services\HelpService;
 use OndeVai\Services\NominatimGeocoder;
 use OndeVai\Services\RequestService;
-use OndeVai\Services\TillService;
+use OndeVai\Services\SimulatedContinenteGateway;
 
 require __DIR__ . '/../vendor/autoload.php';
 
@@ -87,37 +86,31 @@ function requestController(): RequestController
     return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db));
 }
 
-function helpService(): HelpService
+function bringAlongService(): BringAlongService
 {
     $db = Database::connection();
 
-    return new HelpService(
+    return new BringAlongService(
         $db,
         new RequestRepository($db),
         new AssignmentRepository($db),
+        new TillTransactionRepository($db),
         new StoreRepository($db),
         new GroupRepository($db),
         new UserRepository($db),
+        new SimulatedContinenteGateway(), // OndeVai has no access to Continente's real systems
         new SystemClock(),
     );
 }
 
-function helpController(): HelpController
+function bringAlongController(): BringAlongController
 {
-    return new HelpController(helpService(), new StoreRepository(Database::connection()));
+    return new BringAlongController(bringAlongService(), new StoreRepository(Database::connection()));
 }
 
-function taskController(): TaskController
+function deliveryController(): DeliveryController
 {
-    return new TaskController(helpService());
-}
-
-function tillController(): TillController
-{
-    $db = Database::connection();
-    $till = new TillService($db, new RequestRepository($db), new AssignmentRepository($db), new TillTransactionRepository($db), new StoreRepository($db));
-
-    return new TillController($till, helpService(), new StoreRepository($db));
+    return new DeliveryController(bringAlongService());
 }
 
 // --- Routes ---
@@ -148,19 +141,15 @@ $router->post('/requests/{id}/edit', fn (string $id) => requestController()->upd
 $router->get('/requests/{id}/cancel', fn (string $id) => requestController()->confirmCancel($id));
 $router->post('/requests/{id}/cancel', fn (string $id) => requestController()->cancel($id));
 
-$router->get('/help', fn () => helpController()->index());
-$router->get('/help/requests/{id}', fn (string $id) => helpController()->show($id));
-$router->post('/help/requests/{id}/accept', fn (string $id) => helpController()->accept($id));
+$router->get('/bring-along', fn () => bringAlongController()->index());
+$router->get('/bring-along/requests/{id}', fn (string $id) => bringAlongController()->show($id));
+$router->post('/bring-along/requests/{id}/accept', fn (string $id) => bringAlongController()->accept($id));
 
-$router->get('/tasks', fn () => taskController()->index());
-$router->get('/tasks/{id}', fn (string $id) => taskController()->show($id));
-$router->post('/tasks/{id}/checklist', fn (string $id) => taskController()->checklist($id));
-$router->post('/tasks/{id}/amount', fn (string $id) => taskController()->amount($id));
-$router->post('/tasks/{id}/delivered', fn (string $id) => taskController()->delivered($id));
-
-$router->get('/till', fn () => tillController()->show());
-$router->post('/till', fn () => tillController()->pay());
-$router->get('/till/receipts/{id}', fn (string $id) => tillController()->receipt($id));
+$router->get('/deliveries', fn () => deliveryController()->index());
+$router->get('/deliveries/{id}', fn (string $id) => deliveryController()->show($id));
+$router->post('/deliveries/{id}/checklist', fn (string $id) => deliveryController()->checklist($id));
+$router->post('/deliveries/{id}/payment', fn (string $id) => deliveryController()->payment($id));
+$router->post('/deliveries/{id}/delivered', fn (string $id) => deliveryController()->delivered($id));
 
 $router->get('/health', function (): void {
     $databaseOk = Database::isReachable();

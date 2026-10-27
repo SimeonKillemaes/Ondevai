@@ -78,7 +78,7 @@ As a helper, I want to browse requests and see the full list before accepting.
 - Detail shows all items with their rules.
 
 **US-09 Accept the whole list**
-- Only the whole list can be accepted; one helper per request.
+- A helper accepts the whole request; a list is never split between helpers (one helper per request). Items the store does not have are marked *skipped* in the checklist.
 - If two helpers accept at the same time, only the first succeeds; the second sees a message.
 - After accepting: the helper sees the requester's address and the request code.
 
@@ -86,14 +86,16 @@ As a helper, I want to browse requests and see the full list before accepting.
 - Each item can be marked *bought*, *other brand taken* (only if the rule is *Other brand is fine* and a brand was given) or *skipped*.
 - Every item must be handled before checkout.
 
-**US-12 Simulated Continente till**
-As a helper with a linked card, I want my purchase verified at the till.
-- The till page (labelled as a simulation) takes store, request code, card number and amount.
-- It only accepts a store allowed by the request, a valid code of an accepted request, and the card of the accepted helper.
-- On success the request becomes *bought* with a verified amount.
+**US-12 Purchase confirmed by Continente (simulated)**
+As a helper with a linked card, I want my purchase verified by Continente.
+- The helper pays at the Continente till as usual, scanning their linked Cartão Continente.
+- Afterwards, on the delivery page, the helper reports the store and the amount paid; the card number is taken from their profile.
+- Only possible when every checklist item is handled and the store is one of the request's stores.
+- Continente confirms the purchase (simulated in OndeVai and clearly labelled as a simulation); the request becomes *bought* with a verified amount.
+- If the purchase cannot be confirmed (e.g. the card was not scanned), the amount is saved as not verified and earns no points; the request continues.
 
 **US-13 Without a card**
-- A helper without a linked card enters the amount by hand; the request becomes *bought*, marked "not verified, no points".
+- A helper without a linked card reports the store and amount in the same way; the request becomes *bought*, marked "not verified, no points".
 
 ### Closing
 **US-16 Delivered and repaid**

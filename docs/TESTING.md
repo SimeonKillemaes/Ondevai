@@ -4,8 +4,8 @@
 
 | Kind | Command | What it covers |
 |---|---|---|
-| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry, feed, distance, checklist and till rules (no database) |
-| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account, request, help and till services, and a real two-helper race, against the Neon **test** branch |
+| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry, feed, distance, checklist and payment-report rules, simulated Continente (no database) |
+| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account, request and bring-along services (incl. payment reports), and a real two-helper race, against the Neon **test** branch |
 | End-to-end (Playwright) | `npx playwright test` | Critical flows in a real browser, at desktop size and 360 px phone width |
 
 Run PHPUnit and Playwright one after the other: both reset the test branch.
@@ -26,7 +26,7 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 1.4 | Register with a 4-character password | Error "Use at least 5 characters." under Password | As expected | 27/10/2026 |
 | 1.5 | Register with an address Nominatim cannot find | Account still created; notice says the usual Continente is used as location | As expected | 27/10/2026 |
 | 1.6 | Log in with a wrong password, then with an unknown email | Both show the same message "Wrong email or password." | As expected | 27/10/2026 |
-| 1.7 | Log in as Fernanda | Dashboard; navigation shows My requests, Profile, Log out | As expected | 27/10/2026 |
+| 1.7 | Log in as Fernanda | Dashboard; navigation shows Requests, Bring along, Deliveries, Profile and Log out | | |
 | 1.8 | While logged in, open `/login` and `/register` | Redirected to the dashboard | As expected | 27/10/2026 |
 | 1.9 | Log out, then open `/dashboard`, `/profile`, `/requests` | Each redirects to the log-in page with "Please log in to continue." | As expected | 27/10/2026 |
 | 1.10 | Profile: change name and usual Continente | "Your profile has been saved."; new name in the dashboard greeting | As expected | 27/10/2026 |
@@ -47,7 +47,7 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 2.6 | Estimated total `0`, then `12,50` | Error "more than €0"; with 12,50 the detail shows €12.50 | As expected | 27/10/2026 |
 | 2.7 | Post a valid request with 2 items, one with "Only this brand" | Detail page: "Waiting for a helper", items with brand rules, stores, deadline, 8-character code without 0/O/1/I | As expected | 27/10/2026 |
 | 2.8 | Open My requests | New request under Active with status in words, item count, deadline, stores; closed request under Past | As expected | 27/10/2026 |
-| 2.9 | Open the closed seed request (FRN2M8WD) | Timeline fully done up to Closed; "€23.47 ✓ verified by Continente" | As expected | 27/10/2026 |
+| 2.9 | Open the closed seed request (FRN2M8WD) | Timeline fully done up to Closed; "€23.47 ✓ confirmed by Continente (simulation)" | | |
 | 2.10 | Cancel request → "No, keep it" | Back on the detail page, still "Waiting for a helper" | As expected | 27/10/2026 |
 | 2.11 | Cancel request → "Yes, cancel request" | "Your request has been cancelled."; status Cancelled; Cancel button gone; request under Past | As expected | 27/10/2026 |
 | 2.12 | As Inês, open `/requests/1` (Fernanda's) | "This request does not exist." (404) | As expected | 27/10/2026 |
@@ -59,29 +59,33 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 2.18 | Open request → "Edit request": change a quantity, add an item, change the time, "Save changes" | "Your changes have been saved."; detail shows the changes; request code unchanged | As expected | 27/10/2026 |
 | 2.19 | Open the closed request (FRN2M8WD), and type `/requests/4/edit` in the address bar | No "Edit request" button; the edit URL returns to the detail with "This request can no longer be changed." | As expected | 27/10/2026 |
 
-### Flow 3 – Helping (US-07/08, US-09, US-10, US-12, US-13, US-16 delivered)
+### Flow 3 – Bring along (US-07/08, US-09, US-10, US-12, US-13, US-16 delivered)
 
 Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one normal and one private window) to be Fernanda and Inês at the same time.
+Rows 3.13–3.18 were rewritten and 3.21–3.23 added after the first round (payment report instead of the simulated till page, new names); the other rows passed in that round.
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
-| 3.1 | As Inês, open Help | "I am going to" shows Continente Matosinhos; tab My groups shows Fernanda and Rui (nearest first) with "x.x km from Continente Matosinhos", item count, estimate, deadline, stores; Fernanda's card shows "★ 5.0 · 1 rating" | | |
-| 3.2 | Tab "All open requests" | Marta's and Rui's public requests; a request without estimate says "no estimate" | | |
-| 3.3 | Choose another store (Cufra) → Show requests | Only requests that allow Cufra; distances from Cufra | | |
-| 3.4 | Look for any street address in the feed and on the request detail | No address anywhere before accepting | | |
-| 3.5 | As Marta, open Help, and type `/help/requests/1` in the address bar | Fernanda's and Rui's group-only requests are not in her feed; the URL gives "This request does not exist or is no longer open." (404) | | |
-| 3.6 | As Marta, look for her own request in Help | Her own requests never appear in her feed | | |
-| 3.7 | As Inês, open a request → "Accept whole list" | Task page with Fernanda's address, postcode and the request code; the task is in Tasks | | |
-| 3.8 | As Fernanda, open that request | Status "Accepted by a helper"; "Your helper: Inês Almeida ★ 5.0 · 1 rating"; no Edit or Cancel button | | |
-| 3.9 | Two browsers as Inês and Rui on the same open request; both press "Accept whole list" | One gets the task; the other sees "Someone else just accepted this request." | | |
-| 3.10 | As Fernanda, try `/requests/<id>/edit` of the accepted request | Back on the detail page with "This request can no longer be changed." | | |
-| 3.11 | Task page: save the checklist with one item not chosen | The counter shows how many items are handled (e.g. "2 of 4 items handled"); no "Go to the till" yet | | |
-| 3.12 | Item with "Only this brand" or without brand | No "Other brand taken" option for it | | |
-| 3.13 | Complete the checklist → "Go to the till" | Till page labelled "Continente till – simulation", request code already filled in, card empty | | |
-| 3.14 | Till: Rui's card `2720002342108`; a store the request does not allow; amount `0` | Each refused with its own message next to the field; nothing paid | | |
-| 3.15 | Till: Inês's card `2720004815162`, allowed store, amount `12,34` | Receipt "Payment registered" €12.34, card ending in 5162; task shows "verified by Continente"; Fernanda sees "Bought" and "€12.34 ✓ verified by Continente" | | |
-| 3.16 | Pay the same code again at the till | "This request has already been paid." | | |
-| 3.17 | As Marta (no card): accept Rui's public request, complete the checklist | Task page asks for the amount, with "Not verified – no points for this delivery." | | |
-| 3.18 | Marta enters `9,99` | Status Bought; "not verified, no points" for Marta and for Rui | | |
-| 3.19 | "Mark as delivered" | "Marked as delivered."; the requester sees status Delivered | | |
-| 3.20 | Phone width (360 px): Help, task page, till | Header on two rows (logo + Log out, then the links); tabs side by side; no sideways scrolling; radio buttons easy to tap | | |
+| 3.1 | As Inês, open Bring along | "I am going to" shows Continente Matosinhos; tab My groups shows Fernanda and Rui (nearest first) with "x.x km from Continente Matosinhos", item count, estimate, deadline, stores; Fernanda's card shows "★ 5.0 · 1 rating" | As expected | 27/10/2026 |
+| 3.2 | Tab "All open requests" | Marta's and Rui's public requests; a request without estimate says "no estimate" | As expected | 27/10/2026 |
+| 3.3 | Choose another store (Cufra) → Show requests | Only requests that allow Cufra; distances from Cufra | As expected | 27/10/2026 |
+| 3.4 | Look for any street address in the list and on the request detail | No address anywhere before accepting | As expected | 27/10/2026 |
+| 3.5 | As Marta, open Bring along, and type `/bring-along/requests/1` in the address bar | Fernanda's and Rui's group-only requests are not in her list; the URL gives "This request does not exist or is no longer open." (404) | As expected | 27/10/2026 |
+| 3.6 | As Marta, look for her own request in Bring along | Her own requests never appear in her list | As expected | 27/10/2026 |
+| 3.7 | As Inês, open a request → "Accept request" | Delivery page with Fernanda's address, postcode and the request code; the delivery is in Deliveries | As expected | 27/10/2026 |
+| 3.8 | As Fernanda, open that request | Status "Accepted by a helper"; "Your helper: Inês Almeida ★ 5.0 · 1 rating"; no Edit or Cancel button | As expected | 27/10/2026 |
+| 3.9 | Two browsers as Inês and Rui on the same open request; both press "Accept request" | One gets the delivery; the other sees "Someone else just accepted this request." | As expected | 27/10/2026 |
+| 3.10 | As Fernanda, try `/requests/<id>/edit` of the accepted request | Back on the detail page with "This request can no longer be changed." | As expected | 27/10/2026 |
+| 3.11 | Delivery page: save the checklist with one item not chosen | The counter shows how many items are handled (e.g. "2 of 4 items handled"); no "Report payment" yet | As expected | 27/10/2026 |
+| 3.12 | Item with "Only this brand" or without brand | No "Other brand taken" option for it | As expected | 27/10/2026 |
+| 3.13 | Complete the checklist (Inês, with card) | "Next step" shows the label "Continente confirmation – simulation", the card ending in 5162, and a form with store, amount and "Did you scan your Cartão Continente at the till?"; no card number to type | | |
+| 3.14 | Report payment without answering the scan question; with amount `0`; with no store chosen | Each refused with its own message next to the field; nothing saved | | |
+| 3.15 | Report payment: allowed store, `12,34`, "Yes" | "Continente confirmed your payment (simulation)."; status Bought; Fernanda sees "€12.34 ✓ confirmed by Continente (simulation)" | | |
+| 3.16 | Reload the delivery page after reporting | No payment form any more; "Paid €12.34 ✓ confirmed by Continente (simulation)" and "Mark as delivered" | | |
+| 3.17 | As Marta (no card): accept Rui's public request, complete the checklist | Payment form without the scan question, with "You have no Cartão Continente linked: not verified – no points for this delivery." | | |
+| 3.18 | Marta reports `9,99` | "Payment saved as not verified – no points for this delivery."; Rui sees "€9.99 – not verified, no points" | | |
+| 3.19 | "Mark as delivered" | "Marked as delivered."; the requester sees status Delivered | As expected | 27/10/2026 |
+| 3.20 | Phone width (360 px): Bring along, delivery page | Header on two rows (logo + Log out, then Requests · Bring along · Deliveries · Profile); tabs side by side; no sideways scrolling; radio buttons easy to tap | | |
+| 3.21 | As Inês (with card), report a payment with "No, I forgot" | "Payment saved as not verified – no points for this delivery."; status Bought; the request continues to "Mark as delivered" | | |
+| 3.22 | Open a request in Bring along | Button "Accept request"; the text says you buy what the store has and mark missing items as skipped | | |
+| 3.23 | Type `/till` in the address bar | "This page does not exist." (the simulated till page is gone) | | |

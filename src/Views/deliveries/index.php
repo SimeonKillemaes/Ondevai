@@ -7,7 +7,7 @@ use OndeVai\Services\RequestStatus;
 $card = function (array $task): void {
     ?>
     <li>
-        <a class="request-card" href="/tasks/<?= e((string) $task['id']) ?>">
+        <a class="request-card" href="/deliveries/<?= e((string) $task['id']) ?>">
             <span class="request-card__top">
                 <span class="badge badge--<?= e($task['status']) ?>"><?= e(RequestStatus::label($task['status'])) ?></span>
                 <span class="request-card__code"><?= e($task['request_code']) ?></span>
@@ -24,18 +24,18 @@ $card = function (array $task): void {
 };
 ?>
 <div class="page-header page-header--with-action">
-    <h1>My tasks</h1>
-    <a class="button" href="/help">Find a request</a>
+    <h1>My deliveries</h1>
+    <a class="button" href="/bring-along">Find a list</a>
 </div>
 
 <section class="request-section" aria-labelledby="todo-heading">
     <h2 id="todo-heading">To do</h2>
     <?php if ($active === []): ?>
-        <p class="empty-state">You have no tasks right now. <a href="/help">Help a neighbour</a></p>
+        <p class="empty-state">You have no deliveries right now. <a href="/bring-along">Find a list to bring along</a></p>
     <?php else: ?>
         <ul class="request-list">
-            <?php foreach ($active as $task): ?>
-                <?php $card($task) ?>
+            <?php foreach ($active as $delivery): ?>
+                <?php $card($delivery) ?>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
@@ -44,11 +44,11 @@ $card = function (array $task): void {
 <section class="request-section" aria-labelledby="done-heading">
     <h2 id="done-heading">Done</h2>
     <?php if ($past === []): ?>
-        <p class="empty-state">Closed tasks will appear here.</p>
+        <p class="empty-state">Closed deliveries will appear here.</p>
     <?php else: ?>
         <ul class="request-list">
-            <?php foreach ($past as $task): ?>
-                <?php $card($task) ?>
+            <?php foreach ($past as $delivery): ?>
+                <?php $card($delivery) ?>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>

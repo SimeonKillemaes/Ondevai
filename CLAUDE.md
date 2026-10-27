@@ -25,10 +25,10 @@ Read `ARCHITECTURE.md` and `SPEC.md` before every task. They are the source of t
 - Every screen built in a step must also look designed on desktop, not only work: content aligned with the header, no large empty half of the screen, forms in a centred card, footer at the bottom. Check each new screen at 360 px and 1280 px wide before the step is done.
 - Palette and type from the Assignment 1 design: off-white `#F7F4EF`, deep red `#B23A3A`, charcoal `#2B2B2B`; headings in Libre Baskerville, text in DM Sans. Define them once as CSS variables.
 - Accessible: semantic HTML, a label for every input, visible focus states, contrast at least 4.5:1, every action usable with the keyboard, touch targets at least 44 px.
-- The simulated till must always be labelled "Continente till – simulation".
+- Everything Continente does in the app is simulated and must be labelled as such: "Continente confirmation – simulation".
 
 ## Testing and verification
-- Every service rule gets PHPUnit tests, including the failing cases (caps, expiry, visibility, invalid till input).
+- Every service rule gets PHPUnit tests, including the failing cases (caps, expiry, visibility, invalid payment reports).
 - Critical flows get a Playwright test: register/login, post a request, accept and complete a request.
 - Run the tests after every change and report the result. A task is not done while a test fails.
 - Tests must be able to fail: no tests that only check mocks or always pass.

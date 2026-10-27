@@ -1,0 +1,182 @@
+<?php
+use OndeVai\Core\Csrf;
+use OndeVai\Services\ChecklistRules;
+use OndeVai\Services\RequestStatus;
+use OndeVai\Services\RequestValidator;
+use OndeVai\Services\SimulatedContinenteGateway;
+
+/** @var array<string, mixed> $delivery only for the helper who accepted it */
+/** @var array<string, string> $errors */
+/** @var array<string, string> $old */
+
+$editable = $delivery['status'] === RequestStatus::ACCEPTED;
+$handled = ChecklistRules::handledCount($delivery['items']);
+$total = count($delivery['items']);
+$firstName = explode(' ', $delivery['requester_name'])[0];
+$hasCard = $delivery['helper_card'] !== null;
+// with one store there is nothing to choose
+$chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $delivery['stores'][0]['id'] : '');
+?>
+<p class="back-link"><a href="/deliveries">← My deliveries</a></p>
+
+<div class="page-header">
+    <h1>Delivery for <?= e($firstName) ?></h1>
+    <p><span class="badge badge--<?= e($delivery['status']) ?>"><?= e(RequestStatus::label($delivery['status'])) ?></span></p>
+</div>
+
+<div class="detail-grid">
+    <section class="panel" aria-labelledby="checklist-heading">
+        <h2 id="checklist-heading">Checklist</h2>
+        <p class="muted"><?= e((string) $handled) ?> of <?= e((string) $total) ?> items handled</p>
+
+        <?php if (isset($errors['checklist'])): ?>
+            <p class="alert alert--error" role="alert"><?= e($errors['checklist']) ?></p>
+        <?php endif; ?>
+
+        <?php if ($editable): ?>
+            <form method="post" action="/deliveries/<?= e((string) $delivery['id']) ?>/checklist" class="form">
+                <?= Csrf::field() ?>
+                <?php foreach ($delivery['items'] as $index => $item): ?>
+                    <fieldset class="checklist-item"<?= isset($errors["items.$index"]) ? ' aria-describedby="items.' . $index . '-error"' : '' ?>>
+                        <legend>
+                            <?= e((string) $item['quantity']) ?> × <?= e($item['product']) ?>
+                            <span class="muted">
+                                · <?php if ($item['brand'] === null): ?>any brand<?php else: ?><?= e($item['brand']) ?>, <?= $item['rule'] === RequestValidator::RULE_ONLY_THIS_BRAND ? 'only this brand' : 'other brand is fine' ?><?php endif; ?>
+                            </span>
+                        </legend>
+                        <div class="choices choices--inline">
+                            <?php foreach (ChecklistRules::allowedOutcomes($item) as $outcome): ?>
+                                <label class="choice">
+                                    <input type="radio" name="outcome[<?= e((string) $index) ?>]" value="<?= e($outcome) ?>"<?= $item['outcome'] === $outcome ? ' checked' : '' ?>>
+                                    <?= e(ChecklistRules::LABELS[$outcome]) ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                        <?= field_error($errors, "items.$index") ?>
+                    </fieldset>
+                <?php endforeach; ?>
+                <button type="submit" class="button button--secondary">Save checklist</button>
+            </form>
+        <?php else: ?>
+            <ul class="item-list-view">
+                <?php foreach ($delivery['items'] as $item): ?>
+                    <li>
+                        <span class="item-list-view__quantity"><?= e((string) $item['quantity']) ?> ×</span>
+                        <span>
+                            <strong><?= e($item['product']) ?></strong>
+                            <?= $item['brand'] !== null ? '<span class="muted">(' . e($item['brand']) . ')</span>' : '' ?><br>
+                            <span class="muted"><?= e(ChecklistRules::LABELS[$item['outcome']]) ?></span>
+                        </span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+
+    <div class="stack">
+        <section class="panel" aria-labelledby="next-heading">
+            <h2 id="next-heading">Next step</h2>
+
+            <?php if ($delivery['status'] === RequestStatus::ACCEPTED && !$delivery['checklist_complete']): ?>
+                <p>Shop the list and mark every item as bought, other brand taken or skipped. Then pay at the till and report the payment here.</p>
+
+            <?php elseif ($delivery['status'] === RequestStatus::ACCEPTED): ?>
+                <?php if ($hasCard): ?>
+                    <p class="sim-label"><?= e(SimulatedContinenteGateway::LABEL) ?></p>
+                    <p>Pay at the till as usual and scan your Cartão Continente (ending in <?= e(substr((string) $delivery['helper_card'], -4)) ?>). Then report the payment: Continente confirms it, so it is verified.</p>
+                <?php else: ?>
+                    <p>Pay at the till, then report the payment here.</p>
+                    <p class="alert alert--notice">You have no Cartão Continente linked: not verified – no points for this delivery.</p>
+                <?php endif; ?>
+
+                <?php if ($errors !== [] && !isset($errors['checklist'])): ?>
+                    <p class="alert alert--error" role="alert"><?= e($errors['payment'] ?? 'Please correct the fields marked below.') ?></p>
+                <?php endif; ?>
+
+                <form method="post" action="/deliveries/<?= e((string) $delivery['id']) ?>/payment" class="form" novalidate>
+                    <?= Csrf::field() ?>
+                    <div class="field">
+                        <label for="store">Store where you paid</label>
+                        <select id="store" name="store"<?= error_attrs($errors, 'store') ?>>
+                            <?php if (count($delivery['stores']) > 1): ?>
+                                <option value="">Choose the store</option>
+                            <?php endif; ?>
+                            <?php foreach ($delivery['stores'] as $store): ?>
+                                <option value="<?= e((string) $store['id']) ?>"<?= $chosenStore === (string) $store['id'] ? ' selected' : '' ?>><?= e($store['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?= field_error($errors, 'store') ?>
+                    </div>
+
+                    <div class="field">
+                        <label for="amount">Amount paid in €</label>
+                        <input id="amount" name="amount" type="text" inputmode="decimal" placeholder="e.g. 23,47" class="input--short"
+                               value="<?= e($old['amount'] ?? '') ?>"<?= error_attrs($errors, 'amount') ?>>
+                        <?= field_error($errors, 'amount') ?>
+                    </div>
+
+                    <?php if ($hasCard): ?>
+                        <fieldset class="form-section"<?= isset($errors['card_scanned']) ? ' aria-describedby="card_scanned-error"' : '' ?>>
+                            <legend class="legend--plain">Did you scan your Cartão Continente at the till?</legend>
+                            <div class="choices choices--inline">
+                                <label class="choice">
+                                    <input type="radio" name="card_scanned" value="yes"<?= ($old['card_scanned'] ?? '') === 'yes' ? ' checked' : '' ?>> Yes
+                                </label>
+                                <label class="choice">
+                                    <input type="radio" name="card_scanned" value="no"<?= ($old['card_scanned'] ?? '') === 'no' ? ' checked' : '' ?>> No, I forgot
+                                </label>
+                            </div>
+                            <?= field_error($errors, 'card_scanned') ?>
+                        </fieldset>
+                    <?php endif; ?>
+
+                    <button type="submit" class="button">Report payment</button>
+                </form>
+
+            <?php elseif ($delivery['status'] === RequestStatus::BOUGHT): ?>
+                <p>
+                    Paid <?= e(euro($delivery['amount'])) ?>
+                    <?php if ($delivery['amount_verified']): ?>
+                        <span class="verified">✓ confirmed by Continente (simulation)</span>
+                    <?php else: ?>
+                        <span class="muted">– not verified, no points</span>
+                    <?php endif; ?>
+                </p>
+                <p>Bring the shopping to <?= e($firstName) ?>, then mark it as delivered.</p>
+                <form method="post" action="/deliveries/<?= e((string) $delivery['id']) ?>/delivered">
+                    <?= Csrf::field() ?>
+                    <button type="submit" class="button">Mark as delivered</button>
+                </form>
+
+            <?php elseif ($delivery['status'] === RequestStatus::DELIVERED): ?>
+                <p>Delivered on <?= e(local_time($delivery['delivered_at'], 'l j F, H:i')) ?>. Paid <?= e(euro($delivery['amount'])) ?><?= $delivery['amount_verified'] ? ' (confirmed by Continente, simulation)' : ' (not verified)' ?>.</p>
+                <p class="muted"><?= e($firstName) ?> now pays you back by MB Way or in cash.</p>
+
+            <?php else: ?>
+                <p>This delivery is finished.</p>
+            <?php endif; ?>
+        </section>
+
+        <section class="panel" aria-labelledby="deliver-heading">
+            <h2 id="deliver-heading">Deliver to</h2>
+            <p class="address">
+                <strong><?= e($delivery['requester_name']) ?></strong><br>
+                <?= e($delivery['requester_address']) ?><br>
+                <?= e($delivery['requester_postcode']) ?>
+            </p>
+            <dl class="details">
+                <dt>Request code</dt>
+                <dd><span class="code"><?= e($delivery['request_code']) ?></span> <span class="muted">(a reference for both of you, e.g. in the MB Way description)</span></dd>
+
+                <dt>Deadline</dt>
+                <dd><?= e(local_time($delivery['deadline'], 'l j F Y, H:i')) ?></dd>
+
+                <dt>Buy at</dt>
+                <dd><?= e(implode(', ', array_column($delivery['stores'], 'name'))) ?></dd>
+
+                <dt>Estimated total</dt>
+                <dd><?= $delivery['estimated_total'] !== null ? e(euro($delivery['estimated_total'])) : '<span class="muted">no estimate</span>' ?></dd>
+            </dl>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OndeVai\Controllers;
+
+use OndeVai\Core\Auth;
+use OndeVai\Core\HttpException;
+use OndeVai\Core\Request;
+use OndeVai\Core\Response;
+use OndeVai\Core\Session;
+use OndeVai\Services\BringAlongService;
+
+/** My deliveries: the requests a helper accepted. Only the accepted helper can open one. */
+final class DeliveryController extends Controller
+{
+    private const PAYMENT_MESSAGES = [
+        BringAlongService::PAYMENT_CONFIRMED => ['success', 'Continente confirmed your payment (simulation). Thank you!'],
+        BringAlongService::PAYMENT_NOT_CONFIRMED => ['notice', 'Continente could not confirm this purchase, so it is saved as not verified – no points for this delivery.'],
+        BringAlongService::PAYMENT_UNVERIFIED => ['notice', 'Payment saved as not verified – no points for this delivery.'],
+    ];
+
+    public function __construct(private readonly BringAlongService $bringAlong)
+    {
+    }
+
+    /** GET /deliveries */
+    public function index(): void
+    {
+        $userId = Auth::requireLogin();
+
+        $this->render('deliveries/index', ['title' => 'My deliveries'] + $this->bringAlong->deliveries($userId));
+    }
+
+    /** GET /deliveries/{id} */
+    public function show(string $id): void
+    {
+        $userId = Auth::requireLogin();
+
+        $this->renderDelivery($userId, (int) $id, []);
+    }
+
+    /** POST /deliveries/{id}/checklist */
+    public function checklist(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $delivery = $this->findDelivery($userId, (int) $id);
+
+        // One radio group per item, named outcome[0], outcome[1]…; a group with nothing chosen is missing
+        $chosen = Request::postMap('outcome');
+        $submitted = [];
+        foreach (array_keys($delivery['items']) as $index) {
+            $submitted[] = $chosen[$index] ?? '';
+        }
+
+        $errors = $this->bringAlong->saveChecklist($userId, (int) $id, $submitted);
+        if ($errors !== []) {
+            $this->renderDelivery($userId, (int) $id, $errors, 422);
+            return;
+        }
+
+        Session::flash('success', 'Checklist saved.');
+        Response::redirect('/deliveries/' . (int) $id);
+    }
+
+    /** POST /deliveries/{id}/payment – after paying at the till (US-12, US-13) */
+    public function payment(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $this->findDelivery($userId, (int) $id);
+
+        $input = Request::only(['store', 'amount', 'card_scanned']);
+        $result = $this->bringAlong->reportPayment($userId, (int) $id, $input);
+        if ($result['errors'] !== []) {
+            $this->renderDelivery($userId, (int) $id, $result['errors'], 422, $input);
+            return;
+        }
+
+        [$type, $message] = self::PAYMENT_MESSAGES[$result['outcome']];
+        Session::flash($type, $message);
+        Response::redirect('/deliveries/' . (int) $id);
+    }
+
+    /** POST /deliveries/{id}/delivered */
+    public function delivered(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $this->findDelivery($userId, (int) $id);
+
+        if ($this->bringAlong->markDelivered($userId, (int) $id)) {
+            Session::flash('success', 'Marked as delivered. Thank you for helping!');
+        } else {
+            Session::flash('error', 'This request can only be marked delivered after the payment is reported.');
+        }
+        Response::redirect('/deliveries/' . (int) $id);
+    }
+
+    /** @return array<string, mixed> */
+    private function findDelivery(int $userId, int $requestId): array
+    {
+        $delivery = $this->bringAlong->delivery($userId, $requestId);
+        if ($delivery === null) {
+            throw new HttpException(404, 'This delivery does not exist.');
+        }
+
+        return $delivery;
+    }
+
+    /**
+     * @param array<string, string> $errors
+     * @param array<string, string> $old
+     */
+    private function renderDelivery(int $userId, int $requestId, array $errors, int $status = 200, array $old = []): void
+    {
+        $delivery = $this->findDelivery($userId, $requestId);
+
+        $this->render('deliveries/show', [
+            'title' => 'Delivery ' . $delivery['request_code'],
+            'delivery' => $delivery,
+            'errors' => $errors,
+            'old' => $old,
+        ], $status);
+    }
+}

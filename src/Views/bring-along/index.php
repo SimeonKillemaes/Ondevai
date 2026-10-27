@@ -15,11 +15,11 @@ $tabs = [
 $storeId = (string) $store['id'];
 ?>
 <div class="page-header">
-    <h1>Help a neighbour</h1>
+    <h1>Lists to bring along</h1>
     <p class="muted">Going to Continente anyway? Take a neighbour's list along.</p>
 </div>
 
-<form method="get" action="/help" class="toolbar">
+<form method="get" action="/bring-along" class="toolbar">
     <input type="hidden" name="tab" value="<?= e($tab) ?>">
     <div class="field">
         <label for="store">I am going to</label>
@@ -34,7 +34,7 @@ $storeId = (string) $store['id'];
 
 <nav class="tabs" aria-label="Which requests">
     <?php foreach ($tabs as $key => $label): ?>
-        <a class="tabs__tab" href="/help?store=<?= e($storeId) ?>&amp;tab=<?= e($key) ?>"<?= $key === $tab ? ' aria-current="page"' : '' ?>>
+        <a class="tabs__tab" href="/bring-along?store=<?= e($storeId) ?>&amp;tab=<?= e($key) ?>"<?= $key === $tab ? ' aria-current="page"' : '' ?>>
             <?= e($label) ?> <span class="tabs__count">(<?= e((string) $counts[$key]) ?>)</span>
         </a>
     <?php endforeach; ?>
@@ -51,7 +51,7 @@ $storeId = (string) $store['id'];
     <ul class="request-list">
         <?php foreach ($requests as $request): ?>
             <li>
-                <a class="request-card" href="/help/requests/<?= e((string) $request['id']) ?>?store=<?= e($storeId) ?>">
+                <a class="request-card" href="/bring-along/requests/<?= e((string) $request['id']) ?>?store=<?= e($storeId) ?>">
                     <span class="request-card__top">
                         <span class="request-card__distance"><?= e(Distance::label($request['distance_km'])) ?> from <?= e($store['name']) ?></span>
                         <?php $rating = rating_text($request['requester_rating'], $request['requester_rating_count']); ?>

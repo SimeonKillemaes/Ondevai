@@ -16,21 +16,25 @@ use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
+use OndeVai\Repositories\TillTransactionRepository;
 use OndeVai\Repositories\UserRepository;
-use OndeVai\Services\HelpService;
+use OndeVai\Services\BringAlongService;
+use OndeVai\Services\SimulatedContinenteGateway;
 
 require __DIR__ . '/../../vendor/autoload.php';
 Env::load(__DIR__ . '/../../.env');
 
 $db = Database::fromUrl((string) Env::get('TEST_DATABASE_URL'));
-$help = new HelpService(
+$bringAlong = new BringAlongService(
     $db,
     new RequestRepository($db),
     new AssignmentRepository($db),
+    new TillTransactionRepository($db),
     new StoreRepository($db),
     new GroupRepository($db),
     new UserRepository($db),
+    new SimulatedContinenteGateway(),
     new SystemClock(),
 );
 
-echo $help->accept((int) $argv[2], (int) $argv[1]);
+echo $bringAlong->accept((int) $argv[2], (int) $argv[1]);

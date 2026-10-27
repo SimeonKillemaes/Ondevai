@@ -10,30 +10,41 @@ use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
+use OndeVai\Repositories\TillTransactionRepository;
 use OndeVai\Repositories\UserRepository;
 use PDO;
 use PDOException;
 
 /**
- * The helper's side (flow 3): feed, accept, My tasks, checklist, amount without a card, delivered.
+ * "Bring along": the helper's side (flow 3). Lists to bring along, accept, My deliveries,
+ * checklist, reporting the payment (confirmed by Continente when possible) and delivered.
  * Status changes go through RequestRepository as atomic "WHERE status = …" updates.
  */
-final class HelpService
+final class BringAlongService
 {
     private const UNIQUE_VIOLATION = '23505';
 
+    // Outcomes of accept()
     public const ACCEPTED = 'accepted';
     public const TAKEN = 'taken';        // someone else was first (or it is no longer open)
     public const NOT_FOUND = 'not_found';
+
+    // Outcomes of reportPayment()
+    public const PAYMENT_CONFIRMED = 'confirmed';         // Continente confirmed it: verified
+    public const PAYMENT_NOT_CONFIRMED = 'not_confirmed'; // asked Continente, but it did not confirm
+    public const PAYMENT_UNVERIFIED = 'unverified';       // no card, or the card was not scanned
 
     public function __construct(
         private readonly PDO $db,
         private readonly RequestRepository $requests,
         private readonly AssignmentRepository $assignments,
+        private readonly TillTransactionRepository $tillTransactions,
         private readonly StoreRepository $stores,
         private readonly GroupRepository $groups,
         private readonly UserRepository $users,
+        private readonly ContinenteGateway $continente,
         private readonly Clock $clock,
+        private readonly PaymentReportValidator $paymentRules = new PaymentReportValidator(),
     ) {
     }
 
@@ -125,16 +136,20 @@ final class HelpService
         return $accepted ? self::ACCEPTED : self::TAKEN;
     }
 
-    /** @return array{active: list<array<string, mixed>>, past: list<array<string, mixed>>} */
-    public function tasks(int $helperId): array
+    /**
+     * My deliveries: active first, then finished ones.
+     *
+     * @return array{active: list<array<string, mixed>>, past: list<array<string, mixed>>}
+     */
+    public function deliveries(int $helperId): array
     {
         $active = [];
         $past = [];
-        foreach ($this->assignments->tasksOfHelper($helperId) as $task) {
-            if (RequestStatus::isActive($task['status'])) {
-                $active[] = $task;
+        foreach ($this->assignments->tasksOfHelper($helperId) as $delivery) {
+            if (RequestStatus::isActive($delivery['status'])) {
+                $active[] = $delivery;
             } else {
-                $past[] = $task;
+                $past[] = $delivery;
             }
         }
 
@@ -142,23 +157,23 @@ final class HelpService
     }
 
     /**
-     * The task page, only for the helper who accepted the request.
+     * The delivery page, only for the helper who accepted the request.
      *
      * @return array<string, mixed>|null
      */
-    public function task(int $helperId, int $requestId): ?array
+    public function delivery(int $helperId, int $requestId): ?array
     {
-        $task = $this->assignments->findTask($requestId, $helperId);
-        if ($task === null) {
+        $delivery = $this->assignments->findTask($requestId, $helperId);
+        if ($delivery === null) {
             return null;
         }
 
-        $task['items'] = $this->requests->itemsOf($requestId);
-        $task['stores'] = $this->requests->storeNamesOf($requestId);
-        $task['store_ids'] = $this->requests->storeIdsOf($requestId);
-        $task['checklist_complete'] = ChecklistRules::isComplete($task['items']);
+        $delivery['items'] = $this->requests->itemsOf($requestId);
+        $delivery['stores'] = $this->requests->storesOf($requestId);
+        $delivery['store_ids'] = array_map(fn (array $store): int => (int) $store['id'], $delivery['stores']);
+        $delivery['checklist_complete'] = ChecklistRules::isComplete($delivery['items']);
 
-        return $task;
+        return $delivery;
     }
 
     /**
@@ -169,9 +184,9 @@ final class HelpService
      */
     public function saveChecklist(int $helperId, int $requestId, array $submitted): array
     {
-        $task = $this->task($helperId, $requestId);
+        $task = $this->delivery($helperId, $requestId);
         if ($task === null || $task['status'] !== RequestStatus::ACCEPTED) {
-            return ['checklist' => 'The checklist can only be changed until checkout.'];
+            return ['checklist' => 'The checklist can only be changed until the payment is reported.'];
         }
 
         $result = ChecklistRules::check($task['items'], $submitted);
@@ -186,42 +201,55 @@ final class HelpService
 
         return $this->requests->saveOutcomes($requestId, $byId)
             ? []
-            : ['checklist' => 'The checklist can only be changed until checkout.'];
+            : ['checklist' => 'The checklist can only be changed until the payment is reported.'];
     }
 
     /**
-     * US-13: a helper without a card types the amount; it is not verified, so no points.
+     * US-12 / US-13: after paying at the till, the helper reports store and amount.
+     * With a linked card that was scanned, Continente is asked to confirm the purchase (the card
+     * number comes from the profile). Without a card, or when it was not scanned or not confirmed,
+     * the amount is saved as not verified (no points), and the request still continues.
      *
-     * @return array<string, string> errors; empty when saved
+     * @param array{store: string, amount: string, card_scanned: string} $input
+     * @return array{errors: array<string, string>, outcome: ?string} outcome is one of the PAYMENT_ constants
      */
-    public function enterAmountWithoutCard(int $helperId, int $requestId, string $amountInput): array
+    public function reportPayment(int $helperId, int $requestId, array $input): array
     {
-        $task = $this->task($helperId, $requestId);
-        if ($task === null || $task['status'] !== RequestStatus::ACCEPTED) {
-            return ['amount' => 'The amount can only be entered once, right after shopping.'];
-        }
-        if ($task['helper_card'] !== null) {
-            return ['amount' => 'You have a Cartão Continente linked: pay at the till so the amount is verified.'];
-        }
-        if (!$task['checklist_complete']) {
-            return ['amount' => 'Handle every item on the checklist first.'];
+        $delivery = $this->delivery($helperId, $requestId);
+        if ($delivery === null) {
+            return ['errors' => ['payment' => 'This delivery does not exist.'], 'outcome' => null];
         }
 
-        $amount = TillValidator::parseAmount($amountInput);
-        if ($amount === null || (float) $amount <= 0 || (float) $amount > TillValidator::AMOUNT_MAX) {
-            return ['amount' => 'Enter the amount in euros (more than €0, at most €1,000), for example 23,47.'];
+        $result = $this->paymentRules->validate($input, $delivery);
+        if ($result['errors'] !== []) {
+            return ['errors' => $result['errors'], 'outcome' => null];
         }
 
-        $saved = Transaction::run($this->db, function () use ($requestId, $amount): bool {
+        $card = $delivery['helper_card'];
+        $outcome = self::PAYMENT_UNVERIFIED;
+        if ($result['cardScanned']) {
+            $outcome = $this->continente->confirmPurchase($card, $result['storeId'], $result['amount'])
+                ? self::PAYMENT_CONFIRMED
+                : self::PAYMENT_NOT_CONFIRMED;
+        }
+
+        // One unit: status "bought", the amount and (when confirmed) Continente's confirmation
+        $saved = Transaction::run($this->db, function () use ($requestId, $result, $outcome, $card): bool {
             if (!$this->requests->markBought($requestId)) {
-                return false;
+                return false; // reported at the same moment in another window
             }
-            $this->assignments->setAmount($requestId, $amount, false);
+            $verified = $outcome === self::PAYMENT_CONFIRMED;
+            $this->assignments->setAmount($requestId, $result['amount'], $verified);
+            if ($verified) {
+                $this->tillTransactions->create($requestId, $result['storeId'], $card, $result['amount']);
+            }
 
             return true;
         });
 
-        return $saved ? [] : ['amount' => 'This request has already been paid.'];
+        return $saved
+            ? ['errors' => [], 'outcome' => $outcome]
+            : ['errors' => ['payment' => 'This payment has already been reported.'], 'outcome' => null];
     }
 
     /** First part of US-16: bought → delivered, only by the helper who accepted it. */

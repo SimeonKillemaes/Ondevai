@@ -7,7 +7,7 @@ use OndeVai\Services\RequestValidator;
 $store = $request['from_store'];
 $rating = rating_text($request['requester_rating'], $request['requester_rating_count']);
 ?>
-<p class="back-link"><a href="/help?store=<?= e((string) $store['id']) ?>">← Back to the requests</a></p>
+<p class="back-link"><a href="/bring-along?store=<?= e((string) $store['id']) ?>">← Back to the lists</a></p>
 
 <div class="page-header">
     <h1>Request from <?= e($request['requester_first_name']) ?></h1>
@@ -19,7 +19,7 @@ $rating = rating_text($request['requester_rating'], $request['requester_rating_c
 
 <div class="detail-grid">
     <section class="panel" aria-labelledby="items-heading">
-        <h2 id="items-heading">The whole list</h2>
+        <h2 id="items-heading">Shopping list</h2>
         <ul class="item-list-view">
             <?php foreach ($request['items'] as $item): ?>
                 <li>
@@ -55,11 +55,11 @@ $rating = rating_text($request['requester_rating'], $request['requester_rating_c
             <dd><?= e(Distance::label($request['distance_km'])) ?> from <?= e($store['name']) ?>; you see the address after accepting.</dd>
         </dl>
 
-        <form method="post" action="/help/requests/<?= e((string) $request['id']) ?>/accept">
+        <form method="post" action="/bring-along/requests/<?= e((string) $request['id']) ?>/accept">
             <?= Csrf::field() ?>
             <input type="hidden" name="store" value="<?= e((string) $store['id']) ?>">
-            <p class="hint">By accepting you promise to buy the whole list before the deadline and bring it to <?= e($request['requester_first_name']) ?>.</p>
-            <button type="submit" class="button">Accept whole list</button>
+            <p class="hint">You take on this whole request: buy what the store has, mark anything that is missing as skipped, and bring it to <?= e($request['requester_first_name']) ?> before the deadline.</p>
+            <button type="submit" class="button">Accept request</button>
         </form>
     </section>
 </div>
