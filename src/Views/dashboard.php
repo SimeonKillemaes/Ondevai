@@ -7,6 +7,10 @@
 </div>
 
 <section class="panel">
-    <p>Soon you can post a shopping list or help a neighbour from here.</p>
-    <a class="button button--secondary" href="/profile">Go to your profile</a>
+    <h2>Need something from Continente?</h2>
+    <p>Post your shopping list and a neighbour who is going anyway can bring it along.</p>
+    <div class="actions">
+        <a class="button" href="/requests/new">New request</a>
+        <a class="button button--secondary" href="/requests">My requests</a>
+    </div>
 </section>

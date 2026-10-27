@@ -1,0 +1,100 @@
+<?php
+use OndeVai\Services\RequestStatus;
+use OndeVai\Services\RequestValidator;
+
+/** @var array<string, mixed> $request */
+/** @var list<array{label: string, state: string}> $timeline */
+
+$cancelReasons = [
+    'by_requester' => 'You cancelled this request.',
+    'no_visibility_left' => 'This request was cancelled because it was no longer shared with anyone.',
+];
+?>
+<p class="back-link"><a href="/requests">← My requests</a></p>
+
+<div class="page-header">
+    <h1>Request <?= e($request['request_code']) ?></h1>
+    <p><span class="badge badge--<?= e($request['status']) ?>"><?= e(RequestStatus::label($request['status'])) ?></span></p>
+</div>
+
+<ol class="timeline" aria-label="Status of this request">
+    <?php foreach ($timeline as $step): ?>
+        <li class="timeline__step timeline__step--<?= e($step['state']) ?>"<?= $step['state'] === 'current' ? ' aria-current="step"' : '' ?>>
+            <?= e($step['label']) ?>
+            <?php if ($step['state'] === 'done'): ?><span class="visually-hidden">(done)</span><?php endif; ?>
+            <?php if ($step['state'] === 'upcoming'): ?><span class="visually-hidden">(not yet)</span><?php endif; ?>
+        </li>
+    <?php endforeach; ?>
+</ol>
+
+<?php if ($request['status'] === RequestStatus::CANCELLED && isset($cancelReasons[$request['cancel_reason']])): ?>
+    <p class="alert alert--notice"><?= e($cancelReasons[$request['cancel_reason']]) ?></p>
+<?php elseif ($request['status'] === RequestStatus::EXPIRED): ?>
+    <p class="alert alert--notice">Nobody accepted this request before the deadline.</p>
+<?php endif; ?>
+
+<div class="detail-grid">
+    <section class="panel" aria-labelledby="items-heading">
+        <h2 id="items-heading">Items</h2>
+        <ul class="item-list-view">
+            <?php foreach ($request['items'] as $item): ?>
+                <li>
+                    <span class="item-list-view__quantity"><?= e((string) $item['quantity']) ?> ×</span>
+                    <span>
+                        <strong><?= e($item['product']) ?></strong>
+                        <?php if ($item['brand'] !== null): ?>
+                            <br><span class="muted"><?= e($item['brand']) ?> ·
+                                <?= $item['rule'] === RequestValidator::RULE_ONLY_THIS_BRAND ? 'only this brand' : 'other brand is fine' ?></span>
+                        <?php else: ?>
+                            <br><span class="muted">any brand</span>
+                        <?php endif; ?>
+                    </span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="details-heading">
+        <h2 id="details-heading">Details</h2>
+        <dl class="details">
+            <dt>Deadline</dt>
+            <dd><?= e(local_time($request['deadline'], 'l j F Y, H:i')) ?></dd>
+
+            <dt>Stores</dt>
+            <dd><?= e(implode(', ', $request['stores'])) ?></dd>
+
+            <dt>Estimated total</dt>
+            <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) : '<span class="muted">not given</span>' ?></dd>
+
+            <?php if ($request['amount'] !== null): ?>
+                <dt>Amount paid</dt>
+                <dd>
+                    <?= e(euro($request['amount'])) ?>
+                    <?php if ($request['amount_verified']): ?>
+                        <span class="verified">✓ verified by Continente</span>
+                    <?php else: ?>
+                        <span class="muted">(not verified)</span>
+                    <?php endif; ?>
+                </dd>
+            <?php endif; ?>
+
+            <dt>Who can see it</dt>
+            <dd>
+                <?php
+                $audience = $request['visible_to_all'] ? ['Everyone'] : [];
+                foreach ($request['groups'] as $groupName) {
+                    $audience[] = 'Group: ' . $groupName;
+                }
+                ?>
+                <?= e(implode(', ', $audience)) ?>
+            </dd>
+
+            <dt>Request code</dt>
+            <dd><span class="code"><?= e($request['request_code']) ?></span></dd>
+        </dl>
+
+        <?php if ($request['status'] === RequestStatus::OPEN): ?>
+            <a class="button button--secondary" href="/requests/<?= e((string) $request['id']) ?>/cancel">Cancel request</a>
+        <?php endif; ?>
+    </section>
+</div>

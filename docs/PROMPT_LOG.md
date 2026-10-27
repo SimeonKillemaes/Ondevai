@@ -429,3 +429,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Part 1 approved and saved: items have product + optional brand with rule other_brand_ok / only_this_brand, estimated total optional (SPEC US-02/03, US-04, US-10; data model; PLAN; schema; seed; constraint tests). 111 PHPUnit + 10 Playwright pass. Part 2 (flow 2) waits for go.
 
 ---
+
+## 2026-10-27 11:08 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Step 5 flow 2 Requests (requester side): new request with item rows + brand rule, stores, deadline, optional estimate, visibility; My requests; detail with timeline; cancel with confirmation; expiry on read; router {id} paths, Transaction, Clock; docs/TESTING.md. 192 PHPUnit + 16 Playwright pass.
+
+---

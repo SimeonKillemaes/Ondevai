@@ -12,6 +12,22 @@ function e(?string $value): string
 }
 
 /**
+ * A database timestamp shown in Lisbon time, e.g. "Wed 28 Oct, 18:00".
+ */
+function local_time(string $timestamp, string $format = 'D j M, H:i'): string
+{
+    return (new DateTimeImmutable($timestamp))
+        ->setTimezone(new DateTimeZone(OndeVai\Core\SystemClock::TIMEZONE))
+        ->format($format);
+}
+
+/** An amount from the database shown as "€12.50". */
+function euro(string|float $amount): string
+{
+    return '€' . number_format((float) $amount, 2, '.', ',');
+}
+
+/**
  * Attributes that mark an input as invalid and link it to its error message,
  * so screen readers read the error together with the field.
  *

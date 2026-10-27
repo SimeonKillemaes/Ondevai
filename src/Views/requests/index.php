@@ -1,0 +1,55 @@
+<?php
+use OndeVai\Services\RequestStatus;
+
+/** @var list<array<string, mixed>> $active */
+/** @var list<array<string, mixed>> $past */
+
+$card = function (array $request): void {
+    ?>
+    <li>
+        <a class="request-card" href="/requests/<?= e((string) $request['id']) ?>">
+            <span class="request-card__top">
+                <span class="badge badge--<?= e($request['status']) ?>"><?= e(RequestStatus::label($request['status'])) ?></span>
+                <span class="request-card__code"><?= e($request['request_code']) ?></span>
+            </span>
+            <span class="request-card__title">
+                <?= e((string) $request['item_count']) ?> <?= (int) $request['item_count'] === 1 ? 'item' : 'items' ?>
+                <?= $request['estimated_total'] !== null ? ' · about ' . e(euro($request['estimated_total'])) : '' ?>
+            </span>
+            <span class="request-card__meta">Deadline <?= e(local_time($request['deadline'])) ?></span>
+            <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>
+        </a>
+    </li>
+    <?php
+};
+?>
+<div class="page-header page-header--with-action">
+    <h1>My requests</h1>
+    <a class="button" href="/requests/new">New request</a>
+</div>
+
+<section class="request-section" aria-labelledby="active-heading">
+    <h2 id="active-heading">Active</h2>
+    <?php if ($active === []): ?>
+        <p class="empty-state">You have no active requests. <a href="/requests/new">Post a shopping list</a></p>
+    <?php else: ?>
+        <ul class="request-list">
+            <?php foreach ($active as $request): ?>
+                <?php $card($request) ?>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
+
+<section class="request-section" aria-labelledby="past-heading">
+    <h2 id="past-heading">Past</h2>
+    <?php if ($past === []): ?>
+        <p class="empty-state">Closed, expired and cancelled requests will appear here.</p>
+    <?php else: ?>
+        <ul class="request-list">
+            <?php foreach ($past as $request): ?>
+                <?php $card($request) ?>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>

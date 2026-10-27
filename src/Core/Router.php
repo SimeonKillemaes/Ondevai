@@ -8,10 +8,13 @@ namespace OndeVai\Core;
  * Maps an HTTP method + path to a handler.
  * dispatch() returns the HTTP status: 200 when a handler ran, 404 for an
  * unknown path, 405 when the path exists but not for that method.
+ *
+ * A path may contain {name} parts, e.g. /requests/{id}. They only match digits
+ * and are passed to the handler as arguments: /requests/42 → $handler('42').
  */
 final class Router
 {
-    /** @var array<string, array<string, callable>> path => [method => handler] */
+    /** @var array<string, array<string, callable>> path pattern => [method => handler] */
     private array $routes = [];
 
     public function get(string $path, callable $handler): void
@@ -26,22 +29,21 @@ final class Router
 
     public function dispatch(string $method, string $uri): int
     {
-        $path = self::normalise(parse_url($uri, PHP_URL_PATH) ?: '/');
-        $method = strtoupper($method);
-
-        if (!isset($this->routes[$path])) {
+        $match = $this->match($uri);
+        if ($match === null) {
             return 404;
         }
 
-        // A HEAD request is answered like GET (web servers and health checks use it).
-        $handler = $this->routes[$path][$method]
-            ?? ($method === 'HEAD' ? ($this->routes[$path]['GET'] ?? null) : null);
+        [$handlers, $parameters] = $match;
+        $method = strtoupper($method);
 
+        // A HEAD request is answered like GET (web servers and health checks use it).
+        $handler = $handlers[$method] ?? ($method === 'HEAD' ? ($handlers['GET'] ?? null) : null);
         if ($handler === null) {
             return 405;
         }
 
-        $handler();
+        $handler(...$parameters);
 
         return 200;
     }
@@ -49,14 +51,49 @@ final class Router
     /** @return list<string> methods allowed for a path (for the Allow header on 405) */
     public function allowedMethods(string $uri): array
     {
-        $path = self::normalise(parse_url($uri, PHP_URL_PATH) ?: '/');
-
-        return array_keys($this->routes[$path] ?? []);
+        return array_keys($this->match($uri)[0] ?? []);
     }
 
     private function add(string $method, string $path, callable $handler): void
     {
         $this->routes[self::normalise($path)][$method] = $handler;
+    }
+
+    /**
+     * Finds the handlers for a URI: an exact path first, then patterns with {name} parts.
+     *
+     * @return array{0: array<string, callable>, 1: list<string>}|null handlers and path parameters
+     */
+    private function match(string $uri): ?array
+    {
+        $path = self::normalise(parse_url($uri, PHP_URL_PATH) ?: '/');
+
+        if (isset($this->routes[$path])) {
+            return [$this->routes[$path], []];
+        }
+
+        foreach ($this->routes as $pattern => $handlers) {
+            if (!str_contains($pattern, '{')) {
+                continue;
+            }
+            if (preg_match(self::toRegex($pattern), $path, $matches)) {
+                return [$handlers, array_slice($matches, 1)];
+            }
+        }
+
+        return null;
+    }
+
+    /** "/requests/{id}/cancel" → "#^/requests/(\d+)/cancel$#" */
+    private static function toRegex(string $pattern): string
+    {
+        $regex = preg_replace_callback(
+            '#\{[a-z_]+\}|[^{]+#',
+            fn (array $part): string => $part[0][0] === '{' ? '(\d+)' : preg_quote($part[0], '#'),
+            $pattern
+        );
+
+        return '#^' . $regex . '$#';
     }
 
     /** "/health/" and "/health" are the same route. */

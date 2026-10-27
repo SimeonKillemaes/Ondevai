@@ -10,15 +10,20 @@ declare(strict_types=1);
 use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\PageController;
 use OndeVai\Controllers\ProfileController;
+use OndeVai\Controllers\RequestController;
 use OndeVai\Core\Database;
 use OndeVai\Core\Env;
 use OndeVai\Core\HttpException;
 use OndeVai\Core\Router;
 use OndeVai\Core\Session;
+use OndeVai\Core\SystemClock;
 use OndeVai\Core\View;
+use OndeVai\Repositories\GroupRepository;
+use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AccountService;
+use OndeVai\Services\RequestService;
 use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
 use OndeVai\Services\NominatimGeocoder;
@@ -67,6 +72,15 @@ function profileController(): ProfileController
     return new ProfileController(accountService(), new UserRepository($db), new StoreRepository($db));
 }
 
+function requestController(): RequestController
+{
+    $db = Database::connection();
+    $clock = new SystemClock();
+    $service = new RequestService(new RequestRepository($db), new StoreRepository($db), new GroupRepository($db), $clock);
+
+    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db), $clock);
+}
+
 // --- Routes ---
 
 $router = new Router();
@@ -85,6 +99,13 @@ $router->get('/profile', fn () => profileController()->show());
 $router->post('/profile', fn () => profileController()->update());
 $router->post('/profile/card', fn () => profileController()->linkCard());
 $router->post('/profile/card/remove', fn () => profileController()->removeCard());
+
+$router->get('/requests', fn () => requestController()->index());
+$router->get('/requests/new', fn () => requestController()->create());
+$router->post('/requests', fn () => requestController()->store());
+$router->get('/requests/{id}', fn (string $id) => requestController()->show($id));
+$router->get('/requests/{id}/cancel', fn (string $id) => requestController()->confirmCancel($id));
+$router->post('/requests/{id}/cancel', fn (string $id) => requestController()->cancel($id));
 
 $router->get('/health', function (): void {
     $databaseOk = Database::isReachable();

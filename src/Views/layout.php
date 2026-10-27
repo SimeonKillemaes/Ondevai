@@ -23,10 +23,10 @@ $flashes = Session::takeFlashes();
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="site-header__inner">
-            <a class="brand" href="/">OndeVai</a>
+            <a class="brand" href="<?= Auth::check() ? '/dashboard' : '/' ?>">OndeVai</a>
             <nav class="site-nav" aria-label="Main">
                 <?php if (Auth::check()): ?>
-                    <a href="/dashboard">Dashboard</a>
+                    <a href="/requests">My requests</a>
                     <a href="/profile">Profile</a>
                     <form method="post" action="/logout" class="site-nav__logout">
                         <?= Csrf::field() ?>

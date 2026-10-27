@@ -77,4 +77,55 @@ final class RouterTest extends TestCase
         $this->assertSame(404, $this->router->dispatch('GET', '/health/extra'));
         $this->assertSame([], $this->calls);
     }
+
+    // --- paths with {id} ---
+
+    private function addRequestRoutes(): void
+    {
+        $this->router->get('/requests/new', function (): void { $this->calls[] = 'new'; });
+        $this->router->get('/requests/{id}', function (string $id): void { $this->calls[] = "show $id"; });
+        $this->router->post('/requests/{id}/cancel', function (string $id): void { $this->calls[] = "cancel $id"; });
+    }
+
+    public function testPathParameterIsPassedToTheHandler(): void
+    {
+        $this->addRequestRoutes();
+
+        $this->assertSame(200, $this->router->dispatch('GET', '/requests/42'));
+        $this->assertSame(['show 42'], $this->calls);
+    }
+
+    public function testParameterInTheMiddleOfAPath(): void
+    {
+        $this->addRequestRoutes();
+
+        $this->assertSame(200, $this->router->dispatch('POST', '/requests/7/cancel'));
+        $this->assertSame(['cancel 7'], $this->calls);
+    }
+
+    public function testExactPathWinsOverAPattern(): void
+    {
+        $this->addRequestRoutes();
+
+        $this->assertSame(200, $this->router->dispatch('GET', '/requests/new'));
+        $this->assertSame(['new'], $this->calls);
+    }
+
+    public function testParameterOnlyMatchesDigits(): void
+    {
+        $this->addRequestRoutes();
+
+        $this->assertSame(404, $this->router->dispatch('GET', '/requests/abc'));
+        $this->assertSame(404, $this->router->dispatch('GET', '/requests/1;DROP'));
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testWrongMethodOnAPatternReturns405(): void
+    {
+        $this->addRequestRoutes();
+
+        $this->assertSame(405, $this->router->dispatch('GET', '/requests/7/cancel'));
+        $this->assertSame(['POST'], $this->router->allowedMethods('/requests/7/cancel'));
+        $this->assertSame([], $this->calls);
+    }
 }
