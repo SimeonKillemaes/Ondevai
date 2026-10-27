@@ -38,7 +38,6 @@ Read `ARCHITECTURE.md` and `SPEC.md` before every task. They are the source of t
 - After a change, list the files changed and how to check the result by hand.
 - Explain anything non-obvious in plain language; I must be able to explain the code in a live demo.
 - Suggest a commit message; I commit myself after checking.
-- After each flow is committed, deploy it: push to GitHub, let Render rebuild, and check `/health` and the new screens on the live URL. If the flow changed the schema, apply `schema.sql` and `seed.sql` to the Neon `main` branch first (SQL Editor). Remind me of this at the end of every flow.
 - At the end of each task, replace the most recent `_(add a short note)_` in `docs/PROMPT_LOG.md` with a one-line summary of what was done.
 
 ## Commands

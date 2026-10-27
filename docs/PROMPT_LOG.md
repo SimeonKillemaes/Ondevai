@@ -373,3 +373,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Added the rule to CLAUDE.md: deploy to Render after each flow (schema to Neon main first when it changed).
 
 ---
+
+## 2026-10-27 10:47 · Claude Code
+
+**Prompt**
+> sorry no I will first build everythind and do at the end
+
+**Result:** Removed the deploy-after-each-flow rule from CLAUDE.md again: deployment stays at the end (step 11).
+
+---
