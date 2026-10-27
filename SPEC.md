@@ -61,6 +61,13 @@ As a requester, I want to see the status of my request and the verified amount.
 **US-22 Cancel** (Should, in MVP)
 - The requester can cancel only while the request is *open*.
 
+**US-28 Change an open request**
+As a requester, I want to change my request until someone accepts it, so that I can fix mistakes or add something.
+- While the request is *open*, the requester can change the items, stores, deadline, estimated total and visibility; the same rules as for a new request apply (deadline at most 7 days from the moment of saving).
+- The request code stays the same.
+- Once a helper has accepted it, or it has expired or been cancelled, it can no longer be changed.
+- If a helper accepts it while the requester is editing, the changes are not saved and the requester sees a message.
+
 ### Helping
 **US-07 / US-08 Feed and detail**
 As a helper, I want to browse requests and see the full list before accepting.
@@ -129,7 +136,7 @@ Chat (US-15), helper cancelling an accepted request (US-21), report button (US-2
 
 ## 5. Demo data (seed)
 
-- Stores: a set of real Continente stores in Porto and Matosinhos (name, format, address and coordinates taken from the Continente store locator), e.g. Continente Matosinhos, a Continente Bom Dia in Foz, a Continente Modelo in Boavista.
+- Stores: a set of real Continente stores in Porto and Matosinhos (name, format, address and coordinates taken from the Continente store locator), e.g. Continente Matosinhos and Continente Bom Dia stores around the Avenida da Boavista (Mota Pinto, Cufra, Via Rápida).
 - Users with real-looking addresses in Matosinhos and Porto: Fernanda (requester, Matosinhos, no card), Inês (helper, Matosinhos, card linked), Rui (Foz) and Marta (Boavista). Seed users get fixed coordinates (no geocoding calls during seeding).
 - Group: "My building, Rua Brito Capelo" (private), "Matosinhos Runners" (public).
 - A few open, accepted and closed requests so every screen has content.

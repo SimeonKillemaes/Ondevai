@@ -2,12 +2,15 @@
 use OndeVai\Core\Csrf;
 use OndeVai\Services\RequestValidator;
 
-/** @var array{items: list<array<string, string>>, stores: list<string>, deadline: string, estimated_total: string, everyone: bool, groups: list<string>} $input */
+/*
+ * The request form, used for a new request and for changing an open one (US-28).
+ */
+/** @var array<string, mixed>|null $request the request being edited, null for a new one */
+/** @var array{items: list<array<string, string>>, stores: list<string>, deadline_date: string, deadline_time: string, estimated_total: string, everyone: bool, groups: list<string>} $input */
 /** @var array<string, string> $errors */
 /** @var list<array{id: int, name: string}> $stores */
 /** @var list<array{id: int, name: string}> $groups */
-/** @var string $deadlineMin */
-/** @var string $deadlineMax */
+$isEdit = $request !== null;
 
 /**
  * One item row. Also used with "__INDEX__" for the <template> that JavaScript copies
@@ -56,13 +59,18 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
 };
 ?>
 <div class="card card--medium">
-    <h1>New request</h1>
+    <?php if ($isEdit): ?>
+        <h1>Edit request <span class="code"><?= e($request['request_code']) ?></span></h1>
+        <p class="muted">You can change your request until a neighbour accepts it.</p>
+    <?php else: ?>
+        <h1>New request</h1>
+    <?php endif; ?>
 
     <?php if ($errors !== []): ?>
         <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
     <?php endif; ?>
 
-    <form method="post" action="/requests" class="form" novalidate>
+    <form method="post" action="<?= $isEdit ? '/requests/' . e((string) $request['id']) . '/edit' : '/requests' ?>" class="form" novalidate>
         <?= Csrf::field() ?>
 
         <fieldset class="form-section"<?= isset($errors['items']) ? ' aria-describedby="items-error"' : '' ?>>
@@ -102,20 +110,29 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
             <legend>When and how much</legend>
             <div class="field-row field-row--equal">
                 <div class="field">
-                    <label for="deadline">Deadline</label>
-                    <input id="deadline" name="deadline" type="datetime-local" required
-                           min="<?= e($deadlineMin) ?>" max="<?= e($deadlineMax) ?>"
-                           value="<?= e($input['deadline']) ?>"<?= error_attrs($errors, 'deadline') ?>>
-                    <p class="hint">Lisbon time, at most <?= RequestValidator::MAX_DAYS_AHEAD ?> days from now.</p>
-                    <?= field_error($errors, 'deadline') ?>
+                    <label for="deadline_date">Deadline date (dd/mm/yyyy)</label>
+                    <input id="deadline_date" name="deadline_date" type="text" inputmode="numeric" autocomplete="off"
+                           placeholder="e.g. 02/11/2026" maxlength="10" data-date-input required
+                           value="<?= e($input['deadline_date']) ?>"<?= error_attrs($errors, 'deadline_date') ?>>
+                    <?= field_error($errors, 'deadline_date') ?>
                 </div>
                 <div class="field">
-                    <label for="estimated_total">Estimated total in € (optional)</label>
-                    <input id="estimated_total" name="estimated_total" type="text" inputmode="decimal" placeholder="e.g. 25,50"
-                           value="<?= e($input['estimated_total']) ?>"<?= error_attrs($errors, 'estimated_total') ?>>
-                    <p class="hint">Roughly, so your helper knows how much to advance.</p>
-                    <?= field_error($errors, 'estimated_total') ?>
+                    <label for="deadline_time">Time (hh:mm)</label>
+                    <input id="deadline_time" name="deadline_time" type="text" inputmode="numeric" autocomplete="off"
+                           placeholder="e.g. 18:00" maxlength="5" data-time-input required
+                           value="<?= e($input['deadline_time']) ?>"<?= error_attrs($errors, 'deadline_time') ?>>
+                    <?= field_error($errors, 'deadline_time') ?>
                 </div>
+            </div>
+            <p class="hint">Lisbon time, 24-hour clock, at most <?= RequestValidator::MAX_DAYS_AHEAD ?> days from now.</p>
+
+            <div class="field">
+                <label for="estimated_total">Estimated total in € (optional)</label>
+                <input id="estimated_total" name="estimated_total" type="text" inputmode="decimal" placeholder="e.g. 25,50"
+                       class="input--short"
+                       value="<?= e($input['estimated_total']) ?>"<?= error_attrs($errors, 'estimated_total') ?>>
+                <p class="hint">Roughly, so your helper knows how much to advance.</p>
+                <?= field_error($errors, 'estimated_total') ?>
             </div>
         </fieldset>
 
@@ -141,8 +158,8 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
         </fieldset>
 
         <div class="actions">
-            <button type="submit" class="button">Post request</button>
-            <a class="button button--secondary" href="/requests">Back</a>
+            <button type="submit" class="button"><?= $isEdit ? 'Save changes' : 'Post request' ?></button>
+            <a class="button button--secondary" href="<?= $isEdit ? '/requests/' . e((string) $request['id']) : '/requests' ?>">Back</a>
         </div>
     </form>
 </div>

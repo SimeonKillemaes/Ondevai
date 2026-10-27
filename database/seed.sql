@@ -8,13 +8,12 @@ TRUNCATE points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores RESTART IDENTITY CASCADE;
 
--- Stores: addresses from the Continente store pages,
--- coordinates from bin/geocode-stores.php (OpenStreetMap Nominatim)
+-- Stores: addresses and coordinates from OpenStreetMap Nominatim (bin/geocode-stores.php)
 INSERT INTO stores (id, name, format, address, postcode, latitude, longitude) VALUES
     (1, 'Continente Matosinhos', 'hipermercado', 'Rua João Mendonça 505, Senhora da Hora (Matosinhos)', '4464-503', 41.182454, -8.658003),
-    (2, 'Continente Bom Dia Matosinhos Retail Park', 'bom_dia', 'Rua Azemel 38, Santa Cruz do Bispo', '4455-877', 41.213639, -8.681606),
-    (3, 'Continente Bom Dia Foz', 'bom_dia', 'Rua João de Barros 265, Porto', '4150-414', 41.155004, -8.663713),
-    (4, 'Continente Bom Dia Senhora da Luz', 'bom_dia', 'Rua da Senhora da Luz 238, Porto', '4150-058', 41.151233, -8.676519);
+    (2, 'Continente Bom Dia Porto Mota Pinto', 'bom_dia', 'Rua do Professor Mota Pinto, Porto', '4100-289', 41.167636, -8.654746),
+    (3, 'Continente Bom Dia Cufra (Av. da Boavista)', 'bom_dia', 'Avenida da Boavista 2528, Porto', '4100-119', 41.162302, -8.653316),
+    (4, 'Continente Bom Dia Via Rápida', 'bom_dia', 'Via de Cintura Interna, Porto', '4150-004', 41.155395, -8.645813);
 
 -- Users: fixed coordinates (no geocoding during seeding). Password hash of "ondevai".
 INSERT INTO users (id, name, email, password_hash, address, postcode, latitude, longitude, home_store_id, card_number, phone, created_at) VALUES

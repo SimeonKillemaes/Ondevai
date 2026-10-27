@@ -11,11 +11,11 @@ async function logIn(page: Page, email: string): Promise<void> {
   await expect(page).toHaveURL('/dashboard');
 }
 
-/** A deadline two days from now at 18:00, as the date picker expects it (YYYY-MM-DDTHH:MM). */
-function deadlineInTwoDays(): string {
+/** The date two days from now, as typed in the form: dd/mm/yyyy (day first). */
+function dateInTwoDays(): string {
   const date = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T18:00`;
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
 }
 
 test('Fernanda creates a request with two items, finds it in My requests and cancels it', async ({ page }) => {
@@ -39,7 +39,8 @@ test('Fernanda creates a request with two items, finds it in My requests and can
 
   // Her usual Continente is already checked
   await expect(page.getByLabel('Continente Matosinhos', { exact: true })).toBeChecked();
-  await page.getByLabel('Deadline').fill(deadlineInTwoDays());
+  await page.getByLabel('Deadline date (dd/mm/yyyy)').fill(dateInTwoDays());
+  await page.getByLabel('Time (hh:mm)').fill('18:00');
   await page.getByLabel('Estimated total in € (optional)').fill('12,50');
   await expect(page.getByLabel('Everyone')).toBeChecked();
 
@@ -87,7 +88,8 @@ test('form errors are shown and the entered items are kept', async ({ page }) =>
 
   await expect(page.getByRole('alert')).toHaveText('Please correct the fields marked below.');
   await expect(page.locator('#stores-error')).toHaveText('Choose at least one store.');
-  await expect(page.locator('#deadline-error')).toHaveText('Choose a date and time.');
+  await expect(page.locator('#deadline_date-error')).toHaveText('Enter the date as dd/mm/yyyy, for example 02/11/2026.');
+  await expect(page.locator('#deadline_time-error')).toHaveText('Enter the time as hh:mm (24-hour clock), for example 18:00.');
   await expect(page.locator('#estimated_total-error')).toHaveText('The estimated total must be more than €0.');
   await expect(page.getByRole('group', { name: 'Item 1' }).getByLabel('Product')).toHaveValue('Café Lote Chávena 250 g');
 });
@@ -99,4 +101,65 @@ test("another user gets 'not found' for someone else's request", async ({ page }
 
   expect(response?.status()).toBe(404);
   await expect(page.getByText('This request does not exist.')).toBeVisible();
+});
+
+test('date and time get their / and : while typing, day first', async ({ page }) => {
+  await logIn(page, 'fernanda@example.com');
+  await page.goto('/requests/new');
+  const date = page.getByLabel('Deadline date (dd/mm/yyyy)');
+  const time = page.getByLabel('Time (hh:mm)');
+
+  await date.pressSequentially('02112026');
+  await expect(date).toHaveValue('02/11/2026');
+
+  await date.fill('');
+  await date.pressSequentially('2/11/2026'); // typing the slash yourself after one digit pads it
+  await expect(date).toHaveValue('02/11/2026');
+
+  await time.pressSequentially('1800');
+  await expect(time).toHaveValue('18:00');
+});
+
+test('Fernanda changes her open request; the code stays the same', async ({ page }) => {
+  await logIn(page, 'fernanda@example.com');
+
+  // A fresh request of her own, so the test can run again on the same database
+  await page.goto('/requests/new');
+  await page.getByRole('group', { name: 'Item 1' }).getByLabel('Product').fill('Arroz carolino 1 kg');
+  await page.getByLabel('Deadline date (dd/mm/yyyy)').fill(dateInTwoDays());
+  await page.getByLabel('Time (hh:mm)').fill('18:00');
+  await page.getByRole('button', { name: 'Post request' }).click();
+  await expect(page).toHaveURL(/\/requests\/\d+$/);
+  const detailUrl = page.url();
+  const code = (await page.locator('.details .code').textContent())?.trim() ?? '';
+
+  await page.getByRole('link', { name: 'Edit request' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(code);
+  // the form is filled in with the current request
+  await expect(page.getByRole('group', { name: 'Item 1' }).getByLabel('Product')).toHaveValue('Arroz carolino 1 kg');
+  await expect(page.getByLabel('Time (hh:mm)')).toHaveValue('18:00');
+
+  await page.getByRole('group', { name: 'Item 1' }).getByLabel('Quantity').fill('2');
+  await page.getByRole('button', { name: '+ Add item' }).click();
+  await page.getByRole('group', { name: 'Item 2' }).getByLabel('Product').fill('Feijão encarnado');
+  await page.getByLabel('Time (hh:mm)').fill('20:30');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(page).toHaveURL(detailUrl);
+  await expect(page.getByText('Your changes have been saved.')).toBeVisible();
+  await expect(page.getByText('Feijão encarnado')).toBeVisible();
+  await expect(page.locator('.item-list-view li').first()).toContainText('2 ×');
+  await expect(page.locator('.details')).toContainText('20:30');
+  await expect(page.locator('.details .code')).toHaveText(code);
+});
+
+test('a closed request has no Edit button and its edit page is refused', async ({ page }) => {
+  await logIn(page, 'fernanda@example.com');
+
+  await page.goto('/requests/4'); // Fernanda's closed seed request
+  await expect(page.getByRole('link', { name: 'Edit request' })).toHaveCount(0);
+
+  await page.goto('/requests/4/edit');
+  await expect(page).toHaveURL('/requests/4');
+  await expect(page.getByText('This request can no longer be changed.')).toBeVisible();
 });

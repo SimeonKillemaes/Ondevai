@@ -75,10 +75,9 @@ function profileController(): ProfileController
 function requestController(): RequestController
 {
     $db = Database::connection();
-    $clock = new SystemClock();
-    $service = new RequestService(new RequestRepository($db), new StoreRepository($db), new GroupRepository($db), $clock);
+    $service = new RequestService(new RequestRepository($db), new StoreRepository($db), new GroupRepository($db), new SystemClock());
 
-    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db), $clock);
+    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db));
 }
 
 // --- Routes ---
@@ -104,6 +103,8 @@ $router->get('/requests', fn () => requestController()->index());
 $router->get('/requests/new', fn () => requestController()->create());
 $router->post('/requests', fn () => requestController()->store());
 $router->get('/requests/{id}', fn (string $id) => requestController()->show($id));
+$router->get('/requests/{id}/edit', fn (string $id) => requestController()->edit($id));
+$router->post('/requests/{id}/edit', fn (string $id) => requestController()->update($id));
 $router->get('/requests/{id}/cancel', fn (string $id) => requestController()->confirmCancel($id));
 $router->post('/requests/{id}/cancel', fn (string $id) => requestController()->cancel($id));
 

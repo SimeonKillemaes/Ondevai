@@ -34,33 +34,76 @@ final class RequestRepository
             ]);
             $requestId = (int) $statement->fetchColumn();
 
-            $insertItem = $this->db->prepare(
-                'INSERT INTO request_items (request_id, position, product, brand, quantity, rule)
-                 VALUES (:request_id, :position, :product, :brand, :quantity, :rule)'
-            );
-            foreach ($draft->items as $index => $item) {
-                $insertItem->execute([
-                    'request_id' => $requestId,
-                    'position' => $index + 1,
-                    'product' => $item['product'],
-                    'brand' => $item['brand'],
-                    'quantity' => $item['quantity'],
-                    'rule' => $item['rule'],
-                ]);
-            }
-
-            $insertStore = $this->db->prepare('INSERT INTO request_stores (request_id, store_id) VALUES (:request_id, :store_id)');
-            foreach ($draft->storeIds as $storeId) {
-                $insertStore->execute(['request_id' => $requestId, 'store_id' => $storeId]);
-            }
-
-            $insertGroup = $this->db->prepare('INSERT INTO request_groups (request_id, group_id) VALUES (:request_id, :group_id)');
-            foreach ($draft->groupIds as $groupId) {
-                $insertGroup->execute(['request_id' => $requestId, 'group_id' => $groupId]);
-            }
+            $this->insertDetails($requestId, $draft);
 
             return $requestId;
         });
+    }
+
+    /**
+     * US-28: replaces a request's contents, but only while it is still open.
+     * The row is locked first (FOR UPDATE), so a helper cannot accept it halfway through.
+     * Returns false (and changes nothing) when the request is not open or not this requester's.
+     */
+    public function update(int $requestId, int $requesterId, RequestDraft $draft): bool
+    {
+        return Transaction::run($this->db, function () use ($requestId, $requesterId, $draft): bool {
+            $lock = $this->db->prepare(
+                'SELECT status FROM requests WHERE id = :id AND requester_id = :requester_id FOR UPDATE'
+            );
+            $lock->execute(['id' => $requestId, 'requester_id' => $requesterId]);
+            if ($lock->fetchColumn() !== 'open') {
+                return false;
+            }
+
+            $statement = $this->db->prepare(
+                'UPDATE requests SET visible_to_all = :visible_to_all, deadline = :deadline, estimated_total = :estimated_total
+                  WHERE id = :id'
+            );
+            $statement->execute([
+                'id' => $requestId,
+                'visible_to_all' => $draft->visibleToAll ? 'true' : 'false',
+                'deadline' => $draft->deadline->format(DATE_ATOM),
+                'estimated_total' => $draft->estimatedTotal,
+            ]);
+
+            foreach (['request_items', 'request_stores', 'request_groups'] as $table) {
+                // table names cannot be parameters; these three are fixed in the code, never user input
+                $this->db->prepare("DELETE FROM $table WHERE request_id = :id")->execute(['id' => $requestId]);
+            }
+            $this->insertDetails($requestId, $draft);
+
+            return true;
+        });
+    }
+
+    /** Items, stores and groups of a request (used by create and update). */
+    private function insertDetails(int $requestId, RequestDraft $draft): void
+    {
+        $insertItem = $this->db->prepare(
+            'INSERT INTO request_items (request_id, position, product, brand, quantity, rule)
+             VALUES (:request_id, :position, :product, :brand, :quantity, :rule)'
+        );
+        foreach ($draft->items as $index => $item) {
+            $insertItem->execute([
+                'request_id' => $requestId,
+                'position' => $index + 1,
+                'product' => $item['product'],
+                'brand' => $item['brand'],
+                'quantity' => $item['quantity'],
+                'rule' => $item['rule'],
+            ]);
+        }
+
+        $insertStore = $this->db->prepare('INSERT INTO request_stores (request_id, store_id) VALUES (:request_id, :store_id)');
+        foreach ($draft->storeIds as $storeId) {
+            $insertStore->execute(['request_id' => $requestId, 'store_id' => $storeId]);
+        }
+
+        $insertGroup = $this->db->prepare('INSERT INTO request_groups (request_id, group_id) VALUES (:request_id, :group_id)');
+        foreach ($draft->groupIds as $groupId) {
+            $insertGroup->execute(['request_id' => $requestId, 'group_id' => $groupId]);
+        }
     }
 
     public function codeExists(string $code): bool
@@ -132,6 +175,24 @@ final class RequestRepository
         $statement->execute(['id' => $requestId]);
 
         return $statement->fetchAll();
+    }
+
+    /** @return list<int> for filling in the edit form */
+    public function storeIdsOf(int $requestId): array
+    {
+        $statement = $this->db->prepare('SELECT store_id FROM request_stores WHERE request_id = :id');
+        $statement->execute(['id' => $requestId]);
+
+        return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /** @return list<int> for filling in the edit form */
+    public function groupIdsOf(int $requestId): array
+    {
+        $statement = $this->db->prepare('SELECT group_id FROM request_groups WHERE request_id = :id');
+        $statement->execute(['id' => $requestId]);
+
+        return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
     }
 
     /** @return list<string> */

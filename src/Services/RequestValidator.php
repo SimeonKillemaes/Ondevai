@@ -27,14 +27,16 @@ final class RequestValidator
     public const RULE_OTHER_BRAND_OK = 'other_brand_ok';
     public const RULE_ONLY_THIS_BRAND = 'only_this_brand';
 
-    /** Format of <input type="datetime-local">, e.g. 2026-10-28T18:00 */
-    public const DEADLINE_FORMAT = 'Y-m-d\TH:i';
+    /** How the deadline is typed: day first, e.g. 02/11/2026 at 18:00 (24-hour clock) */
+    public const DATE_FORMAT = 'd/m/Y';
+    public const TIME_FORMAT = 'H:i';
 
     /**
      * @param array{
      *     items: list<array{product: string, brand: string, quantity: string, rule: string}>,
      *     stores: list<string>,
-     *     deadline: string,
+     *     deadline_date: string,
+     *     deadline_time: string,
      *     estimated_total: string,
      *     everyone: bool,
      *     groups: list<string>
@@ -55,10 +57,8 @@ final class RequestValidator
             $errors['stores'] = 'Choose at least one store.';
         }
 
-        [$deadline, $deadlineError] = $this->checkDeadline($input['deadline'], $now);
-        if ($deadlineError !== null) {
-            $errors['deadline'] = $deadlineError;
-        }
+        [$deadline, $deadlineErrors] = $this->checkDeadline($input['deadline_date'], $input['deadline_time'], $now);
+        $errors += $deadlineErrors;
 
         [$estimate, $estimateError] = $this->checkEstimate($input['estimated_total']);
         if ($estimateError !== null) {
@@ -161,28 +161,43 @@ final class RequestValidator
         return array_values(array_unique($ids));
     }
 
-    /** @return array{0: ?DateTimeImmutable, 1: ?string} the deadline and an error */
-    public function checkDeadline(string $value, DateTimeImmutable $now): array
+    /**
+     * The date is always read day first (dd/mm/yyyy), the time on a 24-hour clock, in Lisbon time.
+     * Format errors go to "deadline_date" / "deadline_time"; "in the past" and "too far ahead" to "deadline_date".
+     *
+     * @return array{0: ?DateTimeImmutable, 1: array<string, string>} the deadline and the errors
+     */
+    public function checkDeadline(string $date, string $time, DateTimeImmutable $now): array
     {
-        // "!" resets the seconds to 0; the time is read as Lisbon time
-        $deadline = DateTimeImmutable::createFromFormat(
-            '!' . self::DEADLINE_FORMAT,
-            $value,
-            new DateTimeZone(SystemClock::TIMEZONE)
-        );
+        $errors = [];
 
-        // createFromFormat accepts e.g. 31 February as 3 March; formatting back catches that
-        if ($deadline === false || $deadline->format(self::DEADLINE_FORMAT) !== $value) {
-            return [null, 'Choose a date and time.'];
+        if (!preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $date, $d)) {
+            $errors['deadline_date'] = 'Enter the date as dd/mm/yyyy, for example 02/11/2026.';
+        } elseif (!checkdate((int) $d[2], (int) $d[1], (int) $d[3])) {
+            // e.g. 31/02/2026
+            $errors['deadline_date'] = 'This date does not exist. Use dd/mm/yyyy, for example 02/11/2026.';
         }
+
+        if (!preg_match('#^(\d{1,2}):(\d{2})$#', $time, $t) || (int) $t[1] > 23 || (int) $t[2] > 59) {
+            $errors['deadline_time'] = 'Enter the time as hh:mm (24-hour clock), for example 18:00.';
+        }
+
+        if ($errors !== []) {
+            return [null, $errors];
+        }
+
+        $deadline = (new DateTimeImmutable('now', new DateTimeZone(SystemClock::TIMEZONE)))
+            ->setDate((int) $d[3], (int) $d[2], (int) $d[1])
+            ->setTime((int) $t[1], (int) $t[2]);
+
         if ($deadline <= $now) {
-            return [null, 'The deadline must be in the future.'];
+            return [null, ['deadline_date' => 'The deadline must be in the future.']];
         }
         if ($deadline > $now->modify('+' . self::MAX_DAYS_AHEAD . ' days')) {
-            return [null, 'The deadline can be at most ' . self::MAX_DAYS_AHEAD . ' days from now.'];
+            return [null, ['deadline_date' => 'The deadline can be at most ' . self::MAX_DAYS_AHEAD . ' days from now.']];
         }
 
-        return [$deadline, null];
+        return [$deadline, []];
     }
 
     /** @return array{0: ?string, 1: ?string} the amount as "12.50" (or null when empty) and an error */

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OndeVai\Controllers;
 
 use OndeVai\Core\Auth;
-use OndeVai\Core\Clock;
 use OndeVai\Core\HttpException;
 use OndeVai\Core\Request;
 use OndeVai\Core\Response;
@@ -24,13 +23,13 @@ use OndeVai\Services\RequestValidator;
 final class RequestController extends Controller
 {
     private const ITEM_FIELDS = ['product', 'brand', 'quantity', 'rule'];
+    private const EMPTY_ITEM = ['product' => '', 'brand' => '', 'quantity' => '1', 'rule' => RequestValidator::RULE_OTHER_BRAND_OK];
 
     public function __construct(
         private readonly RequestService $requests,
         private readonly UserRepository $users,
         private readonly StoreRepository $stores,
         private readonly GroupRepository $groups,
-        private readonly Clock $clock,
     ) {
     }
 
@@ -49,10 +48,11 @@ final class RequestController extends Controller
         $userId = Auth::requireLogin();
         $user = $this->users->findById($userId);
 
-        $this->renderForm($userId, [
-            'items' => [['product' => '', 'brand' => '', 'quantity' => '1', 'rule' => RequestValidator::RULE_OTHER_BRAND_OK]],
+        $this->renderForm($userId, null, [
+            'items' => [self::EMPTY_ITEM],
             'stores' => [(string) $user['home_store_id']], // the usual Continente is checked by default
-            'deadline' => '',
+            'deadline_date' => '',
+            'deadline_time' => '',
             'estimated_total' => '',
             'everyone' => true,
             'groups' => [],
@@ -65,18 +65,10 @@ final class RequestController extends Controller
         $userId = Auth::requireLogin();
         $this->verifyCsrf();
 
-        $input = [
-            'items' => Request::postRows('items', self::ITEM_FIELDS),
-            'stores' => Request::postList('stores'),
-            'deadline' => Request::post('deadline'),
-            'estimated_total' => Request::post('estimated_total'),
-            'everyone' => Request::post('everyone') === '1',
-            'groups' => Request::postList('groups'),
-        ];
-
+        $input = $this->formInput();
         $result = $this->requests->create($userId, $input);
         if ($result['errors'] !== []) {
-            $this->renderForm($userId, $input, $result['errors'], 422);
+            $this->renderForm($userId, null, $input, $result['errors'], 422);
             return;
         }
 
@@ -97,16 +89,63 @@ final class RequestController extends Controller
         ]);
     }
 
+    /** GET /requests/{id}/edit – the form filled in with the current request (US-28) */
+    public function edit(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $request = $this->findOwnRequest($userId, (int) $id);
+        $this->requireOpen($request, 'This request can no longer be changed.');
+
+        $items = array_map(fn (array $item): array => [
+            'product' => $item['product'],
+            'brand' => $item['brand'] ?? '',
+            'quantity' => (string) $item['quantity'],
+            'rule' => $item['rule'],
+        ], $request['items']);
+
+        $this->renderForm($userId, $request, [
+            'items' => $items,
+            'stores' => array_map('strval', $request['store_ids']),
+            'deadline_date' => local_time($request['deadline'], RequestValidator::DATE_FORMAT),
+            'deadline_time' => local_time($request['deadline'], RequestValidator::TIME_FORMAT),
+            'estimated_total' => $request['estimated_total'] === null ? '' : str_replace('.', ',', $request['estimated_total']),
+            'everyone' => $request['visible_to_all'],
+            'groups' => array_map('strval', $request['group_ids']),
+        ], []);
+    }
+
+    /** POST /requests/{id}/edit */
+    public function update(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $request = $this->findOwnRequest($userId, (int) $id);
+
+        $input = $this->formInput();
+        $result = $this->requests->update($userId, (int) $request['id'], $input);
+
+        switch ($result['outcome']) {
+            case RequestService::UPDATE_INVALID:
+                $this->renderForm($userId, $request, $input, $result['errors'], 422);
+                return;
+            case RequestService::UPDATE_NOT_FOUND:
+                throw new HttpException(404, 'This request does not exist.');
+            case RequestService::UPDATE_NOT_OPEN:
+                // e.g. a helper accepted it while the requester was editing
+                Session::flash('error', 'Your changes were not saved: this request has already been accepted, has expired or was cancelled.');
+                break;
+            default:
+                Session::flash('success', 'Your changes have been saved.');
+        }
+        Response::redirect('/requests/' . $request['id']);
+    }
+
     /** GET /requests/{id}/cancel – asks for confirmation */
     public function confirmCancel(string $id): void
     {
         $userId = Auth::requireLogin();
         $request = $this->findOwnRequest($userId, (int) $id);
-
-        if ($request['status'] !== RequestStatus::OPEN) {
-            Session::flash('error', 'This request can no longer be cancelled.');
-            Response::redirect('/requests/' . $request['id']);
-        }
+        $this->requireOpen($request, 'This request can no longer be cancelled.');
 
         $this->render('requests/cancel', ['title' => 'Cancel request', 'request' => $request]);
     }
@@ -126,6 +165,20 @@ final class RequestController extends Controller
         Response::redirect('/requests/' . $request['id']);
     }
 
+    /** The submitted request form (new and edit use the same fields). */
+    private function formInput(): array
+    {
+        return [
+            'items' => Request::postRows('items', self::ITEM_FIELDS),
+            'stores' => Request::postList('stores'),
+            'deadline_date' => Request::post('deadline_date'),
+            'deadline_time' => Request::post('deadline_time'),
+            'estimated_total' => Request::post('estimated_total'),
+            'everyone' => Request::post('everyone') === '1',
+            'groups' => Request::postList('groups'),
+        ];
+    }
+
     /**
      * Someone else's request answers "not found" (404), so nobody can find out which ids exist.
      *
@@ -141,26 +194,33 @@ final class RequestController extends Controller
         return $request;
     }
 
+    /** Editing and cancelling are only possible while the request is open. */
+    private function requireOpen(array $request, string $message): void
+    {
+        if ($request['status'] !== RequestStatus::OPEN) {
+            Session::flash('error', $message);
+            Response::redirect('/requests/' . $request['id']);
+        }
+    }
+
     /**
+     * @param array<string, mixed>|null $request the request being edited, or null for a new one
      * @param array<string, mixed> $input the values to show in the form
      * @param array<string, string> $errors
      */
-    private function renderForm(int $userId, array $input, array $errors, int $status = 200): void
+    private function renderForm(int $userId, ?array $request, array $input, array $errors, int $status = 200): void
     {
-        $now = $this->clock->now();
         if ($input['items'] === []) {
-            $input['items'] = [['product' => '', 'brand' => '', 'quantity' => '1', 'rule' => RequestValidator::RULE_OTHER_BRAND_OK]];
+            $input['items'] = [self::EMPTY_ITEM];
         }
 
-        $this->render('requests/new', [
-            'title' => 'New request',
+        $this->render('requests/form', [
+            'title' => $request === null ? 'New request' : 'Edit request',
+            'request' => $request,
             'input' => $input,
             'errors' => $errors,
             'stores' => $this->stores->all(),
             'groups' => $this->groups->groupsOfMember($userId),
-            // limits for the date picker; the server checks them again
-            'deadlineMin' => $now->format(RequestValidator::DEADLINE_FORMAT),
-            'deadlineMax' => $now->modify('+' . RequestValidator::MAX_DAYS_AHEAD . ' days')->format(RequestValidator::DEADLINE_FORMAT),
         ], $status);
     }
 }

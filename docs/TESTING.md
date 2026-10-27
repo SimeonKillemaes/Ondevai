@@ -35,7 +35,9 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 1.13 | Profile: link `2720 1111 22223` with `+351 912 345 678`, then remove it | "Linked: card ending in 2223"; after removing, the link form is back | | |
 | 1.14 | Keyboard only: Tab through register and log in | Visible focus outline on every field and button; "Skip to content" appears first | | |
 
-### Flow 2 – Requests, requester side (US-02/03, US-04, US-05, US-06, US-14, US-22)
+### Flow 2 – Requests, requester side (US-02/03, US-04, US-05, US-06, US-14, US-22, US-28)
+
+Rows 2.15–2.19 were added after the first test round (new stores, dd/mm/yyyy deadline, changing a request).
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
@@ -43,7 +45,7 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 2.2 | Type a brand in item 1 | "If this brand is not available" appears; it disappears again when the brand is cleared | | |
 | 2.3 | "+ Add item" twice, then "Remove" on item 2 | Rows are renumbered Item 1, Item 2; Remove is hidden when one row is left | | |
 | 2.4 | Post without items, stores, deadline and visibility | Errors next to each part; entered values kept | | |
-| 2.5 | Deadline in the past, and more than 7 days ahead | "must be in the future" / "at most 7 days from now" | | |
+| 2.5 | Deadline date in the past, and more than 7 days ahead | "must be in the future" / "at most 7 days from now" | | |
 | 2.6 | Estimated total `0`, then `12,50` | Error "more than €0"; with 12,50 the detail shows €12.50 | | |
 | 2.7 | Post a valid request with 2 items, one with "Only this brand" | Detail page: "Waiting for a helper", items with brand rules, stores, deadline, 8-character code without 0/O/1/I | | |
 | 2.8 | Open My requests | New request under Active with status in words, item count, deadline, stores; closed request under Past | | |
@@ -53,3 +55,8 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 2.12 | As Inês, open `/requests/1` (Fernanda's) | "This request does not exist." (404) | | |
 | 2.13 | Expiry: in the Neon SQL editor (dev) set an open request's deadline to the past, then open My requests | The request shows "Expired" under Past | | |
 | 2.14 | Keyboard only: create a request with two items | Every field, Add/Remove and checkbox reachable with Tab; focus visible | | |
+| 2.15 | New request: look at the store list | Continente Bom Dia Cufra (Av. da Boavista), Continente Bom Dia Porto Mota Pinto, Continente Bom Dia Via Rápida, Continente Matosinhos | | |
+| 2.16 | Type the date as digits `02112026` and the time as `1800` | Fields show `02/11/2026` and `18:00`; after posting, the detail shows Monday 2 November 2026, 18:00 | | |
+| 2.17 | Type the date `2/11/2026` (one-digit day with your own slash); then `31/02/2026`; then time `25:00` | `02/11/2026`; error "This date does not exist…"; error "Enter the time as hh:mm (24-hour clock)…" | | |
+| 2.18 | Open request → "Edit request": change a quantity, add an item, change the time, "Save changes" | "Your changes have been saved."; detail shows the changes; request code unchanged | | |
+| 2.19 | Open the closed request (FRN2M8WD), and type `/requests/4/edit` in the address bar | No "Edit request" button; the edit URL returns to the detail with "This request can no longer be changed." | | |

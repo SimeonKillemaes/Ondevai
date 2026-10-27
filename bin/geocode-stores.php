@@ -13,18 +13,19 @@ declare(strict_types=1);
 const USER_AGENT = 'OndeVai/0.1 (FEUP student project)';
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 
-// Addresses from docs/data-model.md §4
+// Stores of docs/data-model.md §4: a structured address when the house number is known,
+// otherwise the store name as OpenStreetMap knows it ("q" = free-text search)
 $stores = [
     'Continente Matosinhos' => ['street' => 'Rua João Mendonça 505', 'postalcode' => '4464-503', 'city' => 'Senhora da Hora'],
-    'Continente Bom Dia Matosinhos Retail Park' => ['street' => 'Rua Azemel 38', 'postalcode' => '4455-877', 'city' => 'Santa Cruz do Bispo'],
-    'Continente Bom Dia Foz' => ['street' => 'Rua João de Barros 265', 'postalcode' => '4150-414', 'city' => 'Porto'],
-    'Continente Bom Dia Senhora da Luz' => ['street' => 'Rua da Senhora da Luz 238', 'postalcode' => '4150-058', 'city' => 'Porto'],
+    'Continente Bom Dia Porto Mota Pinto' => ['q' => 'Continente Bom Dia Mota Pinto Porto'],
+    'Continente Bom Dia Cufra (Av. da Boavista)' => ['street' => 'Avenida da Boavista 2528', 'postalcode' => '4100-119', 'city' => 'Porto'],
+    'Continente Bom Dia Via Rápida' => ['q' => 'Continente Bom Dia Via Rápida'],
 ];
 
 /** @return array{lat: string, lon: string, display_name: string}|null */
 function lookUp(array $query): ?array
 {
-    $url = NOMINATIM_URL . '?' . http_build_query($query + ['country' => 'Portugal', 'format' => 'jsonv2', 'limit' => 1]);
+    $url = NOMINATIM_URL . '?' . http_build_query($query + ['countrycodes' => 'pt', 'format' => 'jsonv2', 'limit' => 1]);
     $context = stream_context_create(['http' => [
         'header' => 'User-Agent: ' . USER_AGENT,
         'timeout' => 15,
@@ -49,10 +50,10 @@ foreach ($stores as $name => $address) {
 
     echo $name, PHP_EOL;
 
-    // Try the full address first; if not found, the street without house number.
+    // Try the full address (or store name) first; if not found, the street without house number.
     $result = lookUp($address);
-    $precision = 'house number';
-    if ($result === null) {
+    $precision = isset($address['q']) ? 'store name' : 'house number';
+    if ($result === null && isset($address['street'])) {
         sleep(1);
         $result = lookUp(['street' => preg_replace('/\s+\d+\w*$/u', '', $address['street'])] + $address);
         $precision = 'street only';

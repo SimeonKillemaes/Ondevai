@@ -34,7 +34,8 @@ final class RequestValidatorTest extends TestCase
                 ['product' => 'Bananas', 'brand' => '', 'quantity' => '1', 'rule' => 'other_brand_ok'],
             ],
             'stores' => ['1'],
-            'deadline' => '2026-10-28T18:00',
+            'deadline_date' => '28/10/2026',
+            'deadline_time' => '18:00',
             'estimated_total' => '',
             'everyone' => true,
             'groups' => [],
@@ -174,33 +175,58 @@ final class RequestValidatorTest extends TestCase
 
     // --- deadline ---
 
-    #[DataProvider('invalidDeadlines')]
-    public function testInvalidDeadlineIsRejected(string $deadline): void
+    private function deadline(string $date, string $time): ?DateTimeImmutable
     {
-        $this->assertSame(['deadline'], array_keys($this->errors(['deadline' => $deadline])));
+        return $this->validator->validate(
+            $this->input(['deadline_date' => $date, 'deadline_time' => $time]),
+            self::STORE_IDS, self::MEMBER_GROUP_IDS, $this->now
+        )['draft']?->deadline;
     }
 
-    /** @return array<string, array{string}> now is 2026-10-27 12:00 */
+    public function testDateIsReadDayFirst(): void
+    {
+        // 02/11/2026 is 2 November, not 11 February
+        $this->assertSame('2026-11-02 10:00', $this->deadline('02/11/2026', '10:00')->format('Y-m-d H:i'));
+    }
+
+    public function testSingleDigitDayMonthAndHourAreAccepted(): void
+    {
+        $this->assertSame('2026-11-02 09:05', $this->deadline('2/11/2026', '9:05')->format('Y-m-d H:i'));
+    }
+
+    #[DataProvider('invalidDeadlines')]
+    public function testInvalidDeadlineIsRejected(string $date, string $time, string $errorField): void
+    {
+        $this->assertSame([$errorField], array_keys($this->errors(['deadline_date' => $date, 'deadline_time' => $time])));
+    }
+
+    /** @return array<string, array{string, string, string}> date, time, field with the error; now is 27/10/2026 12:00 */
     public static function invalidDeadlines(): array
     {
         return [
-            'empty' => [''],
-            'not a date' => ['tomorrow'],
-            'impossible date' => ['2026-02-31T10:00'],
-            'in the past' => ['2026-10-27T11:59'],
-            'exactly now' => ['2026-10-27T12:00'],
-            'one minute more than 7 days' => ['2026-11-03T12:01'],
+            'empty date' => ['', '18:00', 'deadline_date'],
+            'empty time' => ['28/10/2026', '', 'deadline_time'],
+            'text instead of a date' => ['tomorrow', '18:00', 'deadline_date'],
+            'year first (not dd/mm/yyyy)' => ['2026-10-28', '18:00', 'deadline_date'],
+            'impossible date' => ['31/02/2026', '18:00', 'deadline_date'],
+            'month 13' => ['01/13/2026', '18:00', 'deadline_date'],
+            'hour 25' => ['28/10/2026', '25:00', 'deadline_time'],
+            'minute 60' => ['28/10/2026', '18:60', 'deadline_time'],
+            'am/pm' => ['28/10/2026', '6:00 PM', 'deadline_time'],
+            'in the past' => ['27/10/2026', '11:59', 'deadline_date'],
+            'exactly now' => ['27/10/2026', '12:00', 'deadline_date'],
+            'one minute more than 7 days' => ['03/11/2026', '12:01', 'deadline_date'],
         ];
     }
 
     public function testDeadlineExactly7DaysAheadIsAccepted(): void
     {
-        $this->assertSame([], $this->errors(['deadline' => '2026-11-03T12:00']));
+        $this->assertSame([], $this->errors(['deadline_date' => '03/11/2026', 'deadline_time' => '12:00']));
     }
 
     public function testDeadlineOneMinuteAheadIsAccepted(): void
     {
-        $this->assertSame([], $this->errors(['deadline' => '2026-10-27T12:01']));
+        $this->assertSame([], $this->errors(['deadline_date' => '27/10/2026', 'deadline_time' => '12:01']));
     }
 
     // --- estimated total ---
@@ -271,7 +297,8 @@ final class RequestValidatorTest extends TestCase
         $errors = $this->errors([
             'items' => [],
             'stores' => [],
-            'deadline' => '',
+            'deadline_date' => '',
+            'deadline_time' => '',
             'estimated_total' => '0',
             'everyone' => false,
             'groups' => [],
@@ -279,6 +306,6 @@ final class RequestValidatorTest extends TestCase
 
         $keys = array_keys($errors);
         sort($keys);
-        $this->assertSame(['deadline', 'estimated_total', 'items', 'stores', 'visibility'], $keys);
+        $this->assertSame(['deadline_date', 'deadline_time', 'estimated_total', 'items', 'stores', 'visibility'], $keys);
     }
 }

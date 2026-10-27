@@ -11,12 +11,18 @@ use OndeVai\Repositories\StoreRepository;
 use RuntimeException;
 
 /**
- * Requests from the requester's side (US-02 to US-06, US-14, US-22).
+ * Requests from the requester's side (US-02 to US-06, US-14, US-22, US-28).
  * All status changes of a request go through this class.
  */
 final class RequestService
 {
     private const CODE_ATTEMPTS = 5;
+
+    // Outcomes of update()
+    public const UPDATE_SAVED = 'saved';
+    public const UPDATE_INVALID = 'invalid';
+    public const UPDATE_NOT_FOUND = 'not_found';
+    public const UPDATE_NOT_OPEN = 'not_open';
 
     public function __construct(
         private readonly RequestRepository $requests,
@@ -34,15 +40,14 @@ final class RequestService
      *
      * @param array{
      *     items: list<array{product: string, brand: string, quantity: string, rule: string}>,
-     *     stores: list<string>, deadline: string, estimated_total: string, everyone: bool, groups: list<string>
+     *     stores: list<string>, deadline_date: string, deadline_time: string, estimated_total: string,
+     *     everyone: bool, groups: list<string>
      * } $input
      * @return array{errors: array<string, string>, requestId: ?int}
      */
     public function create(int $requesterId, array $input): array
     {
-        $memberGroupIds = array_map(fn (array $group): int => (int) $group['id'], $this->groups->groupsOfMember($requesterId));
-
-        $result = $this->validator->validate($input, $this->stores->ids(), $memberGroupIds, $this->clock->now());
+        $result = $this->validate($requesterId, $input);
         if ($result['draft'] === null) {
             return ['errors' => $result['errors'], 'requestId' => null];
         }
@@ -50,6 +55,43 @@ final class RequestService
         $requestId = $this->requests->create($requesterId, $result['draft'], $this->newCode());
 
         return ['errors' => [], 'requestId' => $requestId];
+    }
+
+    /**
+     * US-28: change an open request; the same rules as for a new one. The code stays the same.
+     *
+     * @param array<string, mixed> $input same shape as for create()
+     * @return array{outcome: string, errors: array<string, string>} outcome is one of the UPDATE_ constants
+     */
+    public function update(int $requesterId, int $requestId, array $input): array
+    {
+        $this->expireOverdue();
+
+        $request = $this->requests->findForRequester($requestId, $requesterId);
+        if ($request === null) {
+            return ['outcome' => self::UPDATE_NOT_FOUND, 'errors' => []];
+        }
+        if ($request['status'] !== RequestStatus::OPEN) {
+            return ['outcome' => self::UPDATE_NOT_OPEN, 'errors' => []];
+        }
+
+        $result = $this->validate($requesterId, $input);
+        if ($result['draft'] === null) {
+            return ['outcome' => self::UPDATE_INVALID, 'errors' => $result['errors']];
+        }
+
+        // false when a helper accepted it in the meantime: then nothing is saved
+        $saved = $this->requests->update($requestId, $requesterId, $result['draft']);
+
+        return ['outcome' => $saved ? self::UPDATE_SAVED : self::UPDATE_NOT_OPEN, 'errors' => []];
+    }
+
+    /** @return array{errors: array<string, string>, draft: ?RequestDraft} */
+    private function validate(int $requesterId, array $input): array
+    {
+        $memberGroupIds = array_map(fn (array $group): int => (int) $group['id'], $this->groups->groupsOfMember($requesterId));
+
+        return $this->validator->validate($input, $this->stores->ids(), $memberGroupIds, $this->clock->now());
     }
 
     /**
@@ -93,6 +135,8 @@ final class RequestService
         $request['items'] = $this->requests->itemsOf($requestId);
         $request['stores'] = $this->requests->storeNamesOf($requestId);
         $request['groups'] = $this->requests->groupNamesOf($requestId);
+        $request['store_ids'] = $this->requests->storeIdsOf($requestId);
+        $request['group_ids'] = $this->requests->groupIdsOf($requestId);
 
         return $request;
     }

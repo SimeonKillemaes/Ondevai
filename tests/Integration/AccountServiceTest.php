@@ -131,7 +131,7 @@ final class AccountServiceTest extends DatabaseTestCase
         $user = $this->users->findById(1);
         $this->assertNull($user['latitude']);
         $this->assertSame(3, $user['home_store_id']);
-        $this->assertStringContainsString('Continente Bom Dia Foz', (string) $result->notice);
+        $this->assertStringContainsString('Continente Bom Dia Cufra (Av. da Boavista)', (string) $result->notice);
     }
 
     public function testChangingOnlyTheNameKeepsCoordinatesWithoutLookup(): void

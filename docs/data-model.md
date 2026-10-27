@@ -187,13 +187,13 @@ Balance = sum of `points`; 100 points = €1.
 
 ## 4. Seed data
 
-Real Continente stores (addresses from the Continente store pages; coordinates looked up once and written into `seed.sql`):
+Real Continente stores (addresses and coordinates looked up once in OpenStreetMap and written into `seed.sql`):
 
 | Store | Format | Address |
 |---|---|---|
 | Continente Matosinhos | hipermercado | Rua João Mendonça 505, 4464-503 Senhora da Hora (Matosinhos) |
-| Continente Bom Dia Matosinhos Retail Park | bom_dia | Rua Azemel 38, 4455-877 Santa Cruz do Bispo |
-| Continente Bom Dia Foz | bom_dia | Rua João de Barros 265, 4150-414 Porto |
-| Continente Bom Dia Senhora da Luz | bom_dia | Rua da Senhora da Luz 238, 4150-058 Porto |
+| Continente Bom Dia Porto Mota Pinto | bom_dia | Rua do Professor Mota Pinto, 4100-289 Porto |
+| Continente Bom Dia Cufra (Av. da Boavista) | bom_dia | Avenida da Boavista 2528, 4100-119 Porto |
+| Continente Bom Dia Via Rápida | bom_dia | Via de Cintura Interna, 4150-004 Porto |
 
 Users, groups and requests as described in `SPEC.md` §5, so every screen has content.

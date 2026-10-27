@@ -1,23 +1,57 @@
 // OndeVai – small enhancements only. Every form also works without JavaScript;
 // the server always validates the input again.
 
-// Postcode fields (data-postcode): type the digits, the "-" after the first 4 is added for you.
-// 4450068 → 4450-068. Deleting stays normal: the dash is only added while typing.
-document.querySelectorAll('input[data-postcode]').forEach((input) => {
+// Fields made of groups of digits: type only the digits, the separators are added for you.
+//   postcode  4450068  → 4450-068    (data-postcode)
+//   date      02112026 → 02/11/2026  (data-date-input, day first)
+//   time      1800     → 18:00       (data-time-input, 24-hour clock)
+// Typing the separator yourself also works and pads with a zero: "2/" → "02/", "9:" → "09:".
+// Deleting stays normal: a separator is only added while typing.
+function formatDigits(input, groups, separator) {
   input.addEventListener('input', (event) => {
-    const digits = input.value.replace(/\D/g, '').slice(0, 7);
-    let formatted = digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
+    const total = groups.reduce((sum, size) => sum + size, 0);
+    let digits = input.value.replace(/\D/g, '').slice(0, total);
 
+    // The user typed a separator (or another non-digit) in the middle of a group: fill it up with zeros in front
+    const typedSeparator = event.inputType === 'insertText' && /\D/.test(event.data ?? '');
+    if (typedSeparator) {
+      let start = 0;
+      for (const size of groups.slice(0, -1)) {
+        const inGroup = digits.length - start;
+        if (inGroup <= 0) break;
+        if (inGroup < size) {
+          digits = digits.slice(0, start) + '0'.repeat(size - inGroup) + digits.slice(start);
+          break;
+        }
+        start += size;
+      }
+    }
+
+    const parts = [];
+    let start = 0;
+    for (const size of groups) {
+      if (start >= digits.length) break;
+      parts.push(digits.slice(start, start + size));
+      start += size;
+    }
+    let formatted = parts.join(separator);
+
+    // Just completed a group (not the last one) while typing: add the separator already
     const isTyping = event.inputType === undefined || event.inputType.startsWith('insert');
-    if (digits.length === 4 && isTyping) {
-      formatted += '-';
+    const groupEnds = groups.slice(0, -1).map((_, i) => groups.slice(0, i + 1).reduce((a, b) => a + b, 0));
+    if (isTyping && groupEnds.includes(digits.length)) {
+      formatted += separator;
     }
 
     if (formatted !== input.value) {
       input.value = formatted;
     }
   });
-});
+}
+
+document.querySelectorAll('input[data-postcode]').forEach((input) => formatDigits(input, [4, 3], '-'));
+document.querySelectorAll('input[data-date-input]').forEach((input) => formatDigits(input, [2, 2, 4], '/'));
+document.querySelectorAll('input[data-time-input]').forEach((input) => formatDigits(input, [2, 2], ':'));
 
 // New request: add and remove item rows, and show the brand rule only when a brand is filled in.
 // Without JavaScript the form shows one row with the rule always visible; the server ignores

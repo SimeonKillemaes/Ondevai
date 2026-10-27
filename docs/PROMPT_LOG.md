@@ -438,3 +438,36 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 5 flow 2 Requests (requester side): new request with item rows + brand rule, stores, deadline, optional estimate, visibility; My requests; detail with timeline; cancel with confirmation; expiry on read; router {id} paths, Transaction, Clock; docs/TESTING.md. 192 PHPUnit + 16 Playwright pass.
 
 ---
+
+## 2026-10-27 11:32 · Claude Code
+
+**Prompt**
+> I have commited but will do all the tests later
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 14:31 · Claude Code
+
+**Prompt**
+> I have tested everything for the 2 flows: and found some things:
+>
+> - Change the continente stores into: Continente Bom Dia Porto Mota Pinto, Continente Matosinhos, Continente Bom Dia Cufra (Av. da Boavista), Continente Bom Dia Via Rápida
+>
+> - There should be the possibility to adapt the request till someone accepts it
+>
+> -02/11/2026 gives "The deadline must be in the future." But I made this mistake because I implemented day first and then month so go for dd/mm/yyyy. More logical for me
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 14:34 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Feedback from manual tests: 4 new stores (Mota Pinto, Matosinhos, Cufra, Via Rápida) in seed + data model + SPEC §5; deadline as dd/mm/yyyy + hh:mm text fields with auto / and :; US-28 change an open request (edit page, locked update in one transaction). 206 PHPUnit + 22 Playwright pass.
+
+---

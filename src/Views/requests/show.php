@@ -94,7 +94,10 @@ $cancelReasons = [
         </dl>
 
         <?php if ($request['status'] === RequestStatus::OPEN): ?>
-            <a class="button button--secondary" href="/requests/<?= e((string) $request['id']) ?>/cancel">Cancel request</a>
+            <div class="actions">
+                <a class="button" href="/requests/<?= e((string) $request['id']) ?>/edit">Edit request</a>
+                <a class="button button--secondary" href="/requests/<?= e((string) $request['id']) ?>/cancel">Cancel request</a>
+            </div>
         <?php endif; ?>
     </section>
 </div>

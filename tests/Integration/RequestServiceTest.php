@@ -43,11 +43,19 @@ final class RequestServiceTest extends DatabaseTestCase
                 ['product' => 'Bananas', 'brand' => '', 'quantity' => '2', 'rule' => 'other_brand_ok'],
             ],
             'stores' => ['1', '3'],
-            'deadline' => (new SystemClock())->now()->modify('+2 days')->format('Y-m-d\TH:i'),
+        ] + $this->deadlineIn('+2 days') + [
             'estimated_total' => '12,50',
             'everyone' => false,
             'groups' => ['1'],
         ];
+    }
+
+    /** The deadline fields as the form sends them, e.g. deadlineIn('+2 days'). */
+    private function deadlineIn(string $from): array
+    {
+        $deadline = (new SystemClock())->now()->modify($from);
+
+        return ['deadline_date' => $deadline->format('d/m/Y'), 'deadline_time' => $deadline->format('H:i')];
     }
 
     private function rowsIn(string $table): int
@@ -164,8 +172,8 @@ final class RequestServiceTest extends DatabaseTestCase
 
     public function testActiveRequestsAreSortedByNearestDeadline(): void
     {
-        $later = $this->service->create(1, $this->input(['deadline' => (new SystemClock())->now()->modify('+5 days')->format('Y-m-d\TH:i')]));
-        $sooner = $this->service->create(1, $this->input(['deadline' => (new SystemClock())->now()->modify('+1 hour')->format('Y-m-d\TH:i')]));
+        $later = $this->service->create(1, $this->input($this->deadlineIn('+5 days')));
+        $sooner = $this->service->create(1, $this->input($this->deadlineIn('+1 hour')));
 
         $ids = array_column($this->service->listForRequester(1)['active'], 'id');
 
@@ -178,7 +186,7 @@ final class RequestServiceTest extends DatabaseTestCase
         $request = $this->service->findForRequester(1, 1);
 
         $this->assertCount(4, $request['items']);
-        $this->assertSame(['Continente Bom Dia Matosinhos Retail Park', 'Continente Matosinhos'], $request['stores']);
+        $this->assertSame(['Continente Bom Dia Porto Mota Pinto', 'Continente Matosinhos'], $request['stores']);
         $this->assertSame(['My building, Rua Brito Capelo'], $request['groups']);
     }
 
@@ -225,5 +233,91 @@ final class RequestServiceTest extends DatabaseTestCase
 
         $this->assertFalse($this->service->cancel(1, 1));
         $this->assertSame('expired', $this->fetchValue('SELECT status FROM requests WHERE id = 1'));
+    }
+
+    // --- change an open request (US-28) ---
+
+    /** @return list<string> products of a request, in order */
+    private function productsOf(int $requestId): array
+    {
+        return array_column($this->requests->itemsOf($requestId), 'product');
+    }
+
+    public function testUpdateReplacesItemsStoresAndGroupsAndKeepsTheCode(): void
+    {
+        $code = $this->fetchValue('SELECT request_code FROM requests WHERE id = 1');
+
+        $result = $this->service->update(1, 1, $this->input([
+            'items' => [['product' => 'Sal grosso', 'brand' => '', 'quantity' => '1', 'rule' => 'other_brand_ok']],
+            'stores' => ['4'],
+            'everyone' => true,
+            'groups' => [],
+            'estimated_total' => '',
+        ]));
+
+        $this->assertSame(RequestService::UPDATE_SAVED, $result['outcome']);
+        $this->assertSame(['Sal grosso'], $this->productsOf(1));
+        $this->assertSame([4], $this->requests->storeIdsOf(1));
+        $this->assertSame([], $this->requests->groupIdsOf(1));
+        $row = $this->db->query('SELECT request_code, visible_to_all, estimated_total, status FROM requests WHERE id = 1')->fetch();
+        $this->assertSame(['request_code' => $code, 'visible_to_all' => true, 'estimated_total' => null, 'status' => 'open'], $row);
+    }
+
+    public function testInvalidUpdateKeepsTheOldVersion(): void
+    {
+        $before = $this->productsOf(1);
+
+        $result = $this->service->update(1, 1, $this->input(['items' => [], 'stores' => []]));
+
+        $this->assertSame(RequestService::UPDATE_INVALID, $result['outcome']);
+        $this->assertArrayHasKey('items', $result['errors']);
+        $this->assertSame($before, $this->productsOf(1));
+        $this->assertSame([1, 2], $this->requests->storeIdsOf(1));
+    }
+
+    public function testAcceptedRequestCannotBeChanged(): void
+    {
+        // As if a helper accepted it while Fernanda was editing
+        $this->execute("UPDATE requests SET status = 'accepted' WHERE id = 1");
+        $before = $this->productsOf(1);
+
+        $result = $this->service->update(1, 1, $this->input());
+
+        $this->assertSame(RequestService::UPDATE_NOT_OPEN, $result['outcome']);
+        $this->assertSame($before, $this->productsOf(1));
+    }
+
+    public function testRepositoryRefusesUpdateWhenNoLongerOpen(): void
+    {
+        // The last line of defence: the locked row is checked inside the transaction itself
+        $this->execute("UPDATE requests SET status = 'accepted' WHERE id = 1");
+        $draft = new RequestDraft(
+            [['product' => 'Sal', 'brand' => null, 'quantity' => 1, 'rule' => 'other_brand_ok']],
+            [1],
+            new DateTimeImmutable('+1 day'),
+            null,
+            true,
+            [],
+        );
+
+        $this->assertFalse($this->requests->update(1, 1, $draft));
+        $this->assertNotSame(['Sal'], $this->productsOf(1));
+    }
+
+    public function testOtherUserCannotChangeTheRequest(): void
+    {
+        $result = $this->service->update(2, 1, $this->input());
+
+        $this->assertSame(RequestService::UPDATE_NOT_FOUND, $result['outcome']);
+        $this->assertSame('Leite meio-gordo 1 L', $this->productsOf(1)[0]);
+    }
+
+    public function testExpiredRequestCannotBeChanged(): void
+    {
+        $this->execute("UPDATE requests SET deadline = now() - interval '1 minute' WHERE id = 1");
+
+        $result = $this->service->update(1, 1, $this->input());
+
+        $this->assertSame(RequestService::UPDATE_NOT_OPEN, $result['outcome']);
     }
 }
