@@ -61,7 +61,7 @@ CREATE TABLE requests (
                         ('open', 'accepted', 'bought', 'delivered', 'closed', 'expired', 'cancelled')),
     visible_to_all  boolean NOT NULL,
     deadline        timestamptz NOT NULL,
-    estimated_total numeric(8,2) NOT NULL CHECK (estimated_total > 0),
+    estimated_total numeric(8,2) CHECK (estimated_total > 0),   -- optional
     request_code    char(8) NOT NULL UNIQUE,
     cancel_reason   text CHECK (cancel_reason IN ('by_requester', 'no_visibility_left')),
     created_at      timestamptz NOT NULL DEFAULT now(),
@@ -74,11 +74,15 @@ CREATE TABLE request_items (
     id         serial PRIMARY KEY,
     request_id integer NOT NULL REFERENCES requests (id) ON DELETE CASCADE,
     position   integer NOT NULL,
-    name       text NOT NULL,
+    product    text NOT NULL,
+    brand      text,                  -- null = any brand is fine
     quantity   integer NOT NULL CHECK (quantity >= 1),
-    rule       text NOT NULL CHECK (rule IN ('alternative_ok', 'only_this')),
+    rule       text NOT NULL DEFAULT 'other_brand_ok'
+                   CHECK (rule IN ('other_brand_ok', 'only_this_brand')),
     outcome    text NOT NULL DEFAULT 'pending'
-                   CHECK (outcome IN ('pending', 'bought', 'alternative', 'skipped'))
+                   CHECK (outcome IN ('pending', 'bought', 'alternative', 'skipped')),
+    -- "only this brand" makes no sense without a brand
+    CONSTRAINT items_only_this_brand_needs_brand CHECK (rule <> 'only_this_brand' OR brand IS NOT NULL)
 );
 
 CREATE TABLE request_stores (

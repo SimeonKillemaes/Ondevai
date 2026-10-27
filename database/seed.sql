@@ -46,25 +46,26 @@ INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES
 --   4 closed,   Fernanda, helped by Inês, till-verified, points and ratings
 INSERT INTO requests (id, requester_id, status, visible_to_all, deadline, estimated_total, request_code, cancel_reason, created_at) VALUES
     (1, 1, 'open',     false, now() + interval '2 days',  18.50, 'FRN4K2QA', NULL, now() - interval '3 hours'),
-    (2, 4, 'open',     true,  now() + interval '1 day',   25.00, 'MRT7H3ZB', NULL, now() - interval '5 hours'),
+    (2, 4, 'open',     true,  now() + interval '1 day',   NULL,  'MRT7H3ZB', NULL, now() - interval '5 hours'),
     (3, 3, 'accepted', true,  now() + interval '20 hours', 32.00, 'RUI9P5XC', NULL, now() - interval '1 day'),
     (4, 1, 'closed',   false, now() - interval '4 days',  22.00, 'FRN2M8WD', NULL, now() - interval '6 days');
 
-INSERT INTO request_items (request_id, position, name, quantity, rule, outcome) VALUES
-    (1, 1, 'Leite meio-gordo Mimosa 1 L', 6, 'alternative_ok', 'pending'),
-    (1, 2, 'Pão de forma integral', 1, 'only_this', 'pending'),
-    (1, 3, 'Bananas da Madeira (1 kg)', 1, 'alternative_ok', 'pending'),
-    (1, 4, 'Café Delta Lote Chávena 250 g', 1, 'only_this', 'pending'),
-    (2, 1, 'Água Luso 1,5 L (pack de 6)', 2, 'alternative_ok', 'pending'),
-    (2, 2, 'Arroz carolino 1 kg', 1, 'alternative_ok', 'pending'),
-    (2, 3, 'Azeite Gallo virgem extra 750 ml', 1, 'only_this', 'pending'),
-    (3, 1, 'Detergente da loiça Fairy', 1, 'alternative_ok', 'pending'),
-    (3, 2, 'Fraldas Dodot tamanho 4', 1, 'only_this', 'pending'),
-    (3, 3, 'Iogurtes naturais (pack de 4)', 2, 'alternative_ok', 'pending'),
-    (4, 1, 'Frango inteiro', 1, 'alternative_ok', 'bought'),
-    (4, 2, 'Batata branca (2 kg)', 1, 'alternative_ok', 'alternative'),
-    (4, 3, 'Queijo flamengo fatiado', 1, 'only_this', 'bought'),
-    (4, 4, 'Laranjas (1 kg)', 2, 'alternative_ok', 'skipped');
+-- brand NULL = any brand is fine (rule is then always other_brand_ok)
+INSERT INTO request_items (request_id, position, product, brand, quantity, rule, outcome) VALUES
+    (1, 1, 'Leite meio-gordo 1 L', 'Mimosa', 6, 'other_brand_ok', 'pending'),
+    (1, 2, 'Pão de forma integral', 'Bimbo', 1, 'only_this_brand', 'pending'),
+    (1, 3, 'Bananas da Madeira (1 kg)', NULL, 1, 'other_brand_ok', 'pending'),
+    (1, 4, 'Café Lote Chávena 250 g', 'Delta', 1, 'only_this_brand', 'pending'),
+    (2, 1, 'Água 1,5 L (pack de 6)', 'Luso', 2, 'other_brand_ok', 'pending'),
+    (2, 2, 'Arroz carolino 1 kg', NULL, 1, 'other_brand_ok', 'pending'),
+    (2, 3, 'Azeite virgem extra 750 ml', 'Gallo', 1, 'only_this_brand', 'pending'),
+    (3, 1, 'Detergente da loiça', 'Fairy', 1, 'other_brand_ok', 'pending'),
+    (3, 2, 'Fraldas tamanho 4', 'Dodot', 1, 'only_this_brand', 'pending'),
+    (3, 3, 'Iogurtes naturais (pack de 4)', NULL, 2, 'other_brand_ok', 'pending'),
+    (4, 1, 'Frango inteiro', NULL, 1, 'other_brand_ok', 'bought'),
+    (4, 2, 'Batatas fritas', 'Lay''s', 1, 'other_brand_ok', 'alternative'),
+    (4, 3, 'Queijo flamengo fatiado', 'Limiano', 1, 'only_this_brand', 'bought'),
+    (4, 4, 'Laranjas (1 kg)', NULL, 2, 'other_brand_ok', 'skipped');
 
 INSERT INTO request_stores (request_id, store_id) VALUES
     (1, 1), (1, 2),

@@ -27,7 +27,7 @@
 
 **In the MVP (one complete flow, end to end):**
 1. Register and log in
-2. Create a request: items with a rule per item (alternative OK / only this one), one or more Continente stores, a deadline, visibility (everyone nearby and/or groups)
+2. Create a request: items with product, optional brand and a brand rule (other brand is fine / only this brand), one or more Continente stores, a deadline, visibility (everyone nearby and/or groups)
 3. My requests with a status timeline; requests expire at the deadline
 4. Helper feed (My groups / Nearby), request detail, accept the whole list
 5. In-store checklist and checkout via the mock till (store, time, amount)

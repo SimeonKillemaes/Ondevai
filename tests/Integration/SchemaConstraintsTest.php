@@ -102,7 +102,35 @@ final class SchemaConstraintsTest extends DatabaseTestCase
     public function testItemWithQuantityZeroIsRejected(): void
     {
         $this->assertRejected(self::CHECK_VIOLATION,
-            "INSERT INTO request_items (request_id, position, name, quantity, rule) VALUES (2, 9, 'Sal', 0, 'alternative_ok')");
+            "INSERT INTO request_items (request_id, position, product, quantity) VALUES (2, 9, 'Sal', 0)");
+    }
+
+    public function testOnlyThisBrandWithoutBrandIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO request_items (request_id, position, product, brand, quantity, rule) VALUES (2, 9, 'Sal', NULL, 1, 'only_this_brand')");
+    }
+
+    public function testItemWithoutBrandGetsOtherBrandOkByDefault(): void
+    {
+        $this->execute("INSERT INTO request_items (request_id, position, product, quantity) VALUES (2, 9, 'Sal', 1)");
+
+        $this->assertSame('other_brand_ok', $this->fetchValue('SELECT rule FROM request_items WHERE request_id = 2 AND position = 9'));
+    }
+
+    public function testEstimatedTotalOfZeroIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO requests (requester_id, status, visible_to_all, deadline, estimated_total, request_code)
+             VALUES (1, 'open', true, now() + interval '1 day', 0, 'TEST0002')");
+    }
+
+    public function testRequestWithoutEstimatedTotalIsAccepted(): void
+    {
+        $this->execute("INSERT INTO requests (requester_id, status, visible_to_all, deadline, estimated_total, request_code)
+             VALUES (1, 'open', true, now() + interval '1 day', NULL, 'TEST0003')");
+
+        $this->assertSame(1, (int) $this->fetchValue("SELECT count(*) FROM requests WHERE request_code = 'TEST0003'"));
     }
 
     // --- helping ---

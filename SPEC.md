@@ -32,15 +32,17 @@ As a helper, I want to link my Cartão Continente so that I can earn points.
 - The card can be removed again.
 
 ### Requests
-**US-02 / US-03 Shopping list with a rule per item**
+**US-02 / US-03 Shopping list with a brand rule per item**
 As a requester, I want to post a list with a rule per item so that nobody has to wait for my answer in the store.
-- At least 1 item; each item has a name, a quantity (≥ 1) and a rule: *alternative is fine* (default) or *only this one*.
+- At least 1 item; each item has a product (required), a brand (optional) and a quantity (≥ 1).
+- When a brand is given, the requester chooses a rule: *Other brand is fine* (default) or *Only this brand*.
+- Without a brand, any brand is fine and the rule is not asked.
 
 **US-04 Stores and deadline**
 As a requester, I want to choose one or more Continente stores and a deadline.
 - At least one store; stores apply to the whole list.
 - Deadline must be in the future and at most 7 days ahead.
-- An estimated total (€) is entered by the requester.
+- The requester may enter an estimated total (€), "roughly, so your helper knows how much to advance"; when given it must be more than €0.
 
 **US-05 Visibility**
 As a requester, I want to choose who can see my request.
@@ -74,7 +76,7 @@ As a helper, I want to browse requests and see the full list before accepting.
 - After accepting: the helper sees the requester's address and the request code.
 
 **US-10 In-store checklist**
-- Each item can be marked *bought*, *alternative taken* (only if allowed) or *skipped*.
+- Each item can be marked *bought*, *other brand taken* (only if the rule is *Other brand is fine* and a brand was given) or *skipped*.
 - Every item must be handled before checkout.
 
 **US-12 Simulated Continente till**

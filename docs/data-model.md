@@ -89,7 +89,7 @@ Admin is a role here (not a column on the group), so the admin role can move to 
 | status | text | not null, one of `open`, `accepted`, `bought`, `delivered`, `closed`, `expired`, `cancelled` |
 | visible_to_all | boolean | not null (true = shown in *All open requests*) |
 | deadline | timestamptz | not null |
-| estimated_total | numeric(8,2) | not null, > 0 |
+| estimated_total | numeric(8,2) | null (optional, typed by the requester); > 0 when given |
 | request_code | char(8) | not null, unique (random; entered at the simulated till) |
 | cancel_reason | text | null, one of `by_requester`, `no_visibility_left`; check: set exactly when `status = 'cancelled'` |
 | created_at | timestamptz | not null, default now() |
@@ -103,12 +103,13 @@ Rules checked in `RequestService` (not possible as a simple SQL constraint): at 
 | id | serial | **PK** |
 | request_id | integer | not null, **FK → requests.id**, on delete cascade |
 | position | integer | not null (order in the list) |
-| name | text | not null |
+| product | text | not null |
+| brand | text | null (empty = any brand is fine) |
 | quantity | integer | not null, ≥ 1 |
-| rule | text | not null, one of `alternative_ok`, `only_this` |
+| rule | text | not null, default `other_brand_ok`; one of `other_brand_ok`, `only_this_brand`; check: `only_this_brand` only when a brand is set |
 | outcome | text | not null, default `pending`; one of `pending`, `bought`, `alternative`, `skipped` |
 
-Rule checked in the service: `alternative` is only allowed when `rule = alternative_ok`.
+Rule checked in the service: `alternative` (other brand taken) is only allowed when a brand is set and `rule = other_brand_ok`.
 
 ### request_stores
 
