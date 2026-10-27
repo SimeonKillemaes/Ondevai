@@ -22,6 +22,7 @@ Read `ARCHITECTURE.md` and `SPEC.md` before every task. They are the source of t
 
 ## UI rules
 - Mobile-first, works from 360 px wide up to desktop.
+- Every screen built in a step must also look designed on desktop, not only work: content aligned with the header, no large empty half of the screen, forms in a centred card, footer at the bottom. Check each new screen at 360 px and 1280 px wide before the step is done.
 - Palette and type from the Assignment 1 design: off-white `#F7F4EF`, deep red `#B23A3A`, charcoal `#2B2B2B`; headings in Libre Baskerville, text in DM Sans. Define them once as CSS variables.
 - Accessible: semantic HTML, a label for every input, visible focus states, contrast at least 4.5:1, every action usable with the keyboard, touch targets at least 44 px.
 - The simulated till must always be labelled "Continente till – simulation".

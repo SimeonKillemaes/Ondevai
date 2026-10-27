@@ -321,3 +321,28 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Phone now in international format (+ and digits), postcode dash added while typing (public/js/app.js), shorter landing heading; 107 PHPUnit tests and 10 Playwright runs pass.
 
 ---
+
+## 2026-10-27 10:32 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\tests\e2e\global-setup.ts in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> now the layout is only nice for phones. That's the plan for now? Also the render isn't updated yet...
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 10:36 · Claude Code
+
+**Prompt**
+> for the render: the plan is to do it at the end? Then I am fine with that. 
+>
+> For the desktop, yes maybe do it now already always for each step and also change it in claude.md. 
+>
+> The how it works is a good idea.
+>
+> go
+
+**Result:** Desktop layout pass (aligned header/content, footer at bottom, forms in centred cards, postcode + store side by side, profile in two columns), How it works on the landing page, desktop rule added to CLAUDE.md; all tests pass.
+
+---

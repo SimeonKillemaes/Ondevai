@@ -4,27 +4,29 @@ use OndeVai\Core\Csrf;
 /** @var string $email */
 /** @var string|null $error */
 ?>
-<h1>Log in</h1>
+<div class="card card--narrow">
+    <h1>Log in</h1>
 
-<?php if ($error !== null): ?>
-    <p class="alert alert--error" role="alert" id="login-error"><?= e($error) ?></p>
-<?php endif; ?>
+    <?php if ($error !== null): ?>
+        <p class="alert alert--error" role="alert" id="login-error"><?= e($error) ?></p>
+    <?php endif; ?>
 
-<form method="post" action="/login" class="form" novalidate>
-    <?= Csrf::field() ?>
+    <form method="post" action="/login" class="form" novalidate>
+        <?= Csrf::field() ?>
 
-    <div class="field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" required
-               value="<?= e($email) ?>"<?= $error !== null ? ' aria-describedby="login-error"' : '' ?>>
-    </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required
+                   value="<?= e($email) ?>"<?= $error !== null ? ' aria-describedby="login-error"' : '' ?>>
+        </div>
 
-    <div class="field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-    </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
 
-    <button type="submit" class="button">Log in</button>
-</form>
+        <button type="submit" class="button">Log in</button>
+    </form>
 
-<p>New to OndeVai? <a href="/register">Create an account</a></p>
+    <p class="card__footer">New to OndeVai? <a href="/register">Create an account</a></p>
+</div>

@@ -25,6 +25,8 @@
     --radius: 8px;
     --touch-target: 44px;
     --max-width: 60rem;
+    --gutter: 1rem;             /* left/right page margin, shared by header, content and footer */
+    --shadow: 0 1px 3px rgba(43, 43, 43, 0.08), 0 4px 16px rgba(43, 43, 43, 0.06);
 }
 
 *,
@@ -40,6 +42,10 @@ body {
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.5;
+    /* keeps the footer at the bottom of the window, also on short pages */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 h1,
@@ -78,14 +84,17 @@ a {
 }
 
 .container {
-    max-width: var(--max-width);
+    flex: 1;
+    width: 100%;
+    /* + the padding on both sides, so the content lines up with the logo in the header */
+    max-width: calc(var(--max-width) + 2 * var(--gutter));
     margin: 0 auto;
-    padding: var(--space-3) var(--space-2);
+    padding: var(--space-3) var(--gutter);
 }
 
 .site-header {
     background: var(--color-accent);
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--gutter);
 }
 
 .brand {
@@ -104,7 +113,7 @@ a {
 }
 
 .site-footer {
-    padding: var(--space-3) var(--space-2);
+    padding: var(--space-3) var(--gutter);
     color: var(--color-muted);
     font-size: 0.875rem;
     text-align: center;
@@ -206,19 +215,103 @@ a {
 /* --- Pages --- */
 
 .hero {
-    padding: var(--space-3) 0;
+    padding: var(--space-3) 0 var(--space-4);
+}
+
+.hero h1 {
+    max-width: 20ch;
 }
 
 .lead {
     font-size: 1.125rem;
     max-width: 40rem;
+    margin: 0 0 var(--space-3);
 }
 
-.panel {
-    margin-top: var(--space-3);
+/* "How it works": three numbered steps, stacked on phones, side by side on wider screens */
+.how-it-works h2 {
+    font-size: 1.375rem;
+}
+
+.steps {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
     padding: var(--space-3) var(--space-2);
     border-radius: var(--radius);
     background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+
+.step h3 {
+    margin-bottom: var(--space-1);
+    font-size: 1.125rem;
+}
+
+.step p {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.step__number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: var(--space-2);
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+
+/* White card around a form or a section; centred and narrow for log in / register */
+.card,
+.panel {
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+
+.card--narrow {
+    max-width: 34rem;
+    margin: 0 auto;
+}
+
+.card__footer {
+    margin: var(--space-3) 0 0;
+    text-align: center;
+}
+
+.page-header {
+    margin-bottom: var(--space-3);
+}
+
+.page-header h1 {
+    margin-bottom: 0.25rem;
+}
+
+.page-header p {
+    margin: 0;
+}
+
+/* Profile: details and card section, side by side on large screens */
+.profile-grid {
+    display: grid;
+    gap: var(--space-3);
+    align-items: start;
+}
+
+.panel h2 {
+    font-size: 1.375rem;
 }
 
 /* --- Forms --- */
@@ -226,8 +319,12 @@ a {
 .form {
     display: grid;
     gap: var(--space-2);
-    max-width: 32rem;
-    margin-bottom: var(--space-3);
+}
+
+/* Two short fields next to each other on wider screens (postcode + store) */
+.field-row {
+    display: grid;
+    gap: var(--space-2);
 }
 
 .field {
@@ -297,12 +394,57 @@ a {
     font-weight: 500;
 }
 
+/* --- Wider screens --- */
+
+@media (min-width: 40rem) {
+    .field-row {
+        grid-template-columns: 1fr 2fr;
+    }
+
+    .field-row .input--short {
+        max-width: none;
+    }
+}
+
 @media (min-width: 48rem) {
+    :root {
+        --gutter: 1.5rem;
+    }
+
     h1 {
         font-size: 2.25rem;
     }
 
     .container {
-        padding: var(--space-4) var(--space-3);
+        padding-top: var(--space-4);
+        padding-bottom: var(--space-4);
+    }
+
+    .hero {
+        padding: var(--space-4) 0 3rem;
+    }
+
+    .hero h1 {
+        font-size: 3rem;
+    }
+
+    .lead {
+        font-size: 1.25rem;
+    }
+
+    .steps {
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-3);
+    }
+
+    .card,
+    .panel {
+        padding: var(--space-4);
+    }
+}
+
+@media (min-width: 64rem) {
+    .profile-grid {
+        grid-template-columns: 3fr 2fr;
     }
 }
