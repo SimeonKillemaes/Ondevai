@@ -585,3 +585,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Flow 3 rework after manual test: 'Accept request' wording, simulated till page replaced by 'Report payment' + ContinenteGateway (simulated confirmation, card from profile, 'forgot to scan' = not verified), Help → Bring along, Tasks → My deliveries, short menu labels; SPEC US-09/12/13, ARCHITECTURE, CLAUDE.md, data model, TESTING.md updated. 292 PHPUnit + 28 Playwright pass.
 
 ---
+
+## 2026-10-27 20:27 · Claude Code
+
+**Prompt**
+> al tests have succeeded for the 3 flows
+
+**Result:** TESTING.md: all manual checks of flows 1–3 recorded as passed (27/10/2026); round note removed.
+
+---

@@ -26,7 +26,7 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 1.4 | Register with a 4-character password | Error "Use at least 5 characters." under Password | As expected | 27/10/2026 |
 | 1.5 | Register with an address Nominatim cannot find | Account still created; notice says the usual Continente is used as location | As expected | 27/10/2026 |
 | 1.6 | Log in with a wrong password, then with an unknown email | Both show the same message "Wrong email or password." | As expected | 27/10/2026 |
-| 1.7 | Log in as Fernanda | Dashboard; navigation shows Requests, Bring along, Deliveries, Profile and Log out | | |
+| 1.7 | Log in as Fernanda | Dashboard; navigation shows Requests, Bring along, Deliveries, Profile and Log out | As expected | 27/10/2026 |
 | 1.8 | While logged in, open `/login` and `/register` | Redirected to the dashboard | As expected | 27/10/2026 |
 | 1.9 | Log out, then open `/dashboard`, `/profile`, `/requests` | Each redirects to the log-in page with "Please log in to continue." | As expected | 27/10/2026 |
 | 1.10 | Profile: change name and usual Continente | "Your profile has been saved."; new name in the dashboard greeting | As expected | 27/10/2026 |
@@ -47,7 +47,7 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 2.6 | Estimated total `0`, then `12,50` | Error "more than €0"; with 12,50 the detail shows €12.50 | As expected | 27/10/2026 |
 | 2.7 | Post a valid request with 2 items, one with "Only this brand" | Detail page: "Waiting for a helper", items with brand rules, stores, deadline, 8-character code without 0/O/1/I | As expected | 27/10/2026 |
 | 2.8 | Open My requests | New request under Active with status in words, item count, deadline, stores; closed request under Past | As expected | 27/10/2026 |
-| 2.9 | Open the closed seed request (FRN2M8WD) | Timeline fully done up to Closed; "€23.47 ✓ confirmed by Continente (simulation)" | | |
+| 2.9 | Open the closed seed request (FRN2M8WD) | Timeline fully done up to Closed; "€23.47 ✓ confirmed by Continente (simulation)" | As expected | 27/10/2026 |
 | 2.10 | Cancel request → "No, keep it" | Back on the detail page, still "Waiting for a helper" | As expected | 27/10/2026 |
 | 2.11 | Cancel request → "Yes, cancel request" | "Your request has been cancelled."; status Cancelled; Cancel button gone; request under Past | As expected | 27/10/2026 |
 | 2.12 | As Inês, open `/requests/1` (Fernanda's) | "This request does not exist." (404) | As expected | 27/10/2026 |
@@ -62,7 +62,6 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 ### Flow 3 – Bring along (US-07/08, US-09, US-10, US-12, US-13, US-16 delivered)
 
 Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one normal and one private window) to be Fernanda and Inês at the same time.
-Rows 3.13–3.18 were rewritten and 3.21–3.23 added after the first round (payment report instead of the simulated till page, new names); the other rows passed in that round.
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
@@ -78,14 +77,14 @@ Rows 3.13–3.18 were rewritten and 3.21–3.23 added after the first round (pay
 | 3.10 | As Fernanda, try `/requests/<id>/edit` of the accepted request | Back on the detail page with "This request can no longer be changed." | As expected | 27/10/2026 |
 | 3.11 | Delivery page: save the checklist with one item not chosen | The counter shows how many items are handled (e.g. "2 of 4 items handled"); no "Report payment" yet | As expected | 27/10/2026 |
 | 3.12 | Item with "Only this brand" or without brand | No "Other brand taken" option for it | As expected | 27/10/2026 |
-| 3.13 | Complete the checklist (Inês, with card) | "Next step" shows the label "Continente confirmation – simulation", the card ending in 5162, and a form with store, amount and "Did you scan your Cartão Continente at the till?"; no card number to type | | |
-| 3.14 | Report payment without answering the scan question; with amount `0`; with no store chosen | Each refused with its own message next to the field; nothing saved | | |
-| 3.15 | Report payment: allowed store, `12,34`, "Yes" | "Continente confirmed your payment (simulation)."; status Bought; Fernanda sees "€12.34 ✓ confirmed by Continente (simulation)" | | |
-| 3.16 | Reload the delivery page after reporting | No payment form any more; "Paid €12.34 ✓ confirmed by Continente (simulation)" and "Mark as delivered" | | |
-| 3.17 | As Marta (no card): accept Rui's public request, complete the checklist | Payment form without the scan question, with "You have no Cartão Continente linked: not verified – no points for this delivery." | | |
-| 3.18 | Marta reports `9,99` | "Payment saved as not verified – no points for this delivery."; Rui sees "€9.99 – not verified, no points" | | |
+| 3.13 | Complete the checklist (Inês, with card) | "Next step" shows the label "Continente confirmation – simulation", the card ending in 5162, and a form with store, amount and "Did you scan your Cartão Continente at the till?"; no card number to type | As expected | 27/10/2026 |
+| 3.14 | Report payment without answering the scan question; with amount `0`; with no store chosen | Each refused with its own message next to the field; nothing saved | As expected | 27/10/2026 |
+| 3.15 | Report payment: allowed store, `12,34`, "Yes" | "Continente confirmed your payment (simulation)."; status Bought; Fernanda sees "€12.34 ✓ confirmed by Continente (simulation)" | As expected | 27/10/2026 |
+| 3.16 | Reload the delivery page after reporting | No payment form any more; "Paid €12.34 ✓ confirmed by Continente (simulation)" and "Mark as delivered" | As expected | 27/10/2026 |
+| 3.17 | As Marta (no card): accept Rui's public request, complete the checklist | Payment form without the scan question, with "You have no Cartão Continente linked: not verified – no points for this delivery." | As expected | 27/10/2026 |
+| 3.18 | Marta reports `9,99` | "Payment saved as not verified – no points for this delivery."; Rui sees "€9.99 – not verified, no points" | As expected | 27/10/2026 |
 | 3.19 | "Mark as delivered" | "Marked as delivered."; the requester sees status Delivered | As expected | 27/10/2026 |
-| 3.20 | Phone width (360 px): Bring along, delivery page | Header on two rows (logo + Log out, then Requests · Bring along · Deliveries · Profile); tabs side by side; no sideways scrolling; radio buttons easy to tap | | |
-| 3.21 | As Inês (with card), report a payment with "No, I forgot" | "Payment saved as not verified – no points for this delivery."; status Bought; the request continues to "Mark as delivered" | | |
-| 3.22 | Open a request in Bring along | Button "Accept request"; the text says you buy what the store has and mark missing items as skipped | | |
-| 3.23 | Type `/till` in the address bar | "This page does not exist." (the simulated till page is gone) | | |
+| 3.20 | Phone width (360 px): Bring along, delivery page | Header on two rows (logo + Log out, then Requests · Bring along · Deliveries · Profile); tabs side by side; no sideways scrolling; radio buttons easy to tap | As expected | 27/10/2026 |
+| 3.21 | As Inês (with card), report a payment with "No, I forgot" | "Payment saved as not verified – no points for this delivery."; status Bought; the request continues to "Mark as delivered" | As expected | 27/10/2026 |
+| 3.22 | Open a request in Bring along | Button "Accept request"; the text says you buy what the store has and mark missing items as skipped | As expected | 27/10/2026 |
+| 3.23 | Type `/till` in the address bar | "This page does not exist." (the simulated till page is gone) | As expected | 27/10/2026 |
