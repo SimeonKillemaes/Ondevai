@@ -66,6 +66,15 @@ $cancelReasons = [
             <dt>Estimated total</dt>
             <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) : '<span class="muted">not given</span>' ?></dd>
 
+            <?php if ($request['helper_name'] !== null): ?>
+                <dt>Your helper</dt>
+                <dd>
+                    <?= e($request['helper_name']) ?>
+                    <?php $helperRating = rating_text($request['helper_rating'], $request['helper_rating_count']); ?>
+                    <?php if ($helperRating !== ''): ?><span class="rating"><?= e($helperRating) ?></span><?php endif; ?>
+                </dd>
+            <?php endif; ?>
+
             <?php if ($request['amount'] !== null): ?>
                 <dt>Amount paid</dt>
                 <dd>
@@ -73,7 +82,7 @@ $cancelReasons = [
                     <?php if ($request['amount_verified']): ?>
                         <span class="verified">✓ verified by Continente</span>
                     <?php else: ?>
-                        <span class="muted">(not verified)</span>
+                        <span class="muted">– not verified, no points</span>
                     <?php endif; ?>
                 </dd>
             <?php endif; ?>

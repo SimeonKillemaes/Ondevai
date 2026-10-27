@@ -27,6 +27,17 @@ function euro(string|float $amount): string
     return '€' . number_format((float) $amount, 2, '.', ',');
 }
 
+/** "★ 4.5 · 2 ratings", or '' when the person has no ratings yet. */
+function rating_text(string|float|null $average, int|string $count): string
+{
+    $count = (int) $count;
+    if ($average === null || $count === 0) {
+        return '';
+    }
+
+    return '★ ' . number_format((float) $average, 1) . ' · ' . $count . ($count === 1 ? ' rating' : ' ratings');
+}
+
 /**
  * Attributes that mark an input as invalid and link it to its error message,
  * so screen readers read the error together with the field.

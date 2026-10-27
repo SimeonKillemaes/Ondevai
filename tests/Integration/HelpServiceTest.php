@@ -1,0 +1,279 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OndeVai\Tests\Integration;
+
+use OndeVai\Core\SystemClock;
+use OndeVai\Repositories\AssignmentRepository;
+use OndeVai\Repositories\GroupRepository;
+use OndeVai\Repositories\RequestRepository;
+use OndeVai\Repositories\StoreRepository;
+use OndeVai\Repositories\UserRepository;
+use OndeVai\Services\HelpService;
+use OndeVai\Services\RequestService;
+
+/**
+ * The helper's side against the test database (flow 3).
+ * Seed: Fernanda (1) and Inês (2) are in groups 1 and 2, Rui (3) only in group 2, Marta (4) in none.
+ * Open requests at store 1 (Continente Matosinhos):
+ *   1 Fernanda, group 1 only · 5 Rui, everyone · 6 Marta, everyone · 7 Rui, group 2 only.
+ * Request 3 (Rui) is accepted by Inês, checklist still empty.
+ */
+final class HelpServiceTest extends DatabaseTestCase
+{
+    private HelpService $help;
+    private RequestService $requests;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $requestRepository = new RequestRepository($this->db);
+        $this->help = new HelpService(
+            $this->db,
+            $requestRepository,
+            new AssignmentRepository($this->db),
+            new StoreRepository($this->db),
+            new GroupRepository($this->db),
+            new UserRepository($this->db),
+            new SystemClock(),
+        );
+        $this->requests = new RequestService($requestRepository, new StoreRepository($this->db), new GroupRepository($this->db), new SystemClock());
+    }
+
+    private function statusOf(int $requestId): string
+    {
+        return (string) $this->fetchValue('SELECT status FROM requests WHERE id = :id', ['id' => $requestId]);
+    }
+
+    // --- feed ---
+
+    public function testMyGroupsTabShowsGroupRequestsNearestFirst(): void
+    {
+        $feed = $this->help->feed(2, 1, 'groups');
+
+        // Fernanda lives about 2.7 km from the store, Rui about 4 km
+        $this->assertSame([1, 7], array_column($feed['requests'], 'id'));
+        $this->assertLessThan($feed['requests'][1]['distance_km'], $feed['requests'][0]['distance_km']);
+        $this->assertSame(['groups' => 2, 'all' => 2], $feed['counts']);
+    }
+
+    public function testAllTabShowsRequestsForEveryone(): void
+    {
+        $this->assertSame([6, 5], array_column($this->help->feed(2, 1, 'all')['requests'], 'id'));
+    }
+
+    public function testFeedNeverShowsTheAddress(): void
+    {
+        $request = $this->help->feed(2, 1, 'groups')['requests'][0];
+
+        $this->assertArrayNotHasKey('address', $request);
+        $this->assertArrayNotHasKey('requester_address', $request);
+    }
+
+    public function testFeedShowsTheRequestersRating(): void
+    {
+        $fernanda = $this->help->feed(2, 1, 'groups')['requests'][0];
+
+        $this->assertSame('5.0', $fernanda['requester_rating']);
+        $this->assertSame(1, $fernanda['requester_rating_count']);
+    }
+
+    public function testGroupOnlyRequestsAreHiddenFromNonMembers(): void
+    {
+        // Marta (no groups): only Rui's public request 5; her own request 6 is not in her feed
+        $this->assertSame([], $this->help->feed(4, 1, 'groups')['requests']);
+        $this->assertSame([5], array_column($this->help->feed(4, 1, 'all')['requests'], 'id'));
+    }
+
+    public function testOnlyRequestsThatAllowTheChosenStore(): void
+    {
+        // At Cufra (3): Marta's request 2 and Rui's request 5 allow it
+        $this->assertSame([2, 5], $this->sorted(array_column($this->help->feed(2, 3, 'all')['requests'], 'id')));
+    }
+
+    public function testWithoutAStoreTheUsualContinenteIsUsed(): void
+    {
+        $this->assertSame(1, $this->help->feed(2, null, 'groups')['store']['id']);
+        $this->assertSame(1, $this->help->feed(2, 999, 'groups')['store']['id'], 'unknown store falls back too');
+    }
+
+    public function testExpiredRequestsLeaveTheFeed(): void
+    {
+        $this->execute("UPDATE requests SET deadline = now() - interval '1 minute' WHERE id = 6");
+
+        $this->assertSame([5], array_column($this->help->feed(2, 1, 'all')['requests'], 'id'));
+        $this->assertSame('expired', $this->statusOf(6));
+    }
+
+    public function testGroupOnlyRequestIsNotFoundViaDirectUrlForNonMembers(): void
+    {
+        $this->assertNull($this->help->requestForHelper(4, 1, 1));   // Marta, Fernanda's group-only request
+        $this->assertNotNull($this->help->requestForHelper(2, 1, 1)); // Inês is a member
+    }
+
+    // --- accept ---
+
+    public function testAcceptCreatesTheAssignment(): void
+    {
+        $this->assertSame(HelpService::ACCEPTED, $this->help->accept(2, 6));
+
+        $this->assertSame('accepted', $this->statusOf(6));
+        $this->assertSame(2, $this->fetchValue('SELECT helper_id FROM assignments WHERE request_id = 6'));
+    }
+
+    public function testSecondHelperGetsTaken(): void
+    {
+        $this->help->accept(2, 6);
+
+        $this->assertSame(HelpService::TAKEN, $this->help->accept(3, 6));
+        $this->assertSame(1, (int) $this->fetchValue('SELECT count(*) FROM assignments WHERE request_id = 6'));
+    }
+
+    public function testYouCannotAcceptYourOwnRequest(): void
+    {
+        $this->assertSame(HelpService::NOT_FOUND, $this->help->accept(4, 6));
+        $this->assertSame('open', $this->statusOf(6));
+    }
+
+    public function testNonMemberCannotAcceptAGroupOnlyRequest(): void
+    {
+        $this->assertSame(HelpService::NOT_FOUND, $this->help->accept(4, 1));
+        $this->assertSame('open', $this->statusOf(1));
+    }
+
+    // --- edit and cancel after an accept (same atomic WHERE status = 'open') ---
+
+    public function testEditAfterAcceptIsRefused(): void
+    {
+        $this->help->accept(2, 1);
+        $before = $this->fetchValue("SELECT string_agg(product, ',' ORDER BY position) FROM request_items WHERE request_id = 1");
+
+        $result = $this->requests->update(1, 1, [
+            'items' => [['product' => 'Sal', 'brand' => '', 'quantity' => '1', 'rule' => 'other_brand_ok']],
+            'stores' => ['1'],
+            'deadline_date' => (new SystemClock())->now()->modify('+1 day')->format('d/m/Y'),
+            'deadline_time' => '18:00',
+            'estimated_total' => '',
+            'everyone' => true,
+            'groups' => [],
+        ]);
+
+        $this->assertSame(RequestService::UPDATE_NOT_OPEN, $result['outcome']);
+        $this->assertSame($before, $this->fetchValue("SELECT string_agg(product, ',' ORDER BY position) FROM request_items WHERE request_id = 1"));
+    }
+
+    public function testCancelAfterAcceptIsRefused(): void
+    {
+        $this->help->accept(2, 1);
+
+        $this->assertFalse($this->requests->cancel(1, 1));
+        $this->assertSame('accepted', $this->statusOf(1));
+    }
+
+    public function testRequesterSeesTheHelpersNameAfterAccept(): void
+    {
+        $this->help->accept(2, 1);
+
+        $request = $this->requests->findForRequester(1, 1);
+        $this->assertSame('Inês Almeida', $request['helper_name']);
+        $this->assertSame('5.0', $request['helper_rating']);
+    }
+
+    // --- task, checklist, amount, delivered ---
+
+    public function testOnlyTheAcceptedHelperGetsTheTaskWithTheAddress(): void
+    {
+        $task = $this->help->task(2, 3);
+
+        $this->assertSame('Rua do Passeio Alegre 520, Porto', $task['requester_address']);
+        $this->assertSame('RUI9P5XC', $task['request_code']);
+        $this->assertNull($this->help->task(4, 3));
+    }
+
+    public function testChecklistRejectsOtherBrandForOnlyThisBrand(): void
+    {
+        // Request 3: Fairy (other brand ok), Dodot (only this brand), yoghurt (any brand)
+        $errors = $this->help->saveChecklist(2, 3, ['alternative', 'alternative', '']);
+
+        $this->assertSame(['items.1'], array_keys($errors));
+        $this->assertSame(0, (int) $this->fetchValue("SELECT count(*) FROM request_items WHERE request_id = 3 AND outcome <> 'pending'"));
+    }
+
+    public function testChecklistIsSavedAndCanBeCompleted(): void
+    {
+        $this->assertSame([], $this->help->saveChecklist(2, 3, ['alternative', 'bought', '']));
+        $this->assertFalse($this->help->task(2, 3)['checklist_complete']);
+
+        $this->assertSame([], $this->help->saveChecklist(2, 3, ['alternative', 'bought', 'skipped']));
+        $this->assertTrue($this->help->task(2, 3)['checklist_complete']);
+    }
+
+    public function testOtherUserCannotChangeTheChecklist(): void
+    {
+        $this->assertArrayHasKey('checklist', $this->help->saveChecklist(4, 3, ['bought', 'bought', 'bought']));
+    }
+
+    public function testHelperWithoutCardEntersTheAmountUnverified(): void
+    {
+        // Marta (no card) accepts Rui's request 5 and buys everything
+        $this->help->accept(4, 5);
+        $this->help->saveChecklist(4, 5, ['bought', 'bought', 'skipped']);
+
+        $this->assertSame([], $this->help->enterAmountWithoutCard(4, 5, '12,30'));
+
+        $this->assertSame('bought', $this->statusOf(5));
+        $row = $this->db->query('SELECT amount, amount_verified FROM assignments WHERE request_id = 5')->fetch();
+        $this->assertSame(['amount' => '12.30', 'amount_verified' => false], $row);
+    }
+
+    public function testAmountWithoutCardNeedsACompleteChecklist(): void
+    {
+        $this->help->accept(4, 5);
+
+        $this->assertArrayHasKey('amount', $this->help->enterAmountWithoutCard(4, 5, '12,30'));
+        $this->assertSame('accepted', $this->statusOf(5));
+    }
+
+    public function testHelperWithACardMustUseTheTill(): void
+    {
+        $this->help->saveChecklist(2, 3, ['bought', 'bought', 'bought']);
+
+        $errors = $this->help->enterAmountWithoutCard(2, 3, '12,30');
+
+        $this->assertStringContainsString('till', $errors['amount']);
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
+
+    public function testDeliveredOnlyAfterBoughtAndOnlyByTheHelper(): void
+    {
+        $this->help->accept(4, 5);
+        $this->assertFalse($this->help->markDelivered(4, 5), 'not bought yet');
+
+        $this->help->saveChecklist(4, 5, ['bought', 'bought', 'bought']);
+        $this->help->enterAmountWithoutCard(4, 5, '9,99');
+        $this->assertFalse($this->help->markDelivered(2, 5), 'Inês is not the helper');
+
+        $this->assertTrue($this->help->markDelivered(4, 5));
+        $this->assertSame('delivered', $this->statusOf(5));
+        $this->assertNotNull($this->fetchValue('SELECT delivered_at FROM assignments WHERE request_id = 5'));
+    }
+
+    public function testMyTasksListsActiveTasks(): void
+    {
+        $this->help->accept(2, 6);
+
+        $tasks = $this->help->tasks(2);
+
+        $this->assertSame([3, 6], $this->sorted(array_column($tasks['active'], 'id')));
+        $this->assertSame([4], array_column($tasks['past'], 'id'));
+    }
+
+    /** @param list<int> $ids */
+    private function sorted(array $ids): array
+    {
+        sort($ids);
+
+        return $ids;
+    }
+}

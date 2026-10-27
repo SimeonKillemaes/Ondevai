@@ -4,8 +4,8 @@
 
 | Kind | Command | What it covers |
 |---|---|---|
-| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry rules (no database) |
-| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account and request services against the Neon **test** branch |
+| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry, feed, distance, checklist and till rules (no database) |
+| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account, request, help and till services, and a real two-helper race, against the Neon **test** branch |
 | End-to-end (Playwright) | `npx playwright test` | Critical flows in a real browser, at desktop size and 360 px phone width |
 
 Run PHPUnit and Playwright one after the other: both reset the test branch.
@@ -58,3 +58,30 @@ Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `mar
 | 2.17 | Type the date `2/11/2026` (one-digit day with your own slash); then `31/02/2026`; then time `25:00` | `02/11/2026`; error "This date does not exist…"; error "Enter the time as hh:mm (24-hour clock)…" | As expected | 27/10/2026 |
 | 2.18 | Open request → "Edit request": change a quantity, add an item, change the time, "Save changes" | "Your changes have been saved."; detail shows the changes; request code unchanged | As expected | 27/10/2026 |
 | 2.19 | Open the closed request (FRN2M8WD), and type `/requests/4/edit` in the address bar | No "Edit request" button; the edit URL returns to the detail with "This request can no longer be changed." | As expected | 27/10/2026 |
+
+### Flow 3 – Helping (US-07/08, US-09, US-10, US-12, US-13, US-16 delivered)
+
+Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one normal and one private window) to be Fernanda and Inês at the same time.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| 3.1 | As Inês, open Help | "I am going to" shows Continente Matosinhos; tab My groups shows Fernanda and Rui (nearest first) with "x.x km from Continente Matosinhos", item count, estimate, deadline, stores; Fernanda's card shows "★ 5.0 · 1 rating" | | |
+| 3.2 | Tab "All open requests" | Marta's and Rui's public requests; a request without estimate says "no estimate" | | |
+| 3.3 | Choose another store (Cufra) → Show requests | Only requests that allow Cufra; distances from Cufra | | |
+| 3.4 | Look for any street address in the feed and on the request detail | No address anywhere before accepting | | |
+| 3.5 | As Marta, open Help, and type `/help/requests/1` in the address bar | Fernanda's and Rui's group-only requests are not in her feed; the URL gives "This request does not exist or is no longer open." (404) | | |
+| 3.6 | As Marta, look for her own request in Help | Her own requests never appear in her feed | | |
+| 3.7 | As Inês, open a request → "Accept whole list" | Task page with Fernanda's address, postcode and the request code; the task is in Tasks | | |
+| 3.8 | As Fernanda, open that request | Status "Accepted by a helper"; "Your helper: Inês Almeida ★ 5.0 · 1 rating"; no Edit or Cancel button | | |
+| 3.9 | Two browsers as Inês and Rui on the same open request; both press "Accept whole list" | One gets the task; the other sees "Someone else just accepted this request." | | |
+| 3.10 | As Fernanda, try `/requests/<id>/edit` of the accepted request | Back on the detail page with "This request can no longer be changed." | | |
+| 3.11 | Task page: save the checklist with one item not chosen | The counter shows how many items are handled (e.g. "2 of 4 items handled"); no "Go to the till" yet | | |
+| 3.12 | Item with "Only this brand" or without brand | No "Other brand taken" option for it | | |
+| 3.13 | Complete the checklist → "Go to the till" | Till page labelled "Continente till – simulation", request code already filled in, card empty | | |
+| 3.14 | Till: Rui's card `2720002342108`; a store the request does not allow; amount `0` | Each refused with its own message next to the field; nothing paid | | |
+| 3.15 | Till: Inês's card `2720004815162`, allowed store, amount `12,34` | Receipt "Payment registered" €12.34, card ending in 5162; task shows "verified by Continente"; Fernanda sees "Bought" and "€12.34 ✓ verified by Continente" | | |
+| 3.16 | Pay the same code again at the till | "This request has already been paid." | | |
+| 3.17 | As Marta (no card): accept Rui's public request, complete the checklist | Task page asks for the amount, with "Not verified – no points for this delivery." | | |
+| 3.18 | Marta enters `9,99` | Status Bought; "not verified, no points" for Marta and for Rui | | |
+| 3.19 | "Mark as delivered" | "Marked as delivered."; the requester sees status Delivered | | |
+| 3.20 | Phone width (360 px): Help, task page, till | Header on two rows (logo + Log out, then the links); tabs side by side; no sideways scrolling; radio buttons easy to tap | | |

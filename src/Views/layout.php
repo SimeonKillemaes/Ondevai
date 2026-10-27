@@ -22,21 +22,26 @@ $flashes = Session::takeFlashes();
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-        <div class="site-header__inner">
+        <div class="site-header__inner<?= Auth::check() ? '' : ' site-header__inner--guest' ?>">
             <a class="brand" href="<?= Auth::check() ? '/dashboard' : '/' ?>">OndeVai</a>
             <nav class="site-nav" aria-label="Main">
                 <?php if (Auth::check()): ?>
                     <a href="/requests">My requests</a>
+                    <a href="/help">Help</a>
+                    <a href="/tasks">Tasks</a>
                     <a href="/profile">Profile</a>
-                    <form method="post" action="/logout" class="site-nav__logout">
-                        <?= Csrf::field() ?>
-                        <button type="submit" class="button button--on-accent">Log out</button>
-                    </form>
                 <?php else: ?>
                     <a href="/login">Log in</a>
                     <a href="/register">Register</a>
                 <?php endif; ?>
             </nav>
+            <?php if (Auth::check()): ?>
+                <!-- next to the logo on phones, at the end of the navigation on wider screens -->
+                <form method="post" action="/logout" class="site-header__logout">
+                    <?= Csrf::field() ?>
+                    <button type="submit" class="button button--on-accent">Log out</button>
+                </form>
+            <?php endif; ?>
         </div>
     </header>
     <main id="main" class="container">

@@ -125,21 +125,38 @@ a {
 
 /* --- Header navigation --- */
 
+/* Phone: logo and Log out on row 1, the navigation on row 2. Wider: everything on one row. */
 .site-header__inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "brand logout"
+        "nav   nav";
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-1);
+    gap: 0 var(--space-1);
     max-width: var(--max-width);
     margin: 0 auto;
 }
 
+/* logged out: Log in / Register fit next to the logo */
+.site-header__inner--guest {
+    grid-template-areas: "brand nav";
+}
+
+.brand {
+    grid-area: brand;
+}
+
 .site-nav {
+    grid-area: nav;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1);
+    gap: 0 0.25rem;
+}
+
+.site-header__inner--guest .site-nav {
+    justify-content: flex-end;
 }
 
 .site-nav a {
@@ -151,12 +168,18 @@ a {
     font-weight: 500;
 }
 
+/* first link lines up with the logo on the second row */
+.site-header__inner:not(.site-header__inner--guest) .site-nav a:first-child {
+    padding-left: 0;
+}
+
 .site-nav a:focus-visible,
-.site-nav button:focus-visible {
+.site-header__logout button:focus-visible {
     outline-color: #FFFFFF;
 }
 
-.site-nav__logout {
+.site-header__logout {
+    grid-area: logout;
     margin: 0;
 }
 
@@ -702,6 +725,126 @@ a {
     font-weight: 500;
 }
 
+/* --- Helping: feed, tasks, till --- */
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.toolbar .field {
+    flex: 1 1 16rem;
+}
+
+/* Tabs as links, so they also work without JavaScript */
+/* Phone: two equal tabs side by side (a long label wraps inside its tab) */
+.tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    margin-bottom: var(--space-3);
+    border-bottom: 2px solid #DDD6CC;
+}
+
+.tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: var(--touch-target);
+    padding: 0.25rem var(--space-1);
+    font-size: 0.9375rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    text-align: center;
+    margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+    color: var(--color-muted);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabs__tab[aria-current="page"] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.tabs__count {
+    font-weight: 400;
+}
+
+.request-card__distance {
+    font-weight: 700;
+    color: var(--color-accent);
+}
+
+.rating {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.stack {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+}
+
+.address {
+    margin: 0 0 var(--space-2);
+    font-size: 1.125rem;
+    line-height: 1.5;
+}
+
+.code--large {
+    font-size: 1.375rem;
+}
+
+.checklist-item {
+    margin: 0;
+    padding: var(--space-1) 0 var(--space-2);
+    border: 0;
+    border-bottom: 1px solid #ECE7DF;
+    min-width: 0;
+}
+
+.checklist-item > legend {
+    padding: 0;
+    font-weight: 700;
+}
+
+.choices--inline {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+}
+
+/* The till looks like a separate system: a dark label band on top of the card */
+.till__label {
+    margin: 0 0 var(--space-2);
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius);
+    background: var(--color-text);
+    color: #FFFFFF;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.input--code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.receipt__amount {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
 /* --- Wider screens --- */
 
 @media (min-width: 40rem) {
@@ -750,6 +893,34 @@ a {
 }
 
 @media (min-width: 48rem) {
+    /* header on one row: logo · navigation · Log out */
+    .site-header__inner {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "brand nav logout";
+    }
+
+    .site-header__inner--guest {
+        grid-template-columns: auto 1fr;
+        grid-template-areas: "brand nav";
+    }
+
+    .site-nav {
+        justify-content: flex-end;
+    }
+
+    .tabs {
+        display: flex;
+    }
+
+    .tabs__tab {
+        padding: 0 var(--space-2);
+        font-size: 1rem;
+    }
+
+    .site-header__inner:not(.site-header__inner--guest) .site-nav a:first-child {
+        padding-left: var(--space-1);
+    }
+
     :root {
         --gutter: 1.5rem;
     }

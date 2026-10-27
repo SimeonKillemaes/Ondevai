@@ -42,30 +42,28 @@ final class RequestRepository
 
     /**
      * US-28: replaces a request's contents, but only while it is still open.
-     * The row is locked first (FOR UPDATE), so a helper cannot accept it halfway through.
-     * Returns false (and changes nothing) when the request is not open or not this requester's.
+     * The first statement is the same atomic "WHERE status = 'open'" check as accept and cancel:
+     * it locks the row, so an accept at the same moment waits and then finds the request changed,
+     * or this update finds it accepted. Returns false (and changes nothing) when it is not open
+     * or not this requester's.
      */
     public function update(int $requestId, int $requesterId, RequestDraft $draft): bool
     {
         return Transaction::run($this->db, function () use ($requestId, $requesterId, $draft): bool {
-            $lock = $this->db->prepare(
-                'SELECT status FROM requests WHERE id = :id AND requester_id = :requester_id FOR UPDATE'
-            );
-            $lock->execute(['id' => $requestId, 'requester_id' => $requesterId]);
-            if ($lock->fetchColumn() !== 'open') {
-                return false;
-            }
-
             $statement = $this->db->prepare(
-                'UPDATE requests SET visible_to_all = :visible_to_all, deadline = :deadline, estimated_total = :estimated_total
-                  WHERE id = :id'
+                "UPDATE requests SET visible_to_all = :visible_to_all, deadline = :deadline, estimated_total = :estimated_total
+                  WHERE id = :id AND requester_id = :requester_id AND status = 'open'"
             );
             $statement->execute([
                 'id' => $requestId,
+                'requester_id' => $requesterId,
                 'visible_to_all' => $draft->visibleToAll ? 'true' : 'false',
                 'deadline' => $draft->deadline->format(DATE_ATOM),
                 'estimated_total' => $draft->estimatedTotal,
             ]);
+            if ($statement->rowCount() !== 1) {
+                return false;
+            }
 
             foreach (['request_items', 'request_stores', 'request_groups'] as $table) {
                 // table names cannot be parameters; these three are fixed in the code, never user input
@@ -156,9 +154,12 @@ final class RequestRepository
     public function findForRequester(int $requestId, int $requesterId): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT r.*, a.amount, a.amount_verified
+            'SELECT r.*, a.amount, a.amount_verified, h.name AS helper_name,
+                    (SELECT round(avg(stars), 1) FROM ratings WHERE to_user_id = a.helper_id) AS helper_rating,
+                    (SELECT count(*) FROM ratings WHERE to_user_id = a.helper_id) AS helper_rating_count
                FROM requests r
                LEFT JOIN assignments a ON a.request_id = r.id
+               LEFT JOIN users h ON h.id = a.helper_id
               WHERE r.id = :id AND r.requester_id = :requester_id'
         );
         $statement->execute(['id' => $requestId, 'requester_id' => $requesterId]);
@@ -170,7 +171,7 @@ final class RequestRepository
     public function itemsOf(int $requestId): array
     {
         $statement = $this->db->prepare(
-            'SELECT product, brand, quantity, rule, outcome FROM request_items WHERE request_id = :id ORDER BY position'
+            'SELECT id, product, brand, quantity, rule, outcome FROM request_items WHERE request_id = :id ORDER BY position'
         );
         $statement->execute(['id' => $requestId]);
 
@@ -217,6 +218,168 @@ final class RequestRepository
         $statement->execute(['id' => $requestId]);
 
         return $statement->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    // --- Helping (flow 3) ---
+
+    /**
+     * Columns a helper may see: never the requester's address. The requester's coordinates
+     * and their usual store's coordinates are only used to calculate the distance.
+     */
+    private const HELPER_VIEW = "
+        SELECT r.id, r.status, r.requester_id, r.deadline, r.estimated_total, r.visible_to_all,
+               split_part(u.name, ' ', 1) AS requester_first_name,
+               u.latitude AS requester_latitude, u.longitude AS requester_longitude,
+               hs.latitude AS home_store_latitude, hs.longitude AS home_store_longitude,
+               (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
+               (SELECT string_agg(s.name, ', ' ORDER BY s.name)
+                  FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names,
+               (SELECT string_agg(rs.store_id::text, ',') FROM request_stores rs WHERE rs.request_id = r.id) AS store_id_list,
+               (SELECT string_agg(rg.group_id::text, ',') FROM request_groups rg WHERE rg.request_id = r.id) AS group_id_list,
+               (SELECT round(avg(stars), 1) FROM ratings WHERE to_user_id = r.requester_id) AS requester_rating,
+               (SELECT count(*) FROM ratings WHERE to_user_id = r.requester_id) AS requester_rating_count
+          FROM requests r
+          JOIN users u ON u.id = r.requester_id
+          JOIN stores hs ON hs.id = u.home_store_id";
+
+    /**
+     * Open, unexpired requests of other users that allow this store. Who may see which one
+     * (everyone / group members) is decided by FeedRules, so that rule lives in one place.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function openForFeed(int $helperId, int $storeId, DateTimeImmutable $now): array
+    {
+        $statement = $this->db->prepare(self::HELPER_VIEW . "
+            WHERE r.status = 'open' AND r.deadline > :now AND r.requester_id <> :helper_id
+              AND EXISTS (SELECT 1 FROM request_stores rs WHERE rs.request_id = r.id AND rs.store_id = :store_id)");
+        $statement->execute(['now' => $now->format(DATE_ATOM), 'helper_id' => $helperId, 'store_id' => $storeId]);
+
+        return array_map([$this, 'withIdLists'], $statement->fetchAll());
+    }
+
+    /** One request as a helper sees it (any status); visibility is checked by the caller. */
+    public function findForHelper(int $requestId): ?array
+    {
+        $statement = $this->db->prepare(self::HELPER_VIEW . ' WHERE r.id = :id');
+        $statement->execute(['id' => $requestId]);
+        $row = $statement->fetch();
+
+        return $row ? $this->withIdLists($row) : null;
+    }
+
+    /**
+     * US-09: accept in one transaction. The UPDATE only changes the request when it is still open,
+     * not the helper's own, before its deadline and visible to this helper; it also locks the row,
+     * so of two helpers at the same moment only the first changes it. Then the assignment is saved;
+     * its unique request_id is a second safety net.
+     * Returns false when the request could not be accepted (nothing is saved).
+     */
+    public function accept(int $requestId, int $helperId, DateTimeImmutable $now): bool
+    {
+        return Transaction::run($this->db, function () use ($requestId, $helperId, $now): bool {
+            $statement = $this->db->prepare(
+                "UPDATE requests r SET status = 'accepted'
+                  WHERE r.id = :id AND r.status = 'open' AND r.requester_id <> :helper_id AND r.deadline > :now
+                    AND (r.visible_to_all OR EXISTS (
+                        SELECT 1 FROM request_groups rg JOIN group_members gm ON gm.group_id = rg.group_id
+                         WHERE rg.request_id = r.id AND gm.user_id = :member_id))"
+            );
+            $statement->execute([
+                'id' => $requestId,
+                'helper_id' => $helperId,
+                'member_id' => $helperId,
+                'now' => $now->format(DATE_ATOM),
+            ]);
+            if ($statement->rowCount() !== 1) {
+                return false;
+            }
+
+            $this->db->prepare('INSERT INTO assignments (request_id, helper_id) VALUES (:request_id, :helper_id)')
+                ->execute(['request_id' => $requestId, 'helper_id' => $helperId]);
+
+            return true;
+        });
+    }
+
+    /** The request with this till code, with what the till needs to check it. */
+    public function findForTill(string $code): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT r.id, r.status, r.request_code, a.helper_id, h.card_number AS helper_card,
+                    (SELECT string_agg(rs.store_id::text, \',\') FROM request_stores rs WHERE rs.request_id = r.id) AS store_id_list
+               FROM requests r
+               LEFT JOIN assignments a ON a.request_id = r.id
+               LEFT JOIN users h ON h.id = a.helper_id
+              WHERE r.request_code = :code'
+        );
+        $statement->execute(['code' => $code]);
+        $row = $statement->fetch();
+        if (!$row) {
+            return null;
+        }
+
+        $row = $this->withIdLists($row + ['group_id_list' => null]);
+        $row['items'] = $this->itemsOf((int) $row['id']);
+
+        return $row;
+    }
+
+    /**
+     * Saves the checklist, but only while the request is accepted (not after checkout).
+     *
+     * @param array<int, string> $outcomes item id => outcome
+     */
+    public function saveOutcomes(int $requestId, array $outcomes): bool
+    {
+        return Transaction::run($this->db, function () use ($requestId, $outcomes): bool {
+            // Locks the request, so checkout cannot happen halfway through saving the checklist
+            $lock = $this->db->prepare("SELECT 1 FROM requests WHERE id = :id AND status = 'accepted' FOR UPDATE");
+            $lock->execute(['id' => $requestId]);
+            if ($lock->fetchColumn() === false) {
+                return false;
+            }
+
+            $update = $this->db->prepare('UPDATE request_items SET outcome = :outcome WHERE id = :id AND request_id = :request_id');
+            foreach ($outcomes as $itemId => $outcome) {
+                $update->execute(['outcome' => $outcome, 'id' => $itemId, 'request_id' => $requestId]);
+            }
+
+            return true;
+        });
+    }
+
+    /** accepted → bought (after the till or the manual amount). */
+    public function markBought(int $requestId): bool
+    {
+        $statement = $this->db->prepare("UPDATE requests SET status = 'bought' WHERE id = :id AND status = 'accepted'");
+        $statement->execute(['id' => $requestId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /** bought → delivered, only by the helper who accepted it. */
+    public function markDelivered(int $requestId, int $helperId): bool
+    {
+        $statement = $this->db->prepare(
+            "UPDATE requests SET status = 'delivered'
+              WHERE id = :id AND status = 'bought'
+                AND EXISTS (SELECT 1 FROM assignments a WHERE a.request_id = requests.id AND a.helper_id = :helper_id)"
+        );
+        $statement->execute(['id' => $requestId, 'helper_id' => $helperId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /** "1,3" from the database → [1, 3] in store_ids / group_ids. */
+    private function withIdLists(array $row): array
+    {
+        $toInts = fn (?string $list): array => $list === null || $list === '' ? [] : array_map('intval', explode(',', $list));
+        $row['store_ids'] = $toInts($row['store_id_list']);
+        $row['group_ids'] = $toInts($row['group_id_list']);
+        unset($row['store_id_list'], $row['group_id_list']);
+
+        return $row;
     }
 
     /** US-22: true when the request was open and belonged to this requester, and is now cancelled. */

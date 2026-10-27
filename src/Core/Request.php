@@ -17,6 +17,37 @@ final class Request
         return $trim ? trim($value) : $value;
     }
 
+    /** A value from the URL query string (?store=2); '' when missing or not text. */
+    public static function query(string $key): string
+    {
+        $value = $_GET[$key] ?? '';
+
+        return is_string($value) ? trim($value) : '';
+    }
+
+    /**
+     * Values of fields named like name="outcome[3]", keyed by the number in brackets.
+     * Radio groups where nothing is chosen are simply missing.
+     *
+     * @return array<int, string>
+     */
+    public static function postMap(string $key): array
+    {
+        $values = $_POST[$key] ?? [];
+        if (!is_array($values)) {
+            return [];
+        }
+
+        $clean = [];
+        foreach ($values as $index => $value) {
+            if (is_int($index) && is_string($value)) {
+                $clean[$index] = trim($value);
+            }
+        }
+
+        return $clean;
+    }
+
     /**
      * Several text fields at once.
      *

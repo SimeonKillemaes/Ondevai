@@ -43,11 +43,17 @@ INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES
 --   2 open,     Marta, visible to everyone
 --   3 accepted, Rui, accepted by Inês
 --   4 closed,   Fernanda, helped by Inês, till-verified, points and ratings
+--   5 open,     Rui, visible to everyone (Matosinhos or Cufra)
+--   6 open,     Marta, visible to everyone, no estimate (Matosinhos or Mota Pinto)
+--   7 open,     Rui, only for the Matosinhos Runners group (Inês is a member, Marta is not)
 INSERT INTO requests (id, requester_id, status, visible_to_all, deadline, estimated_total, request_code, cancel_reason, created_at) VALUES
     (1, 1, 'open',     false, now() + interval '2 days',  18.50, 'FRN4K2QA', NULL, now() - interval '3 hours'),
     (2, 4, 'open',     true,  now() + interval '1 day',   NULL,  'MRT7H3ZB', NULL, now() - interval '5 hours'),
     (3, 3, 'accepted', true,  now() + interval '20 hours', 32.00, 'RUI9P5XC', NULL, now() - interval '1 day'),
-    (4, 1, 'closed',   false, now() - interval '4 days',  22.00, 'FRN2M8WD', NULL, now() - interval '6 days');
+    (4, 1, 'closed',   false, now() - interval '4 days',  22.00, 'FRN2M8WD', NULL, now() - interval '6 days'),
+    (5, 3, 'open',     true,  now() + interval '30 hours', 15.00, 'RUI3T7KM', NULL, now() - interval '2 hours'),
+    (6, 4, 'open',     true,  now() + interval '3 days',   NULL,  'MRT5W2HN', NULL, now() - interval '1 hour'),
+    (7, 3, 'open',     false, now() + interval '2 days',   9.00,  'RUN6Q8XB', NULL, now() - interval '30 minutes');
 
 -- brand NULL = any brand is fine (rule is then always other_brand_ok)
 INSERT INTO request_items (request_id, position, product, brand, quantity, rule, outcome) VALUES
@@ -64,18 +70,29 @@ INSERT INTO request_items (request_id, position, product, brand, quantity, rule,
     (4, 1, 'Frango inteiro', NULL, 1, 'other_brand_ok', 'bought'),
     (4, 2, 'Batatas fritas', 'Lay''s', 1, 'other_brand_ok', 'alternative'),
     (4, 3, 'Queijo flamengo fatiado', 'Limiano', 1, 'only_this_brand', 'bought'),
-    (4, 4, 'Laranjas (1 kg)', NULL, 2, 'other_brand_ok', 'skipped');
+    (4, 4, 'Laranjas (1 kg)', NULL, 2, 'other_brand_ok', 'skipped'),
+    (5, 1, 'Pão de forma', NULL, 1, 'other_brand_ok', 'pending'),
+    (5, 2, 'Manteiga com sal 250 g', 'Mimosa', 1, 'other_brand_ok', 'pending'),
+    (5, 3, 'Ovos (dúzia)', NULL, 1, 'other_brand_ok', 'pending'),
+    (6, 1, 'Comida para gato 1,5 kg', 'Friskies', 1, 'only_this_brand', 'pending'),
+    (6, 2, 'Areia para gato', NULL, 1, 'other_brand_ok', 'pending'),
+    (7, 1, 'Água 1,5 L (pack de 6)', 'Luso', 2, 'other_brand_ok', 'pending'),
+    (7, 2, 'Bananas', NULL, 1, 'other_brand_ok', 'pending');
 
 INSERT INTO request_stores (request_id, store_id) VALUES
     (1, 1), (1, 2),
     (2, 3), (2, 4),
     (3, 1), (3, 3),
-    (4, 1);
+    (4, 1),
+    (5, 1), (5, 3),
+    (6, 1), (6, 2),
+    (7, 1);
 
 INSERT INTO request_groups (request_id, group_id) VALUES
     (1, 1),
     (3, 2),
-    (4, 1);
+    (4, 1),
+    (7, 2);
 
 INSERT INTO assignments (id, request_id, helper_id, accepted_at, amount, amount_verified, delivered_at, requester_confirmed_at, helper_confirmed_at) VALUES
     (1, 3, 2, now() - interval '2 hours', NULL, false, NULL, NULL, NULL),
