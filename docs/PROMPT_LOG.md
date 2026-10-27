@@ -276,3 +276,48 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 3 database: schema.sql (all constraints, incl. till store FK and one admin per group), seed.sql with demo data, bin/db.php reset|seed, bin/geocode-stores.php, 27 integration tests on the Neon test branch; fixed a Neon-pooler prepared-statement bug in Database. All 51 tests pass.
 
 ---
+
+## 2026-10-27 09:51 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Read CLAUDE.md, ARCHITECTURE.md, SPEC.md and docs/data-model.md. Task: step 4 of docs/PLAN.md, flow 1 Accounts: US-01 (register, log in, log out) and US-11 (link Cartão Continente). Nothing from other user stories.
+>
+> Build:
+>
+> A shared layout with a header (logo “OndeVai”, navigation that changes when logged in or out, a log-out button) and a footer, mobile-first, using the CSS variables from CLAUDE.md.
+> A landing page for visitors explaining OndeVai in one sentence, with buttons to register and log in.
+> Register: name, email, password (min. 5 characters), street address, postcode, and “my usual Continente” (dropdown of the stores). Validation errors shown next to the fields, entered values kept after an error. Email stored in lower case and unique.
+> Geocoding as in ARCHITECTURE.md: a Geocoder interface, NominatimGeocoder (User-Agent identifying OndeVai, timeout of a few seconds) and FakeGeocoder for tests. If the address is not found or the service fails, save the user anyway with empty coordinates and show a notice that the usual Continente is used as location.
+> Log in / log out: one generic error message for wrong email or password, session_regenerate_id on log in, session cookie settings as in ARCHITECTURE.md, CSRF on every form. Logged-in users who open the register or log-in page are redirected.
+> A simple dashboard after log in (“Hello, Fernanda”) as placeholder for later flows, and a guard so all other pages require log in.
+> Profile page: change name, address, postcode and usual Continente (re-geocode when the address changes), and link or remove a Cartão Continente (13 digits, phone required, unique across users).
+> Tests:
+> Unit tests for validation rules (email, password length, card number, phone required with card).
+> Integration tests against the test branch: registering, duplicate email, login with the right and wrong password, linking a card already used by someone else.
+> Playwright end-to-end: register a new user, log out, log in, see the dashboard; and a failed log in shows the error. Set up Playwright (package.json, config) to run against php -S localhost:8000 -t public with the test database.
+>
+> First give me your plan (files and what each does) and wait for my “go”.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 09:54 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Step 4 flow 1 Accounts: register, log in/out, dashboard placeholder, profile with re-geocoding, Cartão Continente link/remove; Session, Csrf, Auth, geocoders (Nominatim + Fake); 102 PHPUnit tests (unit + integration) and Playwright set-up with 4 e2e tests (desktop + 360 px), all passing.
+
+---
+
+## 2026-10-27 10:13 · Claude Code
+
+**Prompt**
+> the phone should start with + and then the numbers. For the postcode can you fill in the '-' after 4 numbers are filled in. Also the first screen is now with 2 sentences. I want the first sentence shorter or something more classy.
+
+**Result:** Phone now in international format (+ and digits), postcode dash added while typing (public/js/app.js), shorter landing heading; 107 PHPUnit tests and 10 Playwright runs pass.
+
+---

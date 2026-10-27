@@ -54,7 +54,8 @@ Demo logins (password `ondevai` for all):
 php -S localhost:8000 -t public
 ```
 
-- http://localhost:8000 – home page; shows "Database connection: OK" when Neon is reachable
+- http://localhost:8000 – landing page; register, or log in with a demo user (see above)
+- http://localhost:8000/dashboard and /profile – after logging in
 - http://localhost:8000/health – JSON: `{"status":"ok","database":"ok"}` (HTTP 200),
   or `{"status":"error","database":"error"}` (HTTP 503) when the database is not reachable
 
@@ -69,17 +70,51 @@ vendor/bin/phpunit --testsuite Integration   # database tests on TEST_DATABASE_U
 The integration tests rebuild the test branch from `schema.sql` + `seed.sql` at the start of every run,
 and run each test inside a transaction that is rolled back.
 
+### End-to-end tests (Playwright)
+
+One-time set-up (needs Node.js):
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Run (stop your own `php -S` server first; Playwright starts its own on port 8000):
+
+```bash
+npx playwright test             # all end-to-end tests, desktop and 360 px phone width
+npx playwright show-report      # open the HTML report of the last run
+```
+
+Playwright resets the **test** branch (`php bin/db.php reset --test`), then starts
+`php -S localhost:8000 -t public` with `DATABASE_URL` set to `TEST_DATABASE_URL`, `APP_ENV=test`
+and `GEOCODER=fake` (no Nominatim calls). Run PHPUnit and Playwright one after the other,
+not at the same time: both reset the test branch.
+
+## Configuration
+
+| Variable | Meaning |
+|---|---|
+| `DATABASE_URL` | PostgreSQL URL the app uses |
+| `TEST_DATABASE_URL` | Neon test branch, only for tests |
+| `APP_ENV` | `local` (shows PHP errors), `test`, or `production` (secure cookie, friendly errors only) |
+| `GEOCODER` | `nominatim` (default) or `fake` (tests: no network calls) |
+
 ## Project layout
 
 | Folder | Contents |
 |---|---|
 | `public/` | The only folder the web server exposes: `index.php` (front controller), `css/app.css`, `.htaccess` |
-| `src/Core/` | `Env` (.env loader), `Database` (PDO), `Router`, `View`, `helpers.php` (`e()`) |
+| `src/Core/` | `Env` (.env loader), `Database` (PDO), `Router`, `View`, `Session`, `Csrf`, `Auth`, `Request`, `Response`, `helpers.php` (`e()`, form error helpers) |
+| `src/Controllers/` | Read input, check login + CSRF, call a service, render or redirect |
+| `src/Services/` | Rules: `AccountService`, `UserValidator`, geocoders |
+| `src/Repositories/` | All SQL: `UserRepository`, `StoreRepository` |
 | `src/Views/` | `layout.php` and page templates |
 | `bin/` | Command-line scripts: `db.php`, `geocode-stores.php` |
 | `database/` | `schema.sql` (tables) and `seed.sql` (demo data) |
 | `tests/Unit/` | PHPUnit unit tests |
 | `tests/Integration/` | PHPUnit tests against the Neon test branch |
+| `tests/e2e/` | Playwright end-to-end tests (`playwright.config.ts` in the root) |
 
 ## Deploy to Render
 

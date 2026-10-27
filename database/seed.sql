@@ -21,9 +21,9 @@ INSERT INTO users (id, name, email, password_hash, address, postcode, latitude, 
     (1, 'Fernanda Costa', 'fernanda@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
         'Rua Brito Capelo 210, 2.º esq., Matosinhos', '4450-068', 41.184100, -8.690300, 1, NULL, NULL, now() - interval '40 days'),
     (2, 'Inês Almeida', 'ines@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
-        'Rua Brito Capelo 210, 4.º dto., Matosinhos', '4450-068', 41.184100, -8.690300, 1, '2720004815162', '912 345 678', now() - interval '35 days'),
+        'Rua Brito Capelo 210, 4.º dto., Matosinhos', '4450-068', 41.184100, -8.690300, 1, '2720004815162', '+351912345678', now() - interval '35 days'),
     (3, 'Rui Teixeira', 'rui@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
-        'Rua do Passeio Alegre 520, Porto', '4150-573', 41.149200, -8.674800, 3, '2720002342108', '936 111 222', now() - interval '30 days'),
+        'Rua do Passeio Alegre 520, Porto', '4150-573', 41.149200, -8.674800, 3, '2720002342108', '+351936111222', now() - interval '30 days'),
     (4, 'Marta Sousa', 'marta@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
         'Avenida da Boavista 1180, Porto', '4100-112', 41.159300, -8.639000, 4, NULL, NULL, now() - interval '25 days');
 

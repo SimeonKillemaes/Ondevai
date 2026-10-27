@@ -1,6 +1,11 @@
 <?php
+use OndeVai\Core\Auth;
+use OndeVai\Core\Csrf;
+use OndeVai\Core\Session;
+
 /** @var string $content  HTML of the page, already escaped by the page template */
 /** @var string|null $title */
+$flashes = Session::takeFlashes();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,13 +17,32 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Libre+Baskerville:wght@400;700&display=swap">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/app.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
-        <a class="brand" href="/">OndeVai</a>
+        <div class="site-header__inner">
+            <a class="brand" href="/">OndeVai</a>
+            <nav class="site-nav" aria-label="Main">
+                <?php if (Auth::check()): ?>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/profile">Profile</a>
+                    <form method="post" action="/logout" class="site-nav__logout">
+                        <?= Csrf::field() ?>
+                        <button type="submit" class="button button--on-accent">Log out</button>
+                    </form>
+                <?php else: ?>
+                    <a href="/login">Log in</a>
+                    <a href="/register">Register</a>
+                <?php endif; ?>
+            </nav>
+        </div>
     </header>
     <main id="main" class="container">
+        <?php foreach ($flashes as $flash): ?>
+            <p class="alert alert--<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></p>
+        <?php endforeach; ?>
         <?= $content ?>
     </main>
     <footer class="site-footer">

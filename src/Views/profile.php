@@ -1,0 +1,101 @@
+<?php
+use OndeVai\Core\Csrf;
+
+/** @var array<string, mixed> $user */
+/** @var list<array{id: int, name: string}> $stores */
+/** @var array<string, string> $old */
+/** @var array<string, string> $errors */
+/** @var array<string, string> $cardOld */
+/** @var array<string, string> $cardErrors */
+?>
+<h1>Your profile</h1>
+<p class="muted">Logged in as <?= e($user['email']) ?></p>
+
+<section class="panel" aria-labelledby="details-heading">
+    <h2 id="details-heading">Your details</h2>
+
+    <?php if ($errors !== []): ?>
+        <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
+    <?php endif; ?>
+
+    <form method="post" action="/profile" class="form" novalidate>
+        <?= Csrf::field() ?>
+
+        <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required
+                   value="<?= e($old['name'] ?? '') ?>"<?= error_attrs($errors, 'name') ?>>
+            <?= field_error($errors, 'name') ?>
+        </div>
+
+        <div class="field">
+            <label for="address">Street address</label>
+            <input id="address" name="address" type="text" autocomplete="street-address" required
+                   value="<?= e($old['address'] ?? '') ?>"<?= error_attrs($errors, 'address') ?>>
+            <p class="hint">Only the neighbour who accepts your request will see it.</p>
+            <?= field_error($errors, 'address') ?>
+        </div>
+
+        <div class="field">
+            <label for="postcode">Postcode</label>
+            <input id="postcode" name="postcode" type="text" autocomplete="postal-code" inputmode="numeric"
+                   placeholder="4450-068" maxlength="8" data-postcode required class="input--short"
+                   value="<?= e($old['postcode'] ?? '') ?>"<?= error_attrs($errors, 'postcode') ?>>
+            <?= field_error($errors, 'postcode') ?>
+        </div>
+
+        <div class="field">
+            <label for="home_store_id">My usual Continente</label>
+            <select id="home_store_id" name="home_store_id" required<?= error_attrs($errors, 'home_store_id') ?>>
+                <?php foreach ($stores as $store): ?>
+                    <option value="<?= e((string) $store['id']) ?>"<?= ($old['home_store_id'] ?? '') === (string) $store['id'] ? ' selected' : '' ?>>
+                        <?= e($store['name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <?= field_error($errors, 'home_store_id') ?>
+        </div>
+
+        <button type="submit" class="button">Save details</button>
+    </form>
+</section>
+
+<section class="panel" aria-labelledby="card-heading">
+    <h2 id="card-heading">Cartão Continente</h2>
+
+    <?php if ($user['card_number'] !== null): ?>
+        <p>Linked: card ending in <strong><?= e(substr((string) $user['card_number'], -4)) ?></strong>, phone <?= e($user['phone']) ?>.</p>
+        <p class="muted">Purchases at the Continente till with this card are verified and can earn you points.</p>
+        <form method="post" action="/profile/card/remove">
+            <?= Csrf::field() ?>
+            <button type="submit" class="button button--secondary">Remove card</button>
+        </form>
+    <?php else: ?>
+        <p class="muted">Link your card so purchases for neighbours are verified at the till and earn you points.</p>
+
+        <?php if ($cardErrors !== []): ?>
+            <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
+        <?php endif; ?>
+
+        <form method="post" action="/profile/card" class="form" novalidate>
+            <?= Csrf::field() ?>
+
+            <div class="field">
+                <label for="card_number">Card number (13 digits)</label>
+                <input id="card_number" name="card_number" type="text" inputmode="numeric" autocomplete="off" required
+                       value="<?= e($cardOld['card_number'] ?? '') ?>"<?= error_attrs($cardErrors, 'card_number') ?>>
+                <?= field_error($cardErrors, 'card_number') ?>
+            </div>
+
+            <div class="field">
+                <label for="phone">Phone number (with country code)</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required class="input--short"
+                       placeholder="+351 912 345 678"
+                       value="<?= e($cardOld['phone'] ?? '') ?>"<?= error_attrs($cardErrors, 'phone') ?>>
+                <?= field_error($cardErrors, 'phone') ?>
+            </div>
+
+            <button type="submit" class="button">Link card</button>
+        </form>
+    <?php endif; ?>
+</section>
