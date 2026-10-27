@@ -346,3 +346,30 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Desktop layout pass (aligned header/content, footer at bottom, forms in centred cards, postcode + store side by side, profile in two columns), How it works on the landing page, desktop rule added to CLAUDE.md; all tests pass.
 
 ---
+
+## 2026-10-27 10:44 · Claude Code
+
+**Prompt**
+> Maybe after each flow send it to the render is a better strategy to not have problems at the end
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 10:45 · Claude Code
+
+**Prompt**
+> or will it be possible at the end, what do you think?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-27 10:46 · Claude Code
+
+**Prompt**
+> yes
+
+**Result:** Added the rule to CLAUDE.md: deploy to Render after each flow (schema to Neon main first when it changed).
+
+---
