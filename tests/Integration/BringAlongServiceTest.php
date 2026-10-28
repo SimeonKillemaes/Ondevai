@@ -89,6 +89,24 @@ final class BringAlongServiceTest extends DatabaseTestCase
         $this->assertSame(1, $fernanda['requester_rating_count']);
     }
 
+    public function testMyGroupsCardsShowWhichOfMyGroupsTheRequestIsSharedWith(): void
+    {
+        $names = array_column($this->help->feed(2, 1, 'groups')['requests'], 'group_names', 'id');
+
+        $this->assertSame(['My building, Rua Brito Capelo'], $names[1]);
+        $this->assertSame(['Matosinhos Runners'], $names[7]);
+    }
+
+    public function testCardsOnlyShowGroupsTheHelperIsIn(): void
+    {
+        // Fernanda's request 1 is now shared with groups 1 and 2; Rui (3) is only in group 2 of those
+        $this->execute('INSERT INTO request_groups (request_id, group_id) VALUES (1, 2)');
+
+        $names = array_column($this->help->feed(3, 1, 'groups')['requests'], 'group_names', 'id');
+
+        $this->assertSame(['Matosinhos Runners'], $names[1]);
+    }
+
     public function testGroupOnlyRequestsAreHiddenFromNonMembers(): void
     {
         // Marta (no groups): only Rui's public request 5; her own request 6 is not in her feed

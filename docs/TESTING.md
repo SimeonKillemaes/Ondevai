@@ -131,6 +131,7 @@ Seed: "My building, Rua Brito Capelo" (private: Fernanda admin, Inês), "Matosin
 | 5.10 | Register a new user from the invite link (logged out → "Create an account") | After registering you land on the invite page, not on the dashboard | | |
 | 5.11 | As Fernanda, post a request shared only with "Rua Nova 8" (untick Everyone) | Request posted; it shows on the group page under "Open requests" as "Your request" | | |
 | 5.12 | As Inês, open Bring along → My groups (store Continente Matosinhos), and the group page | The request is in the list and on the group page; clicking it opens the request | | |
+| 5.12b | As Inês (fresh demo data), Bring along → My groups, Continente Matosinhos | Each card shows the group it belongs to as a label: Fernanda's request "My building, Rua Brito Capelo", Rui's request "Matosinhos Runners"; only groups Inês is in are shown; no labels in "All open requests" | | |
 | 5.13 | As Rui, open Bring along (both tabs, Continente Matosinhos), then type `/bring-along/requests/<id>` and `/groups/<id>` | The request is in neither tab; both URLs give "does not exist" (404) | | |
 | 5.14 | As Marta, Find public groups without typing anything | "Type part of a group's name to find it."; no list | | |
 | 5.15 | Search `runners`, `RUNN`, `leca`, `run matosinhos` | Each finds the right group (capitals, accents and word order do not matter) | | |

@@ -47,7 +47,7 @@ async function inesAcceptsAndShops(ines: Page, requestId: string): Promise<void>
   const card = ines.locator(`a[href^="/bring-along/requests/${requestId}?"]`);
   await expect(card).toContainText('km from Continente Matosinhos');
   await expect(card).toContainText('Fernanda · 2 items · no estimate');
-  await expect(card).not.toContainText('Brito Capelo');
+  await expect(card).not.toContainText('Brito Capelo 210'); // never the address (the group name may contain the street)
   await card.click();
 
   // Accept the request: now she sees the address and the code

@@ -66,6 +66,26 @@ final class FeedRules
             : (bool) $request['visible_to_all'];
     }
 
+    /**
+     * The names of the helper's own groups this request is shared with, by name, for the card
+     * in "My groups". Other groups of the requester are never shown: the helper is not in them.
+     *
+     * @param array<int, string> $helperGroups group id => name
+     * @return list<string>
+     */
+    public static function sharedGroupNames(array $request, array $helperGroups): array
+    {
+        $names = [];
+        foreach ($request['group_ids'] as $groupId) {
+            if (isset($helperGroups[$groupId])) {
+                $names[] = $helperGroups[$groupId];
+            }
+        }
+        sort($names);
+
+        return $names;
+    }
+
     /** The requester's home; when the address could not be geocoded, their usual Continente. */
     public static function homeOf(array $request): Coordinates
     {

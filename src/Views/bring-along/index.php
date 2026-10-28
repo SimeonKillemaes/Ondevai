@@ -64,6 +64,14 @@ $storeId = (string) $store['id'];
                     </span>
                     <span class="request-card__meta">Deadline <?= e(local_time($request['deadline'])) ?></span>
                     <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>
+                    <?php if ($tab === FeedRules::TAB_GROUPS && $request['group_names'] !== []): ?>
+                        <span class="request-card__groups">
+                            <span class="visually-hidden"><?= count($request['group_names']) === 1 ? 'Group:' : 'Groups:' ?></span>
+                            <?php foreach ($request['group_names'] as $name): ?>
+                                <span class="group-chip"><?= e($name) ?></span>
+                            <?php endforeach; ?>
+                        </span>
+                    <?php endif; ?>
                 </a>
             </li>
         <?php endforeach; ?>

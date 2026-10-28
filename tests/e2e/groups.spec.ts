@@ -108,7 +108,9 @@ test('private group: invite link, group-only request, and leaving', async ({ bro
 
   // 4. Inês sees it under My groups and on the group page
   await ines.goto('/bring-along?store=1&tab=groups');
-  await expect(ines.locator(`a[href^="/bring-along/requests/${requestId}?"]`)).toContainText('Fernanda · 1 item');
+  const inesCard = ines.locator(`a[href^="/bring-along/requests/${requestId}?"]`);
+  await expect(inesCard).toContainText('Fernanda · 1 item');
+  await expect(inesCard.locator('.group-chip')).toHaveText([groupName]); // which group it belongs to
   await ines.goto(groupUrl);
   await expect(ines.locator(`a[href="/bring-along/requests/${requestId}"]`)).toBeVisible();
 

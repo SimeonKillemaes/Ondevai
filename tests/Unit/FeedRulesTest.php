@@ -156,4 +156,29 @@ final class FeedRulesTest extends TestCase
         $this->assertEqualsWithDelta(0.0, $sorted[0]['distance_km'], 0.001);
         $this->assertGreaterThan(3.5, $sorted[2]['distance_km']);
     }
+
+    // --- the groups shown on a card in "My groups" ---
+
+    public function testCardShowsTheHelpersGroupsTheRequestIsSharedWithByName(): void
+    {
+        $request = $this->request(['visible_to_all' => false, 'group_ids' => [2, 1]]);
+
+        $this->assertSame(
+            ['Matosinhos Runners', 'My building, Rua Brito Capelo'],
+            FeedRules::sharedGroupNames($request, [1 => 'My building, Rua Brito Capelo', 2 => 'Matosinhos Runners'])
+        );
+    }
+
+    public function testGroupsTheHelperIsNotInAreNeverShown(): void
+    {
+        // shared with groups 1 and 3; the helper is only in 1 (and 2)
+        $request = $this->request(['visible_to_all' => false, 'group_ids' => [1, 3]]);
+
+        $this->assertSame(['My building, Rua Brito Capelo'], FeedRules::sharedGroupNames($request, [1 => 'My building, Rua Brito Capelo', 2 => 'Matosinhos Runners']));
+    }
+
+    public function testRequestForEveryoneOnlyHasNoGroupNames(): void
+    {
+        $this->assertSame([], FeedRules::sharedGroupNames($this->request(), [1 => 'My building, Rua Brito Capelo']));
+    }
 }

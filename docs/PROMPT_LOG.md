@@ -742,3 +742,14 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Flow 5 groups built: create (private/public), invite link with copy and log-in return, public search (part of name, accents ignored), group page for members only, leave in one transaction (admin hand-over, delete when empty, cancel requests with no visibility left); name ≤ 60 check in schema, second public group in seed; 407 PHPUnit and 34 Playwright passing.
 
 ---
+
+## 2026-10-28 14:02 · Claude Code
+
+**Prompt**
+> all tests work, I only have one remark 
+>
+> If you go to bring along. I want that under my groups you see which request belong to which groups
+
+**Result:** Bring along → My groups: each card shows which of the helper's groups the request is shared with (FeedRules::sharedGroupNames); address check in helping.spec made specific; 412 PHPUnit and 34 Playwright passing.
+
+---

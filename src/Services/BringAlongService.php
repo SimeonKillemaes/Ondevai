@@ -74,6 +74,13 @@ final class BringAlongService
 
         $inTab = array_values(array_filter($visible, fn (array $r): bool => FeedRules::isInTab($r, $tab, $myGroups)));
 
+        // Which of my groups each request is shared with, shown on the cards in "My groups"
+        $myGroupNames = array_column($this->groups->groupsOfMember($helperId), 'name', 'id');
+        foreach ($inTab as &$request) {
+            $request['group_names'] = FeedRules::sharedGroupNames($request, $myGroupNames);
+        }
+        unset($request);
+
         return [
             'store' => $store,
             'tab' => $tab,

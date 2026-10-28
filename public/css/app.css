@@ -188,6 +188,23 @@ a {
     align-items: center;
 }
 
+/* Bring along, My groups tab: the group(s) a request is shared with */
+.request-card__groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.group-chip {
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: #EDE9E3;
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
 .search-result__text {
     display: grid;
     gap: 0.25rem;
