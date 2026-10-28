@@ -21,7 +21,7 @@ use OndeVai\Services\PointsService;
 <?php endif; ?>
 
 <section class="request-section" aria-labelledby="history-heading">
-    <h2 id="history-heading">Credited deliveries</h2>
+    <h2 id="history-heading">Points history</h2>
     <?php if ($history === []): ?>
         <p class="empty-state">No points yet. Bring along a neighbour's list to earn your first <?= PointsService::POINTS_PER_DELIVERY ?> points.</p>
     <?php else: ?>
@@ -30,18 +30,19 @@ use OndeVai\Services\PointsService;
                 <thead>
                     <tr>
                         <th scope="col">Date</th>
-                        <th scope="col">For</th>
+                        <th scope="col">What</th>
                         <th scope="col">Store</th>
                         <th scope="col" class="table__number">Points</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($history as $row): ?>
-                        <tr>
+                        <?php $used = $row['kind'] === 'discount_used'; ?>
+                        <tr<?= $used ? ' class="table__row--used"' : '' ?>>
                             <td><?= e(local_time($row['created_at'], 'j M Y')) ?></td>
-                            <td><?= e($row['requester_first_name']) ?></td>
+                            <td><?= $used ? 'Discount used (simulation)' : 'Delivery for ' . e($row['requester_first_name']) ?></td>
                             <td><?= e($row['store_name'] ?? '–') ?></td>
-                            <td class="table__number">+<?= e((string) $row['points']) ?></td>
+                            <td class="table__number"><?= $used ? '−' . e((string) abs((int) $row['points'])) : '+' . e((string) $row['points']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

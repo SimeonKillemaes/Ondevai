@@ -107,7 +107,7 @@ As a helper, I want points after a verified delivery.
 - Points are stored in the points ledger; 100 points = €1 discount.
 
 **US-20 Rewards page** (Should, in MVP)
-- Shows balance in points and in euros, and the list of credited deliveries.
+- Shows balance in points and in euros, and the points history: credited deliveries and discounts used at Continente (simulated; demo data, no redeem button in the MVP).
 
 **US-25 Mutual rating** (Should, in MVP)
 - After *closed*, each side can rate the other once (1–5 stars, optional comment).

@@ -90,7 +90,7 @@ OndeVai/
 | Request life cycle | `open → accepted → bought → delivered → closed`, plus `expired` and `cancelled`. Status changes only through the services in `src/Services/` (`RequestService`, `BringAlongService`), and every change is one atomic `UPDATE requests SET status = … WHERE id = … AND status = '<expected status>'` in `RequestRepository`, so two actions on the same request can never both succeed. A request can also be cancelled by the system (`open → cancelled`) when it loses its last visibility; this also goes through `RequestService`. | One place that enforces the rules. |
 | Expiry | Checked when requests are read (`deadline < now()` and status `open` → `expired`). | No cron job needed on the free host. |
 | Leaving a group | `GroupService::leave()` runs in one database transaction: remove the membership, hand over the admin role (longest-standing member, ties by lowest user id) or delete the group, unlink the leaver's open requests and cancel those with no visibility left (`cancel_reason = no_visibility_left`). | Either everything happens or nothing does; no half-left groups. |
-| Points | `points_ledger` table (one row per credit). Balance = sum. | Auditable and easy to test. |
+| Points | `points_ledger` table: one row per credit (delivery) or per discount used (simulated). Balance = sum. | Auditable and easy to test. |
 | Time zone | Stored as `timestamptz`, shown in Europe/Lisbon. | |
 | Language of the UI | English | Course language. |
 | API for other applications | Not in this MVP; the router is designed so `/api/...` JSON routes can be added in the next assignment. | Brief: app must later be reachable by other applications. |

@@ -138,13 +138,20 @@ CREATE TABLE ratings (
     CONSTRAINT ratings_once_per_request UNIQUE (request_id, from_user_id)
 );
 
--- request_id is unique: one credit per request
+-- Points earned (one row per delivery, request_id unique: one credit per request) and points used (simulated)
 CREATE TABLE points_ledger (
     id         serial PRIMARY KEY,
     user_id    integer NOT NULL REFERENCES users (id),
-    request_id integer NOT NULL UNIQUE REFERENCES requests (id),
-    points     integer NOT NULL CHECK (points > 0),
-    created_at timestamptz NOT NULL DEFAULT now()
+    kind       text NOT NULL DEFAULT 'delivery' CHECK (kind IN ('delivery', 'discount_used')),
+    request_id integer UNIQUE REFERENCES requests (id),
+    store_id   integer REFERENCES stores (id),
+    points     integer NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    -- earned for a delivery: positive, linked to its request; used at Continente: negative, at a store
+    CONSTRAINT points_ledger_kind_rules CHECK (
+        (kind = 'delivery' AND request_id IS NOT NULL AND store_id IS NULL AND points > 0)
+        OR (kind = 'discount_used' AND request_id IS NULL AND store_id IS NOT NULL AND points < 0)
+    )
 );
 
 CREATE INDEX requests_status_deadline ON requests (status, deadline);

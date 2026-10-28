@@ -23,6 +23,7 @@ erDiagram
     users ||--o{ ratings : "gives / receives"
     users ||--o{ points_ledger : "earns"
     requests ||--o| points_ledger : "rewards"
+    stores ||--o{ points_ledger : "discount used at"
 ```
 
 ## 2. Tables
@@ -173,11 +174,13 @@ A purchase confirmed by Continente (simulated): the helper reported it, Continen
 |---|---|---|
 | id | serial | **PK** |
 | user_id | integer | not null, **FK → users.id** |
-| request_id | integer | not null, unique, **FK → requests.id** (one credit per request) |
-| points | integer | not null, > 0 |
+| kind | text | not null, default `delivery`; one of `delivery` (points earned), `discount_used` (points spent at Continente, simulated) |
+| request_id | integer | null, unique, **FK → requests.id** (one credit per request); set exactly when kind = `delivery` |
+| store_id | integer | null, **FK → stores.id**; set exactly when kind = `discount_used` |
+| points | integer | not null; > 0 for `delivery`, < 0 for `discount_used` |
 | created_at | timestamptz | not null, default now() |
 
-Balance = sum of `points`; 100 points = €1.
+Balance = sum of `points` (earned minus used); 100 points = €1. The limits of US-17 count only `delivery` rows.
 
 ## 3. Indexes (besides PKs and unique constraints)
 

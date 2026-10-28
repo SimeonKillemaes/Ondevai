@@ -643,3 +643,21 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 7 flow 4 Closing: requester and helper confirmations (atomic close WHERE status = delivered), PointsService with Lisbon weeks/months and limits, points_result column (approved), Rewards page, mutual rating with radio buttons, ratings next to names, dashboard stats; delivered seed request; closing race test. 345 PHPUnit + 28 Playwright pass.
 
 ---
+
+## 2026-10-28 10:47 · Claude Code
+
+**Prompt**
+> all manual checks okay. Maybe also just add to the data, like a use of discount, for example -500 points in the points tab...
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-28 10:48 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Flow 4 checks recorded as passed; points history with discount used (simulated): points_ledger kind delivery/discount_used (approved data-model, ARCHITECTURE, SPEC US-20 changes), 6 older seed deliveries + -500 discount for Inês, limits count only deliveries, Rewards shows both. 354 PHPUnit + 28 Playwright pass.
+
+---

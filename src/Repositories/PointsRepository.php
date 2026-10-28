@@ -7,7 +7,10 @@ namespace OndeVai\Repositories;
 use DateTimeImmutable;
 use PDO;
 
-/** All SQL for points_ledger: one row per rewarded delivery. Balance = sum of the rows. */
+/**
+ * All SQL for points_ledger: one row per rewarded delivery (kind "delivery", +points) or per
+ * discount used at Continente (kind "discount_used", -points, simulated). Balance = sum of the rows.
+ */
 final class PointsRepository
 {
     public function __construct(private readonly PDO $db)
@@ -27,9 +30,9 @@ final class PointsRepository
     public function countForPair(int $helperId, int $requesterId, DateTimeImmutable $from, DateTimeImmutable $to): int
     {
         $statement = $this->db->prepare(
-            'SELECT count(*) FROM points_ledger p JOIN requests r ON r.id = p.request_id
-              WHERE p.user_id = :helper_id AND r.requester_id = :requester_id
-                AND p.created_at >= :from AND p.created_at < :to'
+            "SELECT count(*) FROM points_ledger p JOIN requests r ON r.id = p.request_id
+              WHERE p.user_id = :helper_id AND p.kind = 'delivery' AND r.requester_id = :requester_id
+                AND p.created_at >= :from AND p.created_at < :to"
         );
         $statement->execute([
             'helper_id' => $helperId,
@@ -45,7 +48,8 @@ final class PointsRepository
     public function countForHelper(int $helperId, DateTimeImmutable $from, DateTimeImmutable $to): int
     {
         $statement = $this->db->prepare(
-            'SELECT count(*) FROM points_ledger WHERE user_id = :helper_id AND created_at >= :from AND created_at < :to'
+            "SELECT count(*) FROM points_ledger
+              WHERE user_id = :helper_id AND kind = 'delivery' AND created_at >= :from AND created_at < :to"
         );
         $statement->execute(['helper_id' => $helperId, 'from' => $from->format(DATE_ATOM), 'to' => $to->format(DATE_ATOM)]);
 
@@ -56,7 +60,8 @@ final class PointsRepository
     public function credit(int $helperId, int $requestId, int $points, DateTimeImmutable $at): void
     {
         $this->db->prepare(
-            'INSERT INTO points_ledger (user_id, request_id, points, created_at) VALUES (:user_id, :request_id, :points, :created_at)'
+            "INSERT INTO points_ledger (user_id, kind, request_id, points, created_at)
+             VALUES (:user_id, 'delivery', :request_id, :points, :created_at)"
         )->execute(['user_id' => $helperId, 'request_id' => $requestId, 'points' => $points, 'created_at' => $at->format(DATE_ATOM)]);
     }
 
@@ -69,19 +74,23 @@ final class PointsRepository
     }
 
     /**
-     * The credited deliveries for the rewards page, newest first.
+     * The points history for the rewards page, newest first: credited deliveries (with the requester
+     * and the store of the Continente confirmation) and discounts used (with the store).
      *
-     * @return list<array{created_at: string, requester_first_name: string, store_name: ?string, points: int}>
+     * @return list<array{kind: string, created_at: string, points: int, requester_first_name: ?string, store_name: ?string}>
      */
     public function historyOf(int $userId): array
     {
         $statement = $this->db->prepare(
-            "SELECT p.created_at, p.points, split_part(u.name, ' ', 1) AS requester_first_name, s.name AS store_name
+            "SELECT p.kind, p.created_at, p.points,
+                    split_part(u.name, ' ', 1) AS requester_first_name,
+                    coalesce(used_at.name, paid_at.name) AS store_name
                FROM points_ledger p
-               JOIN requests r ON r.id = p.request_id
-               JOIN users u ON u.id = r.requester_id
+               LEFT JOIN requests r ON r.id = p.request_id
+               LEFT JOIN users u ON u.id = r.requester_id
                LEFT JOIN till_transactions t ON t.request_id = p.request_id
-               LEFT JOIN stores s ON s.id = t.store_id
+               LEFT JOIN stores paid_at ON paid_at.id = t.store_id
+               LEFT JOIN stores used_at ON used_at.id = p.store_id
               WHERE p.user_id = :user_id
               ORDER BY p.created_at DESC"
         );

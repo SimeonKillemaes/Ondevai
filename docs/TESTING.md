@@ -95,18 +95,19 @@ Start with fresh demo data: `php bin/db.php reset`. Request FRN8D3LV is already 
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
-| 4.1 | As Fernanda, open request FRN8D3LV | Panel "Your shopping is delivered": "Inês paid €14.20 ✓ confirmed by Continente (simulation)", the code as MB Way description, button "I have paid and received my groceries" | | |
-| 4.2 | As Inês, open that delivery before Fernanda confirms | No "Payment received" button; text says Fernanda pays back first | | |
-| 4.3 | Fernanda clicks "I have paid and received my groceries", then reloads | "Waiting for Inês to confirm that the payment arrived."; the button is gone | | |
-| 4.4 | As Inês, note the points on Rewards, then click "Payment received" on the delivery | "Request closed. +100 points."; the delivery shows "+100 points"; Rewards shows 100 more, with a new row (today, Fernanda, Continente Matosinhos, +100) | | |
-| 4.5 | Inês clicks "Payment received" again in a second tab that was still open | "This request is already closed."; points did not change | | |
-| 4.6 | As Fernanda, reload the request | Status Closed; timeline complete; rating form "How was it with Inês?" | | |
-| 4.7 | Fernanda sends the rating without choosing stars | Error "Choose from 1 to 5 stars." next to the stars | | |
-| 4.8 | Fernanda rates 5 – excellent with a comment | "You rated Inês ★★★★★" with the comment; the form is gone; "Inês has not rated you yet." | | |
-| 4.9 | As Inês, open the delivery | "Fernanda rated you ★★★★★" with the comment; Inês rates Fernanda 4 – good | | |
-| 4.10 | Keyboard only: choose the stars with the arrow keys and send | Radio buttons reachable with Tab, arrows change the choice, focus visible | | |
-| 4.11 | Look at the ratings next to names: Bring along cards, delivery page (requester), request page (helper), profile, dashboard | Average and count, e.g. "★ 4.5 · 2 ratings", or "no ratings yet" (e.g. Marta) | | |
-| 4.12 | No points without a card: as Marta, accept Rui's public request, report a payment, deliver; Rui confirms, Marta confirms | "Request closed. No points: the amount is not verified by Continente."; Marta's Rewards page says a linked card is needed to earn points | | |
-| 4.13 | Under €10: as Inês, accept Marta's public request, report `9,99` with "Yes", deliver; Marta confirms, Inês confirms | "No points: amount under €10" | | |
-| 4.14 | As Inês, open Dashboard | Points (and euros, "simulation"), rating, and links New request, My requests, Bring along a list, My deliveries, Rewards | | |
-| 4.15 | Phone width (360 px): request page (closed), delivery page, Rewards, Dashboard | Everything readable; the Rewards table fits without sideways scrolling; no sideways scrolling anywhere | | |
+| 4.1 | As Fernanda, open request FRN8D3LV | Panel "Your shopping is delivered": "Inês paid €14.20 ✓ confirmed by Continente (simulation)", the code as MB Way description, button "I have paid and received my groceries" | As expected | 28/10/2026 |
+| 4.2 | As Inês, open that delivery before Fernanda confirms | No "Payment received" button; text says Fernanda pays back first | As expected | 28/10/2026 |
+| 4.3 | Fernanda clicks "I have paid and received my groceries", then reloads | "Waiting for Inês to confirm that the payment arrived."; the button is gone | As expected | 28/10/2026 |
+| 4.4 | As Inês, note the points on Rewards, then click "Payment received" on the delivery | "Request closed. +100 points."; the delivery shows "+100 points"; Rewards shows 100 more, with a new row (today, Fernanda, Continente Matosinhos, +100) | As expected | 28/10/2026 |
+| 4.5 | Inês clicks "Payment received" again in a second tab that was still open | "This request is already closed."; points did not change | As expected | 28/10/2026 |
+| 4.6 | As Fernanda, reload the request | Status Closed; timeline complete; rating form "How was it with Inês?" | As expected | 28/10/2026 |
+| 4.7 | Fernanda sends the rating without choosing stars | Error "Choose from 1 to 5 stars." next to the stars | As expected | 28/10/2026 |
+| 4.8 | Fernanda rates 5 – excellent with a comment | "You rated Inês ★★★★★" with the comment; the form is gone; "Inês has not rated you yet." | As expected | 28/10/2026 |
+| 4.9 | As Inês, open the delivery | "Fernanda rated you ★★★★★" with the comment; Inês rates Fernanda 4 – good | As expected | 28/10/2026 |
+| 4.10 | Keyboard only: choose the stars with the arrow keys and send | Radio buttons reachable with Tab, arrows change the choice, focus visible | As expected | 28/10/2026 |
+| 4.11 | Look at the ratings next to names: Bring along cards, delivery page (requester), request page (helper), profile, dashboard | Average and count, e.g. "★ 4.5 · 2 ratings", or "no ratings yet" (e.g. Marta) | As expected | 28/10/2026 |
+| 4.12 | No points without a card: as Marta, accept Rui's public request, report a payment, deliver; Rui confirms, Marta confirms | "Request closed. No points: the amount is not verified by Continente."; Marta's Rewards page says a linked card is needed to earn points | As expected | 28/10/2026 |
+| 4.13 | Under €10: as Inês, accept Marta's public request, report `9,99` with "Yes", deliver; Marta confirms, Inês confirms | "No points: amount under €10" | As expected | 28/10/2026 |
+| 4.14 | As Inês, open Dashboard | Points (and euros, "simulation"), rating, and links New request, My requests, Bring along a list, My deliveries, Rewards | As expected | 28/10/2026 |
+| 4.15 | Phone width (360 px): request page (closed), delivery page, Rewards, Dashboard | Everything readable; the Rewards table fits without sideways scrolling; no sideways scrolling anywhere | As expected | 28/10/2026 |
+| 4.16 | As Inês (fresh demo data), open Rewards | 200 points (= €2.00); "Points history" with seven "Delivery for …" rows (+100) and one grey row "Discount used (simulation) · Continente Matosinhos · −500" | | |

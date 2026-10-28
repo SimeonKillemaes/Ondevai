@@ -189,4 +189,49 @@ final class SchemaConstraintsTest extends DatabaseTestCase
         $this->assertRejected(self::UNIQUE_VIOLATION,
             'INSERT INTO points_ledger (user_id, request_id, points) VALUES (2, 4, 100)');
     }
+
+    // --- points used as discount (kind discount_used) ---
+
+    public function testDiscountUsedWithNegativePointsAtAStoreIsAccepted(): void
+    {
+        $this->execute("INSERT INTO points_ledger (user_id, kind, store_id, points) VALUES (3, 'discount_used', 1, -100)");
+
+        $this->assertSame(-100, $this->fetchValue("SELECT points FROM points_ledger WHERE user_id = 3 AND kind = 'discount_used'"));
+    }
+
+    public function testDiscountUsedWithPositivePointsIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO points_ledger (user_id, kind, store_id, points) VALUES (3, 'discount_used', 1, 100)");
+    }
+
+    public function testDiscountUsedWithoutStoreIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO points_ledger (user_id, kind, points) VALUES (3, 'discount_used', -100)");
+    }
+
+    public function testDiscountUsedLinkedToARequestIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO points_ledger (user_id, kind, request_id, store_id, points) VALUES (3, 'discount_used', 3, 1, -100)");
+    }
+
+    public function testDeliveryCreditWithoutRequestIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO points_ledger (user_id, kind, points) VALUES (2, 'delivery', 100)");
+    }
+
+    public function testDeliveryWithNegativePointsIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO points_ledger (user_id, kind, request_id, points) VALUES (2, 'delivery', 3, -100)");
+    }
+
+    public function testUnknownKindIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO points_ledger (user_id, kind, store_id, points) VALUES (2, 'gift', 1, 100)");
+    }
 }

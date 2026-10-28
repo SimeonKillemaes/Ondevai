@@ -175,6 +175,35 @@ final class ClosingServiceTest extends DatabaseTestCase
         $this->assertSame('credited', $this->closeRequest8()['pointsResult']);
     }
 
+    public function testDiscountsUsedDoNotCountTowardsTheLimits(): void
+    {
+        // 6 discounts used this week: they are not rewarded deliveries
+        $this->execute('DELETE FROM points_ledger');
+        for ($i = 0; $i < 6; $i++) {
+            $this->execute("INSERT INTO points_ledger (user_id, kind, store_id, points) VALUES (2, 'discount_used', 1, -100)");
+        }
+
+        $this->assertSame('credited', $this->closeRequest8()['pointsResult']);
+    }
+
+    public function testBalanceIsEarnedMinusUsedAndTheHistoryShowsBoth(): void
+    {
+        $points = new PointsRepository($this->db);
+
+        // Seed: 7 deliveries (+700) and one discount used (-500)
+        $this->assertSame(200, $points->balanceOf(self::INES));
+
+        $this->closeRequest8();
+
+        $this->assertSame(300, $points->balanceOf(self::INES));
+        $history = $points->historyOf(self::INES);
+        $this->assertSame(['delivery', 100, 'Fernanda', 'Continente Matosinhos'], [
+            $history[0]['kind'], $history[0]['points'], $history[0]['requester_first_name'], $history[0]['store_name'],
+        ]);
+        $used = array_values(array_filter($history, fn (array $row): bool => $row['kind'] === 'discount_used'));
+        $this->assertSame([-500, 'Continente Matosinhos'], [$used[0]['points'], $used[0]['store_name']]);
+    }
+
     // --- rating ---
 
     public function testRatingBeforeClosingIsRefused(): void

@@ -939,6 +939,11 @@ a {
     border-bottom: 0;
 }
 
+/* points used: shown in the muted colour, so earned and used are easy to tell apart */
+.table__row--used td {
+    color: var(--color-muted);
+}
+
 .table__number {
     text-align: right !important;
     font-variant-numeric: tabular-nums;
