@@ -661,3 +661,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Flow 4 checks recorded as passed; points history with discount used (simulated): points_ledger kind delivery/discount_used (approved data-model, ARCHITECTURE, SPEC US-20 changes), 6 older seed deliveries + -500 discount for Inês, limits count only deliveries, Rewards shows both. 354 PHPUnit + 28 Playwright pass.
 
 ---
+
+## 2026-10-28 11:10 · Claude Code
+
+**Prompt**
+> make the demo bit more realistic, now ines her deliveries are 1 item always. It needs to be more than 10 euro's...
+
+**Result:** Seed: Inês's six older deliveries now have realistic 4–5 item lists (brand rules, other brand taken, skipped) and estimated totals; all amounts above €10. All tests pass.
+
+---
