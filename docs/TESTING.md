@@ -110,4 +110,4 @@ Start with fresh demo data: `php bin/db.php reset`. Request FRN8D3LV is already 
 | 4.13 | Under €10: as Inês, accept Marta's public request, report `9,99` with "Yes", deliver; Marta confirms, Inês confirms | "No points: amount under €10" | As expected | 28/10/2026 |
 | 4.14 | As Inês, open Dashboard | Points (and euros, "simulation"), rating, and links New request, My requests, Bring along a list, My deliveries, Rewards | As expected | 28/10/2026 |
 | 4.15 | Phone width (360 px): request page (closed), delivery page, Rewards, Dashboard | Everything readable; the Rewards table fits without sideways scrolling; no sideways scrolling anywhere | As expected | 28/10/2026 |
-| 4.16 | As Inês (fresh demo data), open Rewards | 200 points (= €2.00); "Points history" with seven "Delivery for …" rows (+100) and one grey row "Discount used (simulation) · Continente Matosinhos · −500" | | |
+| 4.16 | As Inês (fresh demo data), open Rewards | 200 points (= €2.00); "Points history" with seven "Delivery for …" rows (+100) and one grey row "Discount used (simulation) · Continente Matosinhos · −500" | As expected | 28/10/2026 |

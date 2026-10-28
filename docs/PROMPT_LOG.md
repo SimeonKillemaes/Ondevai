@@ -679,3 +679,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Estimate shown only until the payment is reported; from then on the amount paid (My requests cards, request page, delivery page). 354 PHPUnit + 28 Playwright pass.
 
 ---
+
+## 2026-10-28 11:42 · Claude Code
+
+**Prompt**
+> 4.16 is tested as well
+
+**Result:** TESTING.md: check 4.16 (points history) recorded as passed; all manual checks of flows 1–4 passed.
+
+---
