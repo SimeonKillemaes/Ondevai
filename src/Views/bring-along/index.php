@@ -55,7 +55,7 @@ $storeId = (string) $store['id'];
                     <span class="request-card__top">
                         <span class="request-card__distance"><?= e(Distance::label($request['distance_km'])) ?> from <?= e($store['name']) ?></span>
                         <?php $rating = rating_text($request['requester_rating'], $request['requester_rating_count']); ?>
-                        <?php if ($rating !== ''): ?><span class="rating"><?= e($rating) ?></span><?php endif; ?>
+                        <span class="rating"><?= e($rating) ?></span>
                     </span>
                     <span class="request-card__title">
                         <?= e($request['requester_first_name']) ?> ·

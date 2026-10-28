@@ -154,7 +154,8 @@ final class RequestRepository
     public function findForRequester(int $requestId, int $requesterId): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT r.*, a.amount, a.amount_verified, h.name AS helper_name,
+            'SELECT r.*, a.helper_id, a.amount, a.amount_verified, a.requester_confirmed_at, a.helper_confirmed_at,
+                    h.name AS helper_name,
                     (SELECT round(avg(stars), 1) FROM ratings WHERE to_user_id = a.helper_id) AS helper_rating,
                     (SELECT count(*) FROM ratings WHERE to_user_id = a.helper_id) AS helper_rating_count
                FROM requests r
@@ -354,6 +355,25 @@ final class RequestRepository
             "UPDATE requests SET status = 'delivered'
               WHERE id = :id AND status = 'bought'
                 AND EXISTS (SELECT 1 FROM assignments a WHERE a.request_id = requests.id AND a.helper_id = :helper_id)"
+        );
+        $statement->execute(['id' => $requestId, 'helper_id' => $helperId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /**
+     * Step 2 of closing (rest of US-16): delivered → closed, when the helper confirms "Payment received".
+     * Only after the requester confirmed, only by the helper, and atomic: two confirmations at the
+     * same moment can never close the request twice (the second finds it already closed).
+     */
+    public function markClosed(int $requestId, int $helperId): bool
+    {
+        $statement = $this->db->prepare(
+            "UPDATE requests SET status = 'closed'
+              WHERE id = :id AND status = 'delivered'
+                AND EXISTS (SELECT 1 FROM assignments a
+                             WHERE a.request_id = requests.id AND a.helper_id = :helper_id
+                               AND a.requester_confirmed_at IS NOT NULL)"
         );
         $statement->execute(['id' => $requestId, 'helper_id' => $helperId]);
 

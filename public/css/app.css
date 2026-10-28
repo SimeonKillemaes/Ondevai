@@ -838,6 +838,151 @@ a {
     font-weight: 500;
 }
 
+/* --- Closing: confirmations, points, rating, rewards, dashboard --- */
+
+/* The step the user has to take now, above the details */
+.panel--highlight {
+    margin-bottom: var(--space-3);
+    border-left: 4px solid var(--color-accent);
+}
+
+.panel--highlight > * + * {
+    margin-top: var(--space-2);
+}
+
+.section-gap {
+    margin-bottom: var(--space-3);
+}
+
+.points-result {
+    margin: var(--space-1) 0;
+    font-weight: 700;
+    color: var(--color-muted);
+}
+
+.points-result--credited {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    color: var(--color-ok);
+}
+
+/* Stars are decoration only; the radio button and its text carry the meaning */
+.stars {
+    color: #8F6A00; /* 4.6:1 on white */
+    letter-spacing: 0.08em;
+}
+
+.star-choices .choice {
+    gap: 0.5rem;
+}
+
+.field textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+}
+
+.balance {
+    margin-bottom: var(--space-3);
+}
+
+.balance__points {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.balance__euros {
+    margin: 0;
+    color: var(--color-muted);
+}
+
+/* A table scrolls sideways inside its own box on small screens, never the page */
+.table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 0.75rem var(--space-1);
+    border-bottom: 1px solid #ECE7DF;
+    text-align: left;
+    vertical-align: top;
+}
+
+/* numbers stay on one line; dates, names and stores may wrap, so the table fits a phone */
+.table__number {
+    white-space: nowrap;
+}
+
+.table th {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.table tr:last-child td {
+    border-bottom: 0;
+}
+
+.table__number {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.stat {
+    display: grid;
+    gap: 0.125rem;
+    padding: var(--space-2);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.stat:hover {
+    border-color: var(--color-accent);
+}
+
+.stat__label {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.stat__value {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.stat__note {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
 /* --- Wider screens --- */
 
 @media (min-width: 40rem) {

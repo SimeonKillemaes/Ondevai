@@ -46,6 +46,7 @@ INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES
 --   5 open,     Rui, visible to everyone (Matosinhos or Cufra)
 --   6 open,     Marta, visible to everyone, no estimate (Matosinhos or Mota Pinto)
 --   7 open,     Rui, only for the Matosinhos Runners group (Inês is a member, Marta is not)
+--   8 delivered, Fernanda, helped by Inês, till-verified: ready to be confirmed and closed in the demo
 INSERT INTO requests (id, requester_id, status, visible_to_all, deadline, estimated_total, request_code, cancel_reason, created_at) VALUES
     (1, 1, 'open',     false, now() + interval '2 days',  18.50, 'FRN4K2QA', NULL, now() - interval '3 hours'),
     (2, 4, 'open',     true,  now() + interval '1 day',   NULL,  'MRT7H3ZB', NULL, now() - interval '5 hours'),
@@ -53,7 +54,8 @@ INSERT INTO requests (id, requester_id, status, visible_to_all, deadline, estima
     (4, 1, 'closed',   false, now() - interval '4 days',  22.00, 'FRN2M8WD', NULL, now() - interval '6 days'),
     (5, 3, 'open',     true,  now() + interval '30 hours', 15.00, 'RUI3T7KM', NULL, now() - interval '2 hours'),
     (6, 4, 'open',     true,  now() + interval '3 days',   NULL,  'MRT5W2HN', NULL, now() - interval '1 hour'),
-    (7, 3, 'open',     false, now() + interval '2 days',   9.00,  'RUN6Q8XB', NULL, now() - interval '30 minutes');
+    (7, 3, 'open',     false, now() + interval '2 days',   9.00,  'RUN6Q8XB', NULL, now() - interval '30 minutes'),
+    (8, 1, 'delivered', false, now() + interval '1 day',   15.00, 'FRN8D3LV', NULL, now() - interval '5 hours');
 
 -- brand NULL = any brand is fine (rule is then always other_brand_ok)
 INSERT INTO request_items (request_id, position, product, brand, quantity, rule, outcome) VALUES
@@ -77,7 +79,9 @@ INSERT INTO request_items (request_id, position, product, brand, quantity, rule,
     (6, 1, 'Comida para gato 1,5 kg', 'Friskies', 1, 'only_this_brand', 'pending'),
     (6, 2, 'Areia para gato', NULL, 1, 'other_brand_ok', 'pending'),
     (7, 1, 'Água 1,5 L (pack de 6)', 'Luso', 2, 'other_brand_ok', 'pending'),
-    (7, 2, 'Bananas', NULL, 1, 'other_brand_ok', 'pending');
+    (7, 2, 'Bananas', NULL, 1, 'other_brand_ok', 'pending'),
+    (8, 1, 'Iogurtes gregos (pack de 4)', 'Oikos', 1, 'other_brand_ok', 'bought'),
+    (8, 2, 'Maçãs (1 kg)', NULL, 1, 'other_brand_ok', 'bought');
 
 INSERT INTO request_stores (request_id, store_id) VALUES
     (1, 1), (1, 2),
@@ -86,21 +90,25 @@ INSERT INTO request_stores (request_id, store_id) VALUES
     (4, 1),
     (5, 1), (5, 3),
     (6, 1), (6, 2),
-    (7, 1);
+    (7, 1),
+    (8, 1);
 
 INSERT INTO request_groups (request_id, group_id) VALUES
     (1, 1),
     (3, 2),
     (4, 1),
-    (7, 2);
+    (7, 2),
+    (8, 1);
 
-INSERT INTO assignments (id, request_id, helper_id, accepted_at, amount, amount_verified, delivered_at, requester_confirmed_at, helper_confirmed_at) VALUES
-    (1, 3, 2, now() - interval '2 hours', NULL, false, NULL, NULL, NULL),
+INSERT INTO assignments (id, request_id, helper_id, accepted_at, amount, amount_verified, delivered_at, requester_confirmed_at, helper_confirmed_at, points_result) VALUES
+    (1, 3, 2, now() - interval '2 hours', NULL, false, NULL, NULL, NULL, NULL),
     (2, 4, 2, now() - interval '5 days', 23.47, true,
-        now() - interval '4 days 20 hours', now() - interval '4 days 19 hours', now() - interval '4 days 18 hours');
+        now() - interval '4 days 20 hours', now() - interval '4 days 19 hours', now() - interval '4 days 18 hours', 'credited'),
+    (3, 8, 2, now() - interval '4 hours', 14.20, true, now() - interval '30 minutes', NULL, NULL, NULL);
 
 INSERT INTO till_transactions (id, request_id, store_id, card_number, amount, paid_at) VALUES
-    (1, 4, 1, '2720004815162', 23.47, now() - interval '4 days 22 hours');
+    (1, 4, 1, '2720004815162', 23.47, now() - interval '4 days 22 hours'),
+    (2, 8, 1, '2720004815162', 14.20, now() - interval '1 hour');
 
 INSERT INTO points_ledger (id, user_id, request_id, points, created_at) VALUES
     (1, 2, 4, 100, now() - interval '4 days 18 hours');

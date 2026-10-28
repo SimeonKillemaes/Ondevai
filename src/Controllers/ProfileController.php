@@ -9,6 +9,8 @@ use OndeVai\Core\HttpException;
 use OndeVai\Core\Request;
 use OndeVai\Core\Response;
 use OndeVai\Core\Session;
+use OndeVai\Repositories\PointsRepository;
+use OndeVai\Repositories\RatingRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AccountService;
@@ -22,6 +24,8 @@ final class ProfileController extends Controller
         private readonly AccountService $accounts,
         private readonly UserRepository $users,
         private readonly StoreRepository $stores,
+        private readonly RatingRepository $ratings,
+        private readonly PointsRepository $points,
     ) {
     }
 
@@ -106,6 +110,8 @@ final class ProfileController extends Controller
         $this->render('profile', [
             'title' => 'Profile',
             'user' => $user,
+            'rating' => $this->ratings->averageOf($userId),
+            'balance' => $this->points->balanceOf($userId),
             'stores' => $this->stores->all(),
             'old' => $old ?? [
                 'name' => $user['name'],

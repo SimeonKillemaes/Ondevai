@@ -139,6 +139,7 @@ One row when a helper accepts a request. `request_id` is unique, so two helpers 
 | delivered_at | timestamptz | null |
 | requester_confirmed_at | timestamptz | null ("paid and received") |
 | helper_confirmed_at | timestamptz | null ("payment received") |
+| points_result | text | null until closed; one of `credited`, `not_verified`, `under_minimum`, `pair_monthly_limit`, `helper_weekly_limit` (set in the same transaction that closes the request) |
 
 ### till_transactions
 A purchase confirmed by Continente (simulated): the helper reported it, Continente confirmed it. `card_number` is the helper's linked card from the profile.

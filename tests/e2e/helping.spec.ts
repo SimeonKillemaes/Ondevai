@@ -63,7 +63,10 @@ async function inesAcceptsAndShops(ines: Page, requestId: string): Promise<void>
   await expect(ines.getByText('2 of 2 items handled')).toBeVisible();
 }
 
-test('Inês accepts, shops, reports the payment (confirmed by Continente) and delivers; Fernanda sees every step', async ({ browser }) => {
+test('Inês accepts, shops, reports the payment, delivers; both confirm, Inês gets 100 points and they rate each other', async ({ browser }) => {
+  // The whole journey from posting to rating takes about 25 s: more than the default limit of 30 s allows for a slow moment
+  test.setTimeout(90_000);
+
   const fernanda = await logInAs(browser, 'fernanda@example.com');
   const requestId = await fernandaPostsARequest(fernanda);
   const status = fernanda.locator('.page-header .badge');
@@ -96,6 +99,55 @@ test('Inês accepts, shops, reports the payment (confirmed by Continente) and de
 
   await fernanda.reload();
   await expect(status).toHaveText('Delivered');
+
+  // --- Flow 4: closing, points and rating ---
+
+  // Inês's balance before closing (other test runs may already have added points)
+  const balance = async (): Promise<number> => {
+    await ines.goto('/rewards');
+    return Number((await ines.locator('.balance__points').textContent())?.replace(/\D/g, ''));
+  };
+  const before = await balance();
+
+  // Inês cannot confirm before Fernanda
+  await ines.goto(`/deliveries/${requestId}`);
+  await expect(ines.getByRole('button', { name: 'Payment received' })).toHaveCount(0);
+
+  // Fernanda pays Inês back and confirms
+  await expect(fernanda.getByText('€12.34 ✓ confirmed by Continente (simulation)').first()).toBeVisible();
+  await fernanda.getByRole('button', { name: 'I have paid and received my groceries' }).click();
+  await expect(fernanda.getByText('Waiting for Inês to confirm that the payment arrived.')).toBeVisible();
+
+  // Inês confirms: the request closes and she gets 100 points
+  await ines.reload();
+  await ines.getByRole('button', { name: 'Payment received' }).click();
+  await expect(ines.locator('.points-result')).toHaveText('+100 points');
+  expect(await balance()).toBe(before + 100);
+  await expect(ines.locator('.table tbody tr').first()).toContainText('Fernanda');
+  await expect(ines.locator('.table tbody tr').first()).toContainText('Continente Matosinhos');
+  await expect(ines.locator('.table tbody tr').first()).toContainText('+100');
+
+  await fernanda.reload();
+  await expect(status).toHaveText('Closed');
+
+  // Both rate each other once, with real radio buttons
+  await fernanda.getByLabel('5 – excellent').check();
+  await fernanda.getByLabel('Comment (optional)').fill('Brought everything, thank you!');
+  await fernanda.getByRole('button', { name: 'Send rating' }).click();
+  await expect(fernanda.getByText('You rated Inês')).toBeVisible();
+  await expect(fernanda.getByRole('button', { name: 'Send rating' })).toHaveCount(0);
+
+  await ines.goto(`/deliveries/${requestId}`);
+  await expect(ines.getByText('Fernanda rated you')).toBeVisible();
+  await expect(ines.getByText('“Brought everything, thank you!”')).toBeVisible();
+  await ines.getByLabel('4 – good').check();
+  await ines.getByRole('button', { name: 'Send rating' }).click();
+  await expect(ines.getByText('You rated Fernanda')).toBeVisible();
+
+  await fernanda.reload();
+  await expect(fernanda.getByText('Inês rated you')).toBeVisible();
+  // the averages next to the names, e.g. "★ 4.7 · 3 ratings"
+  await expect(fernanda.locator('.details .rating')).toContainText(/★ \d\.\d · \d+ ratings/);
 });
 
 test('a helper who forgot to scan the card can still continue, without points', async ({ browser }) => {

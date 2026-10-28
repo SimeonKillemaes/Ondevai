@@ -594,3 +594,52 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** TESTING.md: all manual checks of flows 1–3 recorded as passed (27/10/2026); round note removed.
 
 ---
+
+## 2026-10-28 09:49 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Read CLAUDE.md, ARCHITECTURE.md, SPEC.md and docs/data-model.md. Task: step 7 of docs/PLAN.md, flow 4 Closing: the rest of US-16 (repayment confirmations), US-17 (points), US-20 (rewards page) and US-25 (mutual rating). Nothing from the groups flow.
+>
+> Confirmations (US-16):
+> After delivered, the requester sees the amount (marked “verified by Continente” or “not verified”) and a button “I have paid and received my groceries”.
+> The helper then sees “Payment received”.
+> When both have confirmed, the status becomes closed. Each confirmation can only be given once and only in the right order and status.
+> Make closing atomic (WHERE status = 'delivered'), so two confirmations at the same moment can never close the request twice.
+> Points (US-17): in the same transaction as closing, credit 100 points to the helper only if all of these hold:
+> the amount is till-verified;
+> the amount is at least €10.00;
+> this requester–helper pair has fewer than 5 rewarded deliveries in the current calendar month;
+> the helper has fewer than 5 rewarded deliveries in the current week (Monday–Sunday).
+> Months and weeks are counted in Europe/Lisbon time. Put all rules in a PointsService that returns either the points or the reason for no points. The unique request_id in points_ledger must make a double credit impossible. Show the helper the result on the task page (“+100 points” or the reason, e.g. “No points: amount under €10”). If storing that reason needs a new column, propose the change to docs/data-model.md first and wait for my approval.
+> Rewards page (US-20):
+> Balance in points and in euros (100 points = €1), labelled “discount on your Cartão Continente (simulation)”.
+> A list of credited deliveries (date, requester’s first name, store, points).
+> If the user has no card linked, a short note that linking a card is needed to earn points.
+> Rating (US-25):
+> After closed, both the requester and the helper can rate the other once, with 1–5 stars and an optional comment, using accessible radio buttons rather than clickable icons only.
+> Show the average and count next to names on request cards, task pages and profiles, or “no ratings yet”.
+> A user cannot rate themselves, rate twice, or rate a request that is not closed.
+> Dashboard: add the points balance, average rating and quick links to “My requests”, “My tasks” and “Rewards”.
+> Tests:
+> Unit tests for PointsService, including the boundaries: exactly €10.00 earns points and €9.99 does not; the 5th rewarded delivery in a month or week still earns points and the 6th does not; an unverified amount gets no points; and a delivery on Sunday 23:59 and Monday 00:01 Lisbon time fall in different weeks.
+> Unit tests for the confirmation order and the rating rules.
+> An integration test where both confirmations arrive at the same time: the request closes once and there is exactly one ledger row.
+> Playwright: continue the flow 3 journey until closed, check that Inês sees +100 points on her rewards page, and that both users rate each other and see the rating.
+> Add the manual checks for flow 4 to docs/TESTING.md.
+>
+> First give me your plan and wait for my “go”.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-28 09:54 · Claude Code
+
+**Prompt**
+> Go and I agree on all suggestions
+
+**Result:** Step 7 flow 4 Closing: requester and helper confirmations (atomic close WHERE status = delivered), PointsService with Lisbon weeks/months and limits, points_result column (approved), Rewards page, mutual rating with radio buttons, ratings next to names, dashboard stats; delivered seed request; closing race test. 345 PHPUnit + 28 Playwright pass.
+
+---

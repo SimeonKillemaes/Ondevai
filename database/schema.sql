@@ -107,7 +107,10 @@ CREATE TABLE assignments (
     amount_verified        boolean NOT NULL DEFAULT false,
     delivered_at           timestamptz,
     requester_confirmed_at timestamptz,
-    helper_confirmed_at    timestamptz
+    helper_confirmed_at    timestamptz,
+    -- why the helper did or did not get points; set when the request closes (US-17)
+    points_result          text CHECK (points_result IN
+                               ('credited', 'not_verified', 'under_minimum', 'pair_monthly_limit', 'helper_weekly_limit'))
 );
 
 -- Simulated Continente till

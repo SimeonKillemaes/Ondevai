@@ -10,6 +10,8 @@ use OndeVai\Core\Request;
 use OndeVai\Core\Response;
 use OndeVai\Core\Session;
 use OndeVai\Services\BringAlongService;
+use OndeVai\Services\ClosingService;
+use OndeVai\Services\PointsService;
 
 /** My deliveries: the requests a helper accepted. Only the accepted helper can open one. */
 final class DeliveryController extends Controller
@@ -20,8 +22,10 @@ final class DeliveryController extends Controller
         BringAlongService::PAYMENT_UNVERIFIED => ['notice', 'Payment saved as not verified – no points for this delivery.'],
     ];
 
-    public function __construct(private readonly BringAlongService $bringAlong)
-    {
+    public function __construct(
+        private readonly BringAlongService $bringAlong,
+        private readonly ClosingService $closing,
+    ) {
     }
 
     /** GET /deliveries */
@@ -98,6 +102,42 @@ final class DeliveryController extends Controller
         Response::redirect('/deliveries/' . (int) $id);
     }
 
+    /** POST /deliveries/{id}/payment-received – closes the request and decides the points (US-16, US-17) */
+    public function paymentReceived(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $delivery = $this->findDelivery($userId, (int) $id);
+
+        $result = $this->closing->confirmPaymentReceived($userId, (int) $id);
+        if ($result['error'] !== null) {
+            Session::flash('error', $result['error']);
+        } else {
+            $firstName = explode(' ', $delivery['requester_name'])[0];
+            $type = $result['pointsResult'] === PointsService::CREDITED ? 'success' : 'notice';
+            Session::flash($type, 'Request closed. ' . PointsService::message($result['pointsResult'], $firstName) . '.');
+        }
+        Response::redirect('/deliveries/' . (int) $id);
+    }
+
+    /** POST /deliveries/{id}/rating – rate the requester (US-25) */
+    public function rate(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $this->findDelivery($userId, (int) $id);
+
+        $input = Request::only(['stars', 'comment']);
+        $errors = $this->closing->rate($userId, (int) $id, $input);
+        if ($errors !== []) {
+            $this->renderDelivery($userId, (int) $id, $errors, 422, $input);
+            return;
+        }
+
+        Session::flash('success', 'Thank you for your rating.');
+        Response::redirect('/deliveries/' . (int) $id);
+    }
+
     /** @return array<string, mixed> */
     private function findDelivery(int $userId, int $requestId): array
     {
@@ -120,6 +160,7 @@ final class DeliveryController extends Controller
         $this->render('deliveries/show', [
             'title' => 'Delivery ' . $delivery['request_code'],
             'delivery' => $delivery,
+            'ratings' => $this->closing->ratingsFor($requestId),
             'errors' => $errors,
             'old' => $old,
         ], $status);

@@ -1,6 +1,8 @@
 <?php
 use OndeVai\Core\Csrf;
+use OndeVai\Core\View;
 use OndeVai\Services\ChecklistRules;
+use OndeVai\Services\PointsService;
 use OndeVai\Services\RequestStatus;
 use OndeVai\Services\RequestValidator;
 use OndeVai\Services\SimulatedContinenteGateway;
@@ -8,6 +10,7 @@ use OndeVai\Services\SimulatedContinenteGateway;
 /** @var array<string, mixed> $delivery only for the helper who accepted it */
 /** @var array<string, string> $errors */
 /** @var array<string, string> $old */
+/** @var list<array<string, mixed>> $ratings */
 
 $editable = $delivery['status'] === RequestStatus::ACCEPTED;
 $handled = ChecklistRules::handledCount($delivery['items']);
@@ -150,17 +153,46 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
 
             <?php elseif ($delivery['status'] === RequestStatus::DELIVERED): ?>
                 <p>Delivered on <?= e(local_time($delivery['delivered_at'], 'l j F, H:i')) ?>. Paid <?= e(euro($delivery['amount'])) ?><?= $delivery['amount_verified'] ? ' (confirmed by Continente, simulation)' : ' (not verified)' ?>.</p>
-                <p class="muted"><?= e($firstName) ?> now pays you back by MB Way or in cash.</p>
+                <?php if ($delivery['requester_confirmed_at'] === null): ?>
+                    <p class="muted"><?= e($firstName) ?> now pays you back by MB Way or in cash. Once <?= e($firstName) ?> confirms, you confirm here that the payment arrived.</p>
+                <?php else: ?>
+                    <p><?= e($firstName) ?> confirmed paying you <?= e(euro($delivery['amount'])) ?>. Did the payment arrive?</p>
+                    <form method="post" action="/deliveries/<?= e((string) $delivery['id']) ?>/payment-received">
+                        <?= Csrf::field() ?>
+                        <button type="submit" class="button">Payment received</button>
+                    </form>
+                <?php endif; ?>
+
+            <?php elseif ($delivery['status'] === RequestStatus::CLOSED): ?>
+                <p>Closed: <?= e($firstName) ?> paid you back.</p>
+                <?php if ($delivery['points_result'] !== null): ?>
+                    <p class="points-result<?= $delivery['points_result'] === PointsService::CREDITED ? ' points-result--credited' : '' ?>">
+                        <?= e(PointsService::message($delivery['points_result'], $firstName)) ?>
+                    </p>
+                <?php endif; ?>
+                <a href="/rewards">See your rewards</a>
 
             <?php else: ?>
                 <p>This delivery is finished.</p>
             <?php endif; ?>
         </section>
 
+        <?php if ($delivery['status'] === RequestStatus::CLOSED): ?>
+            <?= View::render('partials/rating', [
+                'ratings' => $ratings,
+                'viewerId' => (int) $delivery['helper_id'],
+                'otherFirstName' => $firstName,
+                'action' => '/deliveries/' . $delivery['id'] . '/rating',
+                'errors' => $errors,
+                'old' => $old,
+            ], null) ?>
+        <?php endif; ?>
+
         <section class="panel" aria-labelledby="deliver-heading">
             <h2 id="deliver-heading">Deliver to</h2>
             <p class="address">
-                <strong><?= e($delivery['requester_name']) ?></strong><br>
+                <strong><?= e($delivery['requester_name']) ?></strong>
+                <span class="rating"><?= e(rating_text($delivery['requester_rating'], $delivery['requester_rating_count'])) ?></span><br>
                 <?= e($delivery['requester_address']) ?><br>
                 <?= e($delivery['requester_postcode']) ?>
             </p>

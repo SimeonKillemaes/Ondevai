@@ -18,13 +18,4 @@ final class PageController extends Controller
 
         $this->render('landing', ['title' => 'Welcome']);
     }
-
-    /** GET /dashboard – placeholder until the request flows are built. */
-    public function dashboard(): void
-    {
-        Auth::requireLogin();
-
-        $firstName = explode(' ', Auth::userName())[0];
-        $this->render('dashboard', ['title' => 'Dashboard', 'firstName' => $firstName]);
-    }
 }

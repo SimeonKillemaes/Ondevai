@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\BringAlongController;
+use OndeVai\Controllers\DashboardController;
 use OndeVai\Controllers\DeliveryController;
 use OndeVai\Controllers\PageController;
 use OndeVai\Controllers\ProfileController;
 use OndeVai\Controllers\RequestController;
+use OndeVai\Controllers\RewardsController;
 use OndeVai\Core\Database;
 use OndeVai\Core\Env;
 use OndeVai\Core\HttpException;
@@ -22,12 +24,15 @@ use OndeVai\Core\SystemClock;
 use OndeVai\Core\View;
 use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\GroupRepository;
+use OndeVai\Repositories\PointsRepository;
+use OndeVai\Repositories\RatingRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\TillTransactionRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AccountService;
 use OndeVai\Services\BringAlongService;
+use OndeVai\Services\ClosingService;
 use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
 use OndeVai\Services\NominatimGeocoder;
@@ -75,7 +80,28 @@ function profileController(): ProfileController
 {
     $db = Database::connection();
 
-    return new ProfileController(accountService(), new UserRepository($db), new StoreRepository($db));
+    return new ProfileController(accountService(), new UserRepository($db), new StoreRepository($db), new RatingRepository($db), new PointsRepository($db));
+}
+
+function closingService(): ClosingService
+{
+    $db = Database::connection();
+
+    return new ClosingService($db, new RequestRepository($db), new AssignmentRepository($db), new PointsRepository($db), new RatingRepository($db), new SystemClock());
+}
+
+function dashboardController(): DashboardController
+{
+    $db = Database::connection();
+
+    return new DashboardController(new PointsRepository($db), new RatingRepository($db));
+}
+
+function rewardsController(): RewardsController
+{
+    $db = Database::connection();
+
+    return new RewardsController(new PointsRepository($db), new UserRepository($db));
 }
 
 function requestController(): RequestController
@@ -83,7 +109,7 @@ function requestController(): RequestController
     $db = Database::connection();
     $service = new RequestService(new RequestRepository($db), new StoreRepository($db), new GroupRepository($db), new SystemClock());
 
-    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db));
+    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db), closingService());
 }
 
 function bringAlongService(): BringAlongService
@@ -110,7 +136,7 @@ function bringAlongController(): BringAlongController
 
 function deliveryController(): DeliveryController
 {
-    return new DeliveryController(bringAlongService());
+    return new DeliveryController(bringAlongService(), closingService());
 }
 
 // --- Routes ---
@@ -119,7 +145,7 @@ $router = new Router();
 $pages = new PageController();
 
 $router->get('/', fn () => $pages->landing());
-$router->get('/dashboard', fn () => $pages->dashboard());
+$router->get('/dashboard', fn () => dashboardController()->show());
 
 $router->get('/register', fn () => authController()->showRegister());
 $router->post('/register', fn () => authController()->register());
@@ -140,6 +166,8 @@ $router->get('/requests/{id}/edit', fn (string $id) => requestController()->edit
 $router->post('/requests/{id}/edit', fn (string $id) => requestController()->update($id));
 $router->get('/requests/{id}/cancel', fn (string $id) => requestController()->confirmCancel($id));
 $router->post('/requests/{id}/cancel', fn (string $id) => requestController()->cancel($id));
+$router->post('/requests/{id}/paid', fn (string $id) => requestController()->confirmPaid($id));
+$router->post('/requests/{id}/rating', fn (string $id) => requestController()->rate($id));
 
 $router->get('/bring-along', fn () => bringAlongController()->index());
 $router->get('/bring-along/requests/{id}', fn (string $id) => bringAlongController()->show($id));
@@ -150,6 +178,10 @@ $router->get('/deliveries/{id}', fn (string $id) => deliveryController()->show($
 $router->post('/deliveries/{id}/checklist', fn (string $id) => deliveryController()->checklist($id));
 $router->post('/deliveries/{id}/payment', fn (string $id) => deliveryController()->payment($id));
 $router->post('/deliveries/{id}/delivered', fn (string $id) => deliveryController()->delivered($id));
+$router->post('/deliveries/{id}/payment-received', fn (string $id) => deliveryController()->paymentReceived($id));
+$router->post('/deliveries/{id}/rating', fn (string $id) => deliveryController()->rate($id));
+
+$router->get('/rewards', fn () => rewardsController()->index());
 
 $router->get('/health', function (): void {
     $databaseOk = Database::isReachable();

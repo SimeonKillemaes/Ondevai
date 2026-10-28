@@ -27,12 +27,12 @@ function euro(string|float $amount): string
     return '€' . number_format((float) $amount, 2, '.', ',');
 }
 
-/** "★ 4.5 · 2 ratings", or '' when the person has no ratings yet. */
+/** "★ 4.5 · 2 ratings", or "no ratings yet" (US-25). */
 function rating_text(string|float|null $average, int|string $count): string
 {
     $count = (int) $count;
     if ($average === null || $count === 0) {
-        return '';
+        return 'no ratings yet';
     }
 
     return '★ ' . number_format((float) $average, 1) . ' · ' . $count . ($count === 1 ? ' rating' : ' ratings');

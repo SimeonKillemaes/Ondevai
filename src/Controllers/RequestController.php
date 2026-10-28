@@ -12,6 +12,7 @@ use OndeVai\Core\Session;
 use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\UserRepository;
+use OndeVai\Services\ClosingService;
 use OndeVai\Services\RequestService;
 use OndeVai\Services\RequestStatus;
 use OndeVai\Services\RequestValidator;
@@ -30,6 +31,7 @@ final class RequestController extends Controller
         private readonly UserRepository $users,
         private readonly StoreRepository $stores,
         private readonly GroupRepository $groups,
+        private readonly ClosingService $closing,
     ) {
     }
 
@@ -80,13 +82,60 @@ final class RequestController extends Controller
     public function show(string $id): void
     {
         $userId = Auth::requireLogin();
+
+        $this->renderShow($userId, (int) $id, []);
+    }
+
+    /** POST /requests/{id}/paid – "I have paid and received my groceries" (US-16) */
+    public function confirmPaid(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
         $request = $this->findOwnRequest($userId, (int) $id);
+
+        $reason = $this->closing->confirmPaidByRequester($userId, (int) $request['id']);
+        if ($reason === null) {
+            Session::flash('success', 'Thank you! Your helper now confirms that they received the payment.');
+        } else {
+            Session::flash('error', $reason);
+        }
+        Response::redirect('/requests/' . $request['id']);
+    }
+
+    /** POST /requests/{id}/rating – rate the helper (US-25) */
+    public function rate(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $request = $this->findOwnRequest($userId, (int) $id);
+
+        $input = Request::only(['stars', 'comment']);
+        $errors = $this->closing->rate($userId, (int) $request['id'], $input);
+        if ($errors !== []) {
+            $this->renderShow($userId, (int) $request['id'], $errors, 422, $input);
+            return;
+        }
+
+        Session::flash('success', 'Thank you for your rating.');
+        Response::redirect('/requests/' . $request['id']);
+    }
+
+    /**
+     * @param array<string, string> $errors rating errors
+     * @param array<string, string> $old the rating form values after an error
+     */
+    private function renderShow(int $userId, int $requestId, array $errors, int $status = 200, array $old = []): void
+    {
+        $request = $this->findOwnRequest($userId, $requestId);
 
         $this->render('requests/show', [
             'title' => 'Request ' . $request['request_code'],
             'request' => $request,
             'timeline' => RequestStatus::timeline($request['status']),
-        ]);
+            'ratings' => $this->closing->ratingsFor($requestId),
+            'errors' => $errors,
+            'old' => $old,
+        ], $status);
     }
 
     /** GET /requests/{id}/edit – the form filled in with the current request (US-28) */

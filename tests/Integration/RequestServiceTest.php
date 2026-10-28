@@ -165,9 +165,10 @@ final class RequestServiceTest extends DatabaseTestCase
     {
         $lists = $this->service->listForRequester(1);
 
-        $this->assertSame([1], array_column($lists['active'], 'id'));
+        // request 8 (delivered, deadline in 1 day) before request 1 (open, deadline in 2 days)
+        $this->assertSame([8, 1], array_column($lists['active'], 'id'));
         $this->assertSame([4], array_column($lists['past'], 'id'));
-        $this->assertSame(4, $lists['active'][0]['item_count']);
+        $this->assertSame(4, $lists['active'][1]['item_count']);
     }
 
     public function testActiveRequestsAreSortedByNearestDeadline(): void

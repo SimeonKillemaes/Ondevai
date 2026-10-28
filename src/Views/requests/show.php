@@ -1,9 +1,16 @@
 <?php
+use OndeVai\Core\Csrf;
+use OndeVai\Core\View;
 use OndeVai\Services\RequestStatus;
 use OndeVai\Services\RequestValidator;
 
 /** @var array<string, mixed> $request */
 /** @var list<array{label: string, state: string}> $timeline */
+/** @var list<array<string, mixed>> $ratings */
+/** @var array<string, string> $errors rating errors */
+/** @var array<string, string> $old */
+
+$helperFirstName = $request['helper_name'] !== null ? explode(' ', $request['helper_name'])[0] : '';
 
 $cancelReasons = [
     'by_requester' => 'You cancelled this request.',
@@ -31,6 +38,40 @@ $cancelReasons = [
     <p class="alert alert--notice"><?= e($cancelReasons[$request['cancel_reason']]) ?></p>
 <?php elseif ($request['status'] === RequestStatus::EXPIRED): ?>
     <p class="alert alert--notice">Nobody accepted this request before the deadline.</p>
+<?php endif; ?>
+
+<?php if ($request['status'] === RequestStatus::DELIVERED): ?>
+    <section class="panel panel--highlight" aria-labelledby="confirm-heading">
+        <h2 id="confirm-heading">Your shopping is delivered</h2>
+        <p>
+            <?= e($helperFirstName) ?> paid <strong><?= e(euro($request['amount'])) ?></strong>
+            <?php if ($request['amount_verified']): ?>
+                <span class="verified">✓ confirmed by Continente (simulation)</span>
+            <?php else: ?>
+                <span class="muted">– not verified</span>
+            <?php endif; ?>
+        </p>
+        <?php if ($request['requester_confirmed_at'] === null): ?>
+            <p>Pay <?= e($helperFirstName) ?> back by MB Way or in cash (you can use the code <span class="code"><?= e($request['request_code']) ?></span> as description). Then confirm:</p>
+            <form method="post" action="/requests/<?= e((string) $request['id']) ?>/paid">
+                <?= Csrf::field() ?>
+                <button type="submit" class="button">I have paid and received my groceries</button>
+            </form>
+        <?php else: ?>
+            <p>You confirmed on <?= e(local_time($request['requester_confirmed_at'], 'l j F, H:i')) ?>. Waiting for <?= e($helperFirstName) ?> to confirm that the payment arrived.</p>
+        <?php endif; ?>
+    </section>
+<?php elseif ($request['status'] === RequestStatus::CLOSED && $request['helper_id'] !== null): ?>
+    <div class="section-gap">
+    <?= View::render('partials/rating', [
+        'ratings' => $ratings,
+        'viewerId' => (int) $request['requester_id'],
+        'otherFirstName' => $helperFirstName,
+        'action' => '/requests/' . $request['id'] . '/rating',
+        'errors' => $errors,
+        'old' => $old,
+    ], null) ?>
+    </div>
 <?php endif; ?>
 
 <div class="detail-grid">
@@ -71,7 +112,7 @@ $cancelReasons = [
                 <dd>
                     <?= e($request['helper_name']) ?>
                     <?php $helperRating = rating_text($request['helper_rating'], $request['helper_rating_count']); ?>
-                    <?php if ($helperRating !== ''): ?><span class="rating"><?= e($helperRating) ?></span><?php endif; ?>
+                    <span class="rating"><?= e($helperRating) ?></span>
                 </dd>
             <?php endif; ?>
 

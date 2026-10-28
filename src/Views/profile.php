@@ -1,7 +1,10 @@
 <?php
 use OndeVai\Core\Csrf;
+use OndeVai\Services\PointsService;
 
 /** @var array<string, mixed> $user */
+/** @var array{average: ?string, count: int} $rating */
+/** @var int $balance */
 /** @var list<array{id: int, name: string}> $stores */
 /** @var array<string, string> $old */
 /** @var array<string, string> $errors */
@@ -11,6 +14,10 @@ use OndeVai\Core\Csrf;
 <div class="page-header">
     <h1>Your profile</h1>
     <p class="muted">Logged in as <?= e($user['email']) ?></p>
+    <p>
+        <span class="rating">Your rating: <?= e(rating_text($rating['average'], $rating['count'])) ?></span>
+        · <a href="/rewards"><?= e(number_format($balance)) ?> points (<?= e(PointsService::inEuros($balance)) ?>)</a>
+    </p>
 </div>
 
 <div class="profile-grid">

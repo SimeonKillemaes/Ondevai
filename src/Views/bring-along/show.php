@@ -13,7 +13,7 @@ $rating = rating_text($request['requester_rating'], $request['requester_rating_c
     <h1>Request from <?= e($request['requester_first_name']) ?></h1>
     <p class="muted">
         <?= e(Distance::label($request['distance_km'])) ?> from <?= e($store['name']) ?>
-        <?php if ($rating !== ''): ?> · <span class="rating"><?= e($rating) ?></span><?php endif; ?>
+        · <span class="rating"><?= e($rating) ?></span>
     </p>
 </div>
 

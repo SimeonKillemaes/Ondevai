@@ -355,7 +355,7 @@ final class BringAlongServiceTest extends DatabaseTestCase
 
         $tasks = $this->help->deliveries(2);
 
-        $this->assertSame([3, 6], $this->sorted(array_column($tasks['active'], 'id')));
+        $this->assertSame([3, 6, 8], $this->sorted(array_column($tasks['active'], 'id')));
         $this->assertSame([4], array_column($tasks['past'], 'id'));
     }
 
