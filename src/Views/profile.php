@@ -17,6 +17,7 @@ use OndeVai\Services\PointsService;
     <p>
         <span class="rating">Your rating: <?= e(rating_text($rating['average'], $rating['count'])) ?></span>
         · <a href="/rewards"><?= e(number_format($balance)) ?> points (<?= e(PointsService::inEuros($balance)) ?>)</a>
+        · <a href="/groups">My groups</a>
     </p>
 </div>
 

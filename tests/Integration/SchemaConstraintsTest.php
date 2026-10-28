@@ -65,6 +65,19 @@ final class SchemaConstraintsTest extends DatabaseTestCase
             "INSERT INTO group_members (group_id, user_id, role) VALUES (1, 3, 'admin')");
     }
 
+    public function testGroupNameOf61CharactersIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO user_groups (name, type, invite_code, created_by) VALUES (:name, 'public', 'TESTCODE0001', 1)",
+            ['name' => str_repeat('a', 61)]);
+    }
+
+    public function testEmptyGroupNameIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION,
+            "INSERT INTO user_groups (name, type, invite_code, created_by) VALUES ('', 'public', 'TESTCODE0001', 1)");
+    }
+
     public function testDeletingGroupRemovesItsMembersAndRequestLinks(): void
     {
         $this->execute('DELETE FROM user_groups WHERE id = 1');

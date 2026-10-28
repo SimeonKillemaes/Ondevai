@@ -36,7 +36,7 @@ CREATE TABLE users (
 -- "groups" is an SQL keyword, hence user_groups
 CREATE TABLE user_groups (
     id          serial PRIMARY KEY,
-    name        text NOT NULL,
+    name        text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 60),
     type        text NOT NULL CHECK (type IN ('private', 'public')),
     invite_code text NOT NULL UNIQUE,
     created_by  integer NOT NULL REFERENCES users (id),

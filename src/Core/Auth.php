@@ -65,6 +65,31 @@ final class Auth
         return $userId;
     }
 
+    /**
+     * US-19: after logging in or registering, go back to the invite link that sent the user to log in.
+     * Only /join/{code} paths are kept, so this can never send someone to another website.
+     */
+    public static function rememberReturnPath(string $path): void
+    {
+        if (self::isAllowedReturnPath($path)) {
+            $_SESSION['return_path'] = $path;
+        }
+    }
+
+    /** The remembered path (once), or null. */
+    public static function takeReturnPath(): ?string
+    {
+        $path = $_SESSION['return_path'] ?? null;
+        unset($_SESSION['return_path']);
+
+        return is_string($path) && self::isAllowedReturnPath($path) ? $path : null;
+    }
+
+    public static function isAllowedReturnPath(string $path): bool
+    {
+        return preg_match('#^/join/[A-Za-z0-9]+$#', $path) === 1;
+    }
+
     /** Guard for the register and log-in pages: logged-in users go to the dashboard. */
     public static function requireGuest(): void
     {

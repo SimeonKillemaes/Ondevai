@@ -9,8 +9,9 @@ namespace OndeVai\Core;
  * dispatch() returns the HTTP status: 200 when a handler ran, 404 for an
  * unknown path, 405 when the path exists but not for that method.
  *
- * A path may contain {name} parts, e.g. /requests/{id}. They only match digits
- * and are passed to the handler as arguments: /requests/42 → $handler('42').
+ * A path may contain {name} parts, e.g. /requests/{id}. They are passed to the handler
+ * as arguments: /requests/42 → $handler('42'). {code} matches letters and digits
+ * (invite codes); every other {name} only matches digits.
  */
 final class Router
 {
@@ -84,12 +85,16 @@ final class Router
         return null;
     }
 
-    /** "/requests/{id}/cancel" → "#^/requests/(\d+)/cancel$#" */
+    /** "/requests/{id}/cancel" → "#^/requests/(\d+)/cancel$#", "/join/{code}" → "#^/join/([A-Za-z0-9]+)$#" */
     private static function toRegex(string $pattern): string
     {
         $regex = preg_replace_callback(
             '#\{[a-z_]+\}|[^{]+#',
-            fn (array $part): string => $part[0][0] === '{' ? '(\d+)' : preg_quote($part[0], '#'),
+            fn (array $part): string => match (true) {
+                $part[0] === '{code}' => '([A-Za-z0-9]+)',
+                $part[0][0] === '{' => '(\d+)',
+                default => preg_quote($part[0], '#'),
+            },
             $pattern
         );
 

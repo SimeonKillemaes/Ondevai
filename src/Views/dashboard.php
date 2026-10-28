@@ -42,4 +42,13 @@ use OndeVai\Services\PointsService;
             <a class="button button--secondary" href="/rewards">Rewards</a>
         </div>
     </section>
+
+    <section class="panel panel--full">
+        <h2>Your groups</h2>
+        <p>Share requests only with neighbours you trust: your building, your street or your club.</p>
+        <div class="actions">
+            <a class="button" href="/groups">My groups</a>
+            <a class="button button--secondary" href="/groups/search">Find public groups</a>
+        </div>
+    </section>
 </div>

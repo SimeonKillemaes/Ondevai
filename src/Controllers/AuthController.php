@@ -51,7 +51,7 @@ final class AuthController extends Controller
         if ($result->notice !== null) {
             Session::flash('notice', $result->notice);
         }
-        Response::redirect('/dashboard');
+        Response::redirect(Auth::takeReturnPath() ?? '/dashboard');
     }
 
     /** GET /login */
@@ -82,7 +82,8 @@ final class AuthController extends Controller
         }
 
         Auth::login($user['id'], $user['name']);
-        Response::redirect('/dashboard');
+        // back to the invite link when that is where the user came from (US-19)
+        Response::redirect(Auth::takeReturnPath() ?? '/dashboard');
     }
 
     /** POST /logout */

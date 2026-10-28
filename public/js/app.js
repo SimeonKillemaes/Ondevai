@@ -106,3 +106,25 @@ if (itemList) {
   rows().forEach(setUpRow);
   refresh();
 }
+
+// Group page: "Copy link" for the invite link (US-18). Without JavaScript the button stays hidden
+// and the link can still be selected and copied by hand.
+document.querySelectorAll('button[data-copy-button]').forEach((button) => {
+  const input = document.getElementById(button.dataset.copyButton);
+  const status = button.closest('section')?.querySelector('[data-copy-status]');
+  if (!input) return;
+  button.hidden = false;
+
+  button.addEventListener('click', async () => {
+    input.select();
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(input.value);
+      copied = true;
+    } catch {
+      copied = document.execCommand('copy'); // older browsers, or http:// on a phone
+    }
+    button.textContent = copied ? 'Copied' : 'Copy link';
+    if (status) status.textContent = copied ? 'The link is copied. Paste it in a message to your neighbours.' : 'Copying did not work; select the link and copy it yourself.';
+  });
+});

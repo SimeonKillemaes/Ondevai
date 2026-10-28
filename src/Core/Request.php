@@ -17,6 +17,18 @@ final class Request
         return $trim ? trim($value) : $value;
     }
 
+    /**
+     * "https://ondevai.onrender.com" or "http://localhost:8000", for links that are copied
+     * and sent to others (the invite link). Render serves HTTPS through a proxy that says so
+     * in X-Forwarded-Proto.
+     */
+    public static function baseUrl(): string
+    {
+        $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+
+        return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    }
+
     /** A value from the URL query string (?store=2); '' when missing or not text. */
     public static function query(string $key): string
     {

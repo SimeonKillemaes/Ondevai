@@ -29,14 +29,17 @@ INSERT INTO users (id, name, email, password_hash, address, postcode, latitude, 
 -- Groups
 INSERT INTO user_groups (id, name, type, invite_code, created_by, created_at) VALUES
     (1, 'My building, Rua Brito Capelo', 'private', 'bc7Kq2xRb9Lm', 1, now() - interval '30 days'),
-    (2, 'Matosinhos Runners', 'public', 'mr4mW8tZc2Pv', 2, now() - interval '28 days');
+    (2, 'Matosinhos Runners', 'public', 'mr4mW8tZc2Pv', 2, now() - interval '28 days'),
+    (3, 'Leça da Palmeira Parents', 'public', 'lp7Hn3sQd5Kx', 3, now() - interval '25 days');
 
 INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES
     (1, 1, 'admin',  now() - interval '30 days'),
     (1, 2, 'member', now() - interval '29 days'),
     (2, 2, 'admin',  now() - interval '28 days'),
     (2, 3, 'member', now() - interval '20 days'),
-    (2, 1, 'member', now() - interval '15 days');
+    (2, 1, 'member', now() - interval '15 days'),
+    (3, 3, 'admin',  now() - interval '25 days'),
+    (3, 2, 'member', now() - interval '18 days');
 
 -- Requests
 --   1 open,     Fernanda, only for her building group

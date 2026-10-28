@@ -403,4 +403,78 @@ final class RequestRepository
 
         return $statement->rowCount() === 1;
     }
+
+    // --- groups (flow 5) ---
+
+    /**
+     * US-27: the open requests of this requester that are shared with this group, with all their
+     * groups. With $lock the rows stay locked until the end of the transaction, so a helper cannot
+     * accept one of them halfway through leaving.
+     *
+     * @return list<array{id: int, request_code: string, deadline: string, visible_to_all: bool, item_count: int, group_ids: list<int>, store_ids: list<int>}>
+     */
+    public function openOfRequesterInGroup(int $requesterId, int $groupId, bool $lock = false): array
+    {
+        $statement = $this->db->prepare(
+            "SELECT r.id, r.request_code, r.deadline, r.visible_to_all,
+                    (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
+                    (SELECT string_agg(rs.store_id::text, ',') FROM request_stores rs WHERE rs.request_id = r.id) AS store_id_list,
+                    (SELECT string_agg(rg.group_id::text, ',') FROM request_groups rg WHERE rg.request_id = r.id) AS group_id_list
+               FROM requests r
+              WHERE r.requester_id = :requester_id AND r.status = 'open'
+                AND EXISTS (SELECT 1 FROM request_groups rg WHERE rg.request_id = r.id AND rg.group_id = :group_id)
+              ORDER BY r.deadline" . ($lock ? ' FOR UPDATE OF r' : '')
+        );
+        $statement->execute(['requester_id' => $requesterId, 'group_id' => $groupId]);
+
+        return array_map([$this, 'withIdLists'], $statement->fetchAll());
+    }
+
+    /** US-27: the request is no longer shared with this group. */
+    public function unlinkGroup(int $requestId, int $groupId): void
+    {
+        $this->db->prepare('DELETE FROM request_groups WHERE request_id = :request_id AND group_id = :group_id')
+            ->execute(['request_id' => $requestId, 'group_id' => $groupId]);
+    }
+
+    /**
+     * US-27: open → cancelled when nobody can see the request any more. The SQL checks it once more
+     * itself (not shared with everyone, no group left), so a request that is still visible somewhere
+     * is never cancelled by mistake.
+     */
+    public function cancelWithNoVisibilityLeft(int $requestId): bool
+    {
+        $statement = $this->db->prepare(
+            "UPDATE requests SET status = 'cancelled', cancel_reason = 'no_visibility_left'
+              WHERE id = :id AND status = 'open' AND NOT visible_to_all
+                AND NOT EXISTS (SELECT 1 FROM request_groups rg WHERE rg.request_id = requests.id)"
+        );
+        $statement->execute(['id' => $requestId]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    /**
+     * The group page: open, unexpired requests shared with this group, nearest deadline first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function openForGroup(int $groupId, DateTimeImmutable $now): array
+    {
+        $statement = $this->db->prepare(
+            "SELECT r.id, r.requester_id, r.deadline, r.estimated_total,
+                    split_part(u.name, ' ', 1) AS requester_first_name,
+                    (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
+                    (SELECT string_agg(s.name, ', ' ORDER BY s.name)
+                       FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names
+               FROM requests r
+               JOIN users u ON u.id = r.requester_id
+              WHERE r.status = 'open' AND r.deadline > :now
+                AND EXISTS (SELECT 1 FROM request_groups rg WHERE rg.request_id = r.id AND rg.group_id = :group_id)
+              ORDER BY r.deadline"
+        );
+        $statement->execute(['group_id' => $groupId, 'now' => $now->format(DATE_ATOM)]);
+
+        return $statement->fetchAll();
+    }
 }

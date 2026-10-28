@@ -15,7 +15,7 @@ use PDOException;
 
 /**
  * Requests against the test database (flow 2).
- * Seed: Fernanda (1) is in groups 1 and 2, Rui (3) only in group 2, Marta (4) in none.
+ * Seed: Fernanda (1) is in groups 1 and 2, Rui (3) in groups 2 and 3, Marta (4) in none.
  * Request 1 = Fernanda open, 3 = Rui accepted, 4 = Fernanda closed.
  */
 final class RequestServiceTest extends DatabaseTestCase
@@ -101,7 +101,7 @@ final class RequestServiceTest extends DatabaseTestCase
 
     public function testSharingWithAGroupYouAreNotInIsRefused(): void
     {
-        // Rui (3) is only in group 2, not in group 1
+        // Rui (3) is in groups 2 and 3, not in group 1
         $result = $this->service->create(3, $this->input(['groups' => ['1']]));
 
         $this->assertArrayHasKey('visibility', $result['errors']);

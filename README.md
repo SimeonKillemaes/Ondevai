@@ -55,7 +55,8 @@ php -S localhost:8000 -t public
 ```
 
 - http://localhost:8000 – landing page; register, or log in with a demo user (see above)
-- http://localhost:8000/dashboard, /requests (My requests), /requests/new, /bring-along (lists to bring along), /deliveries (My deliveries), /rewards and /profile – after logging in
+- http://localhost:8000/dashboard, /requests (My requests), /requests/new, /bring-along (lists to bring along), /deliveries (My deliveries), /groups (My groups), /groups/search (public groups), /rewards and /profile – after logging in
+- http://localhost:8000/join/bc7Kq2xRb9Lm – invite link of the demo group "My building, Rua Brito Capelo"
 - http://localhost:8000/health – JSON: `{"status":"ok","database":"ok"}` (HTTP 200),
   or `{"status":"error","database":"error"}` (HTTP 503) when the database is not reachable
 

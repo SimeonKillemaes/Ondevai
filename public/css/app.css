@@ -123,6 +123,76 @@ a {
     color: var(--color-muted);
 }
 
+/* --- Groups --- */
+
+.badge--private {
+    background: #EDE9E3;
+    color: #2B2B2B;
+}
+
+.badge--public {
+    background: #E3F0E6;
+    color: #24542E;
+}
+
+.invite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-1);
+}
+
+.invite__field {
+    flex: 1 1 16rem;
+    margin: 0;
+}
+
+.invite__field input {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.875rem;
+}
+
+.member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.member-list__item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--touch-target);
+    padding: 0.375rem 0;
+    border-bottom: 1px solid #ECE7E0;
+}
+
+.member-list__item:last-child {
+    border-bottom: 0;
+}
+
+.member-list__name {
+    display: block;
+    font-weight: 500;
+}
+
+.member-list__role {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+/* a search result: name and member count, with the Join button on the right */
+.search-result {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+}
+
+.search-result__text {
+    display: grid;
+    gap: 0.25rem;
+}
+
 /* --- Header navigation --- */
 
 /* Phone: logo and Log out on row 1, the navigation on row 2. Wider: everything on one row. */
@@ -167,6 +237,11 @@ a {
     color: #FFFFFF;
     font-size: 0.9375rem;
     font-weight: 500;
+}
+
+/* Groups only fits in the menu from 48rem; on phones it is on the Dashboard and Profile */
+.site-nav a.site-nav__wide {
+    display: none;
 }
 
 /* first link lines up with the logo on the second row */
@@ -1065,6 +1140,10 @@ a {
         font-size: 1rem;
     }
 
+    .site-nav a.site-nav__wide {
+        display: inline-flex;
+    }
+
     .site-header__inner:not(.site-header__inner--guest) .site-nav a:first-child {
         padding-left: var(--space-1);
     }
@@ -1113,5 +1192,15 @@ a {
 
     .request-list {
         grid-template-columns: 1fr 1fr;
+    }
+
+    /* a panel that takes the whole row of a two-column grid (Your groups on the dashboard) */
+    .panel--full {
+        grid-column: 1 / -1;
+    }
+
+    /* the group page: requests next to the members, so one card per row */
+    .detail-grid .request-list {
+        grid-template-columns: 1fr;
     }
 }

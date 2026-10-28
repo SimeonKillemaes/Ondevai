@@ -64,9 +64,9 @@ Named `user_groups` because `GROUPS` is an SQL keyword.
 | Column | Type | Rules |
 |---|---|---|
 | id | serial | **PK** |
-| name | text | not null |
+| name | text | not null, 1–60 characters |
 | type | text | not null, one of `private`, `public` |
-| invite_code | text | not null, unique (random, used in the invite link) |
+| invite_code | text | not null, unique (random, used in the invite link; public groups get one too, but it is never shown) |
 | created_by | integer | not null, **FK → users.id** |
 | created_at | timestamptz | not null, default now() |
 
@@ -200,4 +200,4 @@ Real Continente stores (addresses and coordinates looked up once in OpenStreetMa
 | Continente Bom Dia Cufra (Av. da Boavista) | bom_dia | Avenida da Boavista 2528, 4100-119 Porto |
 | Continente Bom Dia Via Rápida | bom_dia | Via de Cintura Interna, 4150-004 Porto |
 
-Users, groups and requests as described in `SPEC.md` §5, so every screen has content.
+Users, groups and requests as described in `SPEC.md` §5, so every screen has content. A second public group, "Leça da Palmeira Parents" (Rui admin, Inês member), gives the public-group search something to find.

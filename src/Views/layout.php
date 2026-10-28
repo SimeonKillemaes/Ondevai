@@ -29,6 +29,8 @@ $flashes = Session::takeFlashes();
                     <a href="/requests">Requests</a>
                     <a href="/bring-along">Bring along</a>
                     <a href="/deliveries">Deliveries</a>
+                    <!-- not in the phone menu (it would need a third row); there via Dashboard and Profile -->
+                    <a href="/groups" class="site-nav__wide">Groups</a>
                     <a href="/profile">Profile</a>
                 <?php else: ?>
                     <a href="/login">Log in</a>

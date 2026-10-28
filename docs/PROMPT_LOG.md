@@ -688,3 +688,57 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** TESTING.md: check 4.16 (points history) recorded as passed; all manual checks of flows 1–4 passed.
 
 ---
+
+## 2026-10-28 12:58 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Read CLAUDE.md, ARCHITECTURE.md, SPEC.md and docs/data-model.md. Task: step 8 of docs/PLAN.md, flow 5 Groups: US-18 (create a group), US-19 (join with an invite link), US-23 (find and join a public group) and the “leave a group” story. Requests can already be shared with groups; this flow builds the group management around it.
+>
+> My groups page: the groups I belong to (name, private/public, number of members, my role), plus buttons “Create a group” and “Find public groups”.
+> Create a group (US-18):
+> Name (required, max. 60 characters) and type, private or public, with one sentence explaining the difference.
+> The creator becomes the admin.
+> A private group gets a random invite code.
+> Group page (members only; others get a 404):
+> Name, type, members with their role and rating, and the group’s open requests (linking to the feed).
+> For private groups, the admin sees the invite link (full URL) with a “Copy link” button.
+> Join with an invite link (US-19): /join/{code}.
+> Logged in: show the group name and a “Join group” button.
+> Not logged in: send the user to log in or register first, then bring them back to the join page.
+> An invalid code shows a clear error. Joining twice has no effect.
+> Public groups (US-23): search public groups by name and join with one click. Private groups never appear in search results.
+> Leave a group (the story in SPEC.md):
+> A “Leave group” button with a confirmation page. If the user has open requests that are shared only with this group, the confirmation lists them and says they will be cancelled.
+> In one transaction:
+> Remove the membership.
+> Remove this group from the leaver’s open requests; cancel those with no visibility left, with a cancel_reason that the requester sees on the request page.
+> If the leaver was the admin, make the longest-standing remaining member the admin.
+> If no members remain, delete the group.
+> Requests that were already accepted are not affected.
+> After leaving, the group’s requests and page are no longer visible to that user, also via a direct URL.
+> Tests:
+> Unit tests for every rule: admin hand-over to the longest-standing member, deleting the last member’s group, cancelling only requests with no visibility left, an invalid or repeated join, and public versus private search.
+> An integration test that leaving is all-or-nothing.
+> Playwright: Fernanda creates a private group and copies the invite link; Inês joins through the link; Fernanda posts a group-only request; Inês sees it under My groups and Rui (not a member) does not see it anywhere, also not via the direct URL; Inês leaves and then no longer sees it.
+> Add the manual checks for flow 5 to docs/TESTING.md.
+>
+> First give me your plan and wait for my “go”.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-28 13:03 · Claude Code
+
+**Prompt**
+> 1. okay
+> 2. show nothing until something is typed, but it cdoesn't need to be the perfect name of the group (if possible)
+> 3.yes
+>
+> go
+
+**Result:** Flow 5 groups built: create (private/public), invite link with copy and log-in return, public search (part of name, accents ignored), group page for members only, leave in one transaction (admin hand-over, delete when empty, cancel requests with no visibility left); name ≤ 60 check in schema, second public group in seed; 407 PHPUnit and 34 Playwright passing.
+
+---

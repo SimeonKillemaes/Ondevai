@@ -4,8 +4,8 @@
 
 | Kind | Command | What it covers |
 |---|---|---|
-| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry, feed, distance, checklist and payment-report rules, simulated Continente, points (incl. Lisbon weeks and months), confirmation order and rating rules (no database) |
-| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account, request and bring-along services (incl. payment reports), closing with points and ratings, and real races for accepting and for closing, against the Neon **test** branch |
+| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry, feed, distance, checklist and payment-report rules, simulated Continente, points (incl. Lisbon weeks and months), confirmation order and rating rules, group rules (name, next admin, which requests are cancelled, invite codes, search words) (no database) |
+| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account, request and bring-along services (incl. payment reports), closing with points and ratings, groups (create, join, search, leave) and leaving as all-or-nothing, and real races for accepting and for closing, against the Neon **test** branch |
 | End-to-end (Playwright) | `npx playwright test` | Critical flows in a real browser, at desktop size and 360 px phone width |
 
 Run PHPUnit and Playwright one after the other: both reset the test branch.
@@ -111,3 +111,34 @@ Start with fresh demo data: `php bin/db.php reset`. Request FRN8D3LV is already 
 | 4.14 | As Inês, open Dashboard | Points (and euros, "simulation"), rating, and links New request, My requests, Bring along a list, My deliveries, Rewards | As expected | 28/10/2026 |
 | 4.15 | Phone width (360 px): request page (closed), delivery page, Rewards, Dashboard | Everything readable; the Rewards table fits without sideways scrolling; no sideways scrolling anywhere | As expected | 28/10/2026 |
 | 4.16 | As Inês (fresh demo data), open Rewards | 200 points (= €2.00); "Points history" with seven "Delivery for …" rows (+100) and one grey row "Discount used (simulation) · Continente Matosinhos · −500" | As expected | 28/10/2026 |
+
+### Flow 5 – Groups (US-18, US-19, US-23, US-27)
+
+Start with fresh demo data: `php bin/db.php reset`. Use two or three browsers (or a private window) for different people.
+Seed: "My building, Rua Brito Capelo" (private: Fernanda admin, Inês), "Matosinhos Runners" (public: Inês admin, Rui, Fernanda), "Leça da Palmeira Parents" (public: Rui admin, Inês). Marta is in no group.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| 5.1 | As Fernanda, open Groups (menu on desktop; on a phone via Dashboard → My groups or Profile → My groups) | "My groups" with her two groups: name, Private/Public, number of members, her role; buttons "Create a group" and "Find public groups" | | |
+| 5.2 | Create a group with an empty name, then with 61 characters | Error next to the name field; nothing is saved (the field itself stops at 60 characters, so paste 61 to test) | | |
+| 5.3 | Create a private group "Rua Nova 8" | Group page: you are the admin, 1 member, an "Invite link" panel with the full URL (`http://localhost:8000/join/…`) | | |
+| 5.4 | Press "Copy link" and paste it in a new browser tab | The button says "Copied"; the pasted link is the same as the one shown | | |
+| 5.5 | Open the link in a private window (logged out) | Log-in page with "Log in or create an account to join "Rua Nova 8"" | | |
+| 5.6 | Log in there as Inês | Straight back to the invite page: group name and "Join group" | | |
+| 5.7 | Press "Join group" | Group page, "Welcome! You are now a member…"; members Fernanda (Admin) and Inês (Member) with their ratings; Inês does not see the invite link | | |
+| 5.8 | Open the invite link again as Inês | "You are already a member of this group."; no Join button; the member count stays 2 | | |
+| 5.9 | Open `/join/zzzzzzzzzzzz` | Error page: "This invite link is not valid…" (error code 404) | | |
+| 5.10 | Register a new user from the invite link (logged out → "Create an account") | After registering you land on the invite page, not on the dashboard | | |
+| 5.11 | As Fernanda, post a request shared only with "Rua Nova 8" (untick Everyone) | Request posted; it shows on the group page under "Open requests" as "Your request" | | |
+| 5.12 | As Inês, open Bring along → My groups (store Continente Matosinhos), and the group page | The request is in the list and on the group page; clicking it opens the request | | |
+| 5.13 | As Rui, open Bring along (both tabs, Continente Matosinhos), then type `/bring-along/requests/<id>` and `/groups/<id>` | The request is in neither tab; both URLs give "does not exist" (404) | | |
+| 5.14 | As Marta, Find public groups without typing anything | "Type part of a group's name to find it."; no list | | |
+| 5.15 | Search `runners`, `RUNN`, `leca`, `run matosinhos` | Each finds the right group (capitals, accents and word order do not matter) | | |
+| 5.16 | Search `building` and `Brito` | "No public group found" (private groups never appear) | | |
+| 5.17 | Press "Join" next to "Leça da Palmeira Parents" | Group page with Marta as member; searching again shows "you are a member" and "Open" instead of "Join" | | |
+| 5.18 | As Inês, press "Leave group" on "Rua Nova 8" | Confirmation page; after "Yes, leave group": "You left the group."; the group is gone from My groups; the request and `/groups/<id>` give 404 for her | | |
+| 5.19 | As Fernanda (admin of "My building"), press "Leave group" | The confirmation lists FRN4K2QA as "will be cancelled" and says the longest-standing member becomes admin | | |
+| 5.20 | Confirm leaving | "1 request … has been cancelled"; FRN4K2QA shows "This request was cancelled because you left the only group it was shared with."; FRN8D3LV (delivered) is unchanged; as Inês, "My building" now shows Inês as Admin | | |
+| 5.21 | As Fernanda, leave "Rua Nova 8" now that she is the only member | The confirmation says the group will be deleted; afterwards "…the group has been deleted" | | |
+| 5.22 | Keyboard only: create a group (arrows switch Private/Public), copy the link, search and join, leave | Everything reachable with Tab, focus always visible | | |
+| 5.23 | Phone width (360 px) and desktop (1280 px): My groups, Create a group, group page, Find public groups, invite page, leave page | No sideways scrolling; on a phone the menu stays on one row (Groups is on the Dashboard and Profile); on desktop the group page shows requests next to members | | |

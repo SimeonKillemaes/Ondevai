@@ -14,7 +14,7 @@ $helperFirstName = $request['helper_name'] !== null ? explode(' ', $request['hel
 
 $cancelReasons = [
     'by_requester' => 'You cancelled this request.',
-    'no_visibility_left' => 'This request was cancelled because it was no longer shared with anyone.',
+    'no_visibility_left' => 'This request was cancelled because you left the only group it was shared with.',
 ];
 ?>
 <p class="back-link"><a href="/requests">← My requests</a></p>

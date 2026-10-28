@@ -17,7 +17,7 @@ use OndeVai\Tests\Support\FakeContinenteGateway;
 
 /**
  * The helper's side against the test database (flow 3).
- * Seed: Fernanda (1) and Inês (2) are in groups 1 and 2, Rui (3) only in group 2, Marta (4) in none.
+ * Seed: Fernanda (1) and Inês (2) are in groups 1 and 2 (Inês also in 3), Rui (3) in groups 2 and 3, Marta (4) in none.
  * Open requests at store 1 (Continente Matosinhos):
  *   1 Fernanda, group 1 only · 5 Rui, everyone · 6 Marta, everyone · 7 Rui, group 2 only.
  * Request 3 (Rui, stores 1 and 3) is accepted by Inês (card 2720004815162), checklist still empty.

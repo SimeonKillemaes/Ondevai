@@ -128,4 +128,33 @@ final class RouterTest extends TestCase
         $this->assertSame(['POST'], $this->router->allowedMethods('/requests/7/cancel'));
         $this->assertSame([], $this->calls);
     }
+
+    // --- paths with {code} (invite links) ---
+
+    public function testCodeParameterMatchesLettersAndDigits(): void
+    {
+        $this->router->get('/join/{code}', function (string $code): void { $this->calls[] = "join $code"; });
+
+        $this->assertSame(200, $this->router->dispatch('GET', '/join/bc7Kq2xRb9Lm'));
+        $this->assertSame(['join bc7Kq2xRb9Lm'], $this->calls);
+    }
+
+    public function testCodeParameterRefusesOtherCharacters(): void
+    {
+        $this->router->get('/join/{code}', function (string $code): void { $this->calls[] = "join $code"; });
+
+        $this->assertSame(404, $this->router->dispatch('GET', '/join/abc-def'));
+        $this->assertSame(404, $this->router->dispatch('GET', '/join/abc%27OR'));
+        $this->assertSame(404, $this->router->dispatch('GET', '/join/'));
+        $this->assertSame([], $this->calls);
+    }
+
+    public function testIdStillOnlyMatchesDigitsNextToACodeRoute(): void
+    {
+        $this->router->get('/join/{code}', function (string $code): void { $this->calls[] = "join $code"; });
+        $this->addRequestRoutes();
+
+        $this->assertSame(404, $this->router->dispatch('GET', '/requests/abc'));
+        $this->assertSame([], $this->calls);
+    }
 }

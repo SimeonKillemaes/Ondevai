@@ -11,6 +11,7 @@ use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\BringAlongController;
 use OndeVai\Controllers\DashboardController;
 use OndeVai\Controllers\DeliveryController;
+use OndeVai\Controllers\GroupController;
 use OndeVai\Controllers\PageController;
 use OndeVai\Controllers\ProfileController;
 use OndeVai\Controllers\RequestController;
@@ -35,6 +36,7 @@ use OndeVai\Services\BringAlongService;
 use OndeVai\Services\ClosingService;
 use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
+use OndeVai\Services\GroupService;
 use OndeVai\Services\NominatimGeocoder;
 use OndeVai\Services\RequestService;
 use OndeVai\Services\SimulatedContinenteGateway;
@@ -139,6 +141,13 @@ function deliveryController(): DeliveryController
     return new DeliveryController(bringAlongService(), closingService());
 }
 
+function groupController(): GroupController
+{
+    $db = Database::connection();
+
+    return new GroupController(new GroupService($db, new GroupRepository($db), new RequestRepository($db), new SystemClock()));
+}
+
 // --- Routes ---
 
 $router = new Router();
@@ -182,6 +191,17 @@ $router->post('/deliveries/{id}/payment-received', fn (string $id) => deliveryCo
 $router->post('/deliveries/{id}/rating', fn (string $id) => deliveryController()->rate($id));
 
 $router->get('/rewards', fn () => rewardsController()->index());
+
+$router->get('/groups', fn () => groupController()->index());
+$router->get('/groups/new', fn () => groupController()->create());
+$router->post('/groups', fn () => groupController()->store());
+$router->get('/groups/search', fn () => groupController()->search());
+$router->get('/groups/{id}', fn (string $id) => groupController()->show($id));
+$router->post('/groups/{id}/join', fn (string $id) => groupController()->joinPublic($id));
+$router->get('/groups/{id}/leave', fn (string $id) => groupController()->confirmLeave($id));
+$router->post('/groups/{id}/leave', fn (string $id) => groupController()->leave($id));
+$router->get('/join/{code}', fn (string $code) => groupController()->showJoin($code));
+$router->post('/join/{code}', fn (string $code) => groupController()->join($code));
 
 $router->get('/health', function (): void {
     $databaseOk = Database::isReachable();
