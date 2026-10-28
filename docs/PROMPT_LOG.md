@@ -670,3 +670,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Seed: Inês's six older deliveries now have realistic 4–5 item lists (brand rules, other brand taken, skipped) and estimated totals; all amounts above €10. All tests pass.
 
 ---
+
+## 2026-10-28 11:19 · Claude Code
+
+**Prompt**
+> one more remark. After a request is closed, you can show the amount paid and no longer the estimate. Estimate is only before request is accepted
+
+**Result:** Estimate shown only until the payment is reported; from then on the amount paid (My requests cards, request page, delivery page). 354 PHPUnit + 28 Playwright pass.
+
+---

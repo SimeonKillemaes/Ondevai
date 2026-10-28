@@ -104,8 +104,11 @@ $cancelReasons = [
             <dt>Stores</dt>
             <dd><?= e(implode(', ', $request['stores'])) ?></dd>
 
-            <dt>Estimated total</dt>
-            <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) : '<span class="muted">not given</span>' ?></dd>
+            <?php if ($request['amount'] === null): ?>
+                <!-- the estimate only until the payment is reported; then the amount paid replaces it -->
+                <dt>Estimated total</dt>
+                <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) : '<span class="muted">not given</span>' ?></dd>
+            <?php endif; ?>
 
             <?php if ($request['helper_name'] !== null): ?>
                 <dt>Your helper</dt>

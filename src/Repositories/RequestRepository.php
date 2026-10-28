@@ -131,6 +131,7 @@ final class RequestRepository
     {
         $statement = $this->db->prepare(
             "SELECT r.id, r.status, r.deadline, r.estimated_total, r.request_code, r.created_at,
+                    (SELECT a.amount FROM assignments a WHERE a.request_id = r.id) AS amount,
                     (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
                     (SELECT string_agg(s.name, ', ' ORDER BY s.name)
                        FROM request_stores rs JOIN stores s ON s.id = rs.store_id

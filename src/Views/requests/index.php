@@ -14,7 +14,11 @@ $card = function (array $request): void {
             </span>
             <span class="request-card__title">
                 <?= e((string) $request['item_count']) ?> <?= (int) $request['item_count'] === 1 ? 'item' : 'items' ?>
-                <?= $request['estimated_total'] !== null ? ' · about ' . e(euro($request['estimated_total'])) : '' ?>
+                <?php if ($request['amount'] !== null): ?>
+                    · <?= e(euro($request['amount'])) ?> paid
+                <?php elseif ($request['estimated_total'] !== null): ?>
+                    · about <?= e(euro($request['estimated_total'])) ?>
+                <?php endif; ?>
             </span>
             <span class="request-card__meta">Deadline <?= e(local_time($request['deadline'])) ?></span>
             <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>

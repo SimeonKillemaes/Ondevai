@@ -206,8 +206,17 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                 <dt>Buy at</dt>
                 <dd><?= e(implode(', ', array_column($delivery['stores'], 'name'))) ?></dd>
 
-                <dt>Estimated total</dt>
-                <dd><?= $delivery['estimated_total'] !== null ? e(euro($delivery['estimated_total'])) : '<span class="muted">no estimate</span>' ?></dd>
+                <?php if ($delivery['amount'] === null): ?>
+                    <!-- the estimate helps while shopping; after paying, the amount paid replaces it -->
+                    <dt>Estimated total</dt>
+                    <dd><?= $delivery['estimated_total'] !== null ? e(euro($delivery['estimated_total'])) : '<span class="muted">no estimate</span>' ?></dd>
+                <?php else: ?>
+                    <dt>Amount paid</dt>
+                    <dd>
+                        <?= e(euro($delivery['amount'])) ?>
+                        <?= $delivery['amount_verified'] ? '<span class="verified">✓ confirmed by Continente (simulation)</span>' : '<span class="muted">– not verified</span>' ?>
+                    </dd>
+                <?php endif; ?>
             </dl>
         </section>
     </div>
