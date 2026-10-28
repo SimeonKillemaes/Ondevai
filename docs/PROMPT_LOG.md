@@ -753,3 +753,29 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Bring along → My groups: each card shows which of the helper's groups the request is shared with (FeedRules::sharedGroupNames); address check in helping.spec made specific; 412 PHPUnit and 34 Playwright passing.
 
 ---
+
+## 2026-10-28 17:11 · Claude Code
+
+**Prompt**
+> Every test for flow 5 worked.
+>
+> 2 new things I think are good improvements:
+>
+> - You don't need to say your role in every group. It can be at the side as it is when you click on a group but not in my groups everywhere, because for a normal member its not so relevant.
+>
+> - Per group instead of role more interesting can be that you see the amount of open requests...
+>
+> What do you think?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-10-28 17:14 · Claude Code
+
+**Prompt**
+> only the open requests you can bring
+
+**Result:** My groups cards: role text removed (only an "Admin" label), number of open requests you can bring along per group (not your own, before the deadline); TESTING 5.1 updated and 5.1b added; 416 PHPUnit and 34 Playwright passing.
+
+---

@@ -106,6 +106,14 @@ test('private group: invite link, group-only request, and leaving', async ({ bro
   await expect(fernanda).toHaveURL(/\/requests\/\d+$/);
   const requestId = fernanda.url().split('/').pop() ?? '';
 
+  // My groups counts the requests you can bring along: 1 for Inês, 0 for Fernanda (it is her own)
+  const groupCard = (page: Page) => page.locator(`a[href="${groupUrl}"]`);
+  await ines.goto('/groups');
+  await expect(groupCard(ines)).toContainText('2 members · 1 request to bring along');
+  await fernanda.goto('/groups');
+  await expect(groupCard(fernanda)).toContainText('nothing to bring along right now');
+  await expect(groupCard(fernanda)).toContainText('Admin');
+
   // 4. Inês sees it under My groups and on the group page
   await ines.goto('/bring-along?store=1&tab=groups');
   const inesCard = ines.locator(`a[href^="/bring-along/requests/${requestId}?"]`);

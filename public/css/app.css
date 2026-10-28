@@ -188,6 +188,12 @@ a {
     align-items: center;
 }
 
+/* My groups: the number of requests you can bring along, in the accent colour (5.6:1 on white) */
+.open-count {
+    color: var(--color-accent);
+    font-weight: 700;
+}
+
 /* Bring along, My groups tab: the group(s) a request is shared with */
 .request-card__groups {
     display: flex;

@@ -58,10 +58,14 @@ final class GroupService
         return ['errors' => [], 'groupId' => $groupId];
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * My groups, each with the number of requests I can bring along there.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function myGroups(int $userId): array
     {
-        return $this->groups->myGroups($userId);
+        return $this->groups->myGroups($userId, $this->clock->now());
     }
 
     /**

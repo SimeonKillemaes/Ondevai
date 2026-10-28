@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OndeVai\Repositories;
 
+use DateTimeImmutable;
 use OndeVai\Core\Transaction;
 use PDO;
 
@@ -36,21 +37,25 @@ final class GroupRepository
     }
 
     /**
-     * My groups: with type, my role and the number of members.
+     * My groups: with type, my role, the number of members and the number of requests I can
+     * bring along there (open, before the deadline, shared with the group, not my own).
      *
-     * @return list<array{id: int, name: string, type: string, role: string, member_count: int}>
+     * @return list<array{id: int, name: string, type: string, role: string, member_count: int, open_count: int}>
      */
-    public function myGroups(int $userId): array
+    public function myGroups(int $userId, DateTimeImmutable $now): array
     {
         $statement = $this->db->prepare(
-            'SELECT g.id, g.name, g.type, m.role,
-                    (SELECT count(*) FROM group_members all_m WHERE all_m.group_id = g.id) AS member_count
+            "SELECT g.id, g.name, g.type, m.role,
+                    (SELECT count(*) FROM group_members all_m WHERE all_m.group_id = g.id) AS member_count,
+                    (SELECT count(*) FROM requests r
+                       JOIN request_groups rg ON rg.request_id = r.id AND rg.group_id = g.id
+                      WHERE r.status = 'open' AND r.deadline > :now AND r.requester_id <> :requester_id) AS open_count
                FROM user_groups g
                JOIN group_members m ON m.group_id = g.id
               WHERE m.user_id = :user_id
-              ORDER BY g.name'
+              ORDER BY g.name"
         );
-        $statement->execute(['user_id' => $userId]);
+        $statement->execute(['user_id' => $userId, 'requester_id' => $userId, 'now' => $now->format(DATE_ATOM)]);
 
         return $statement->fetchAll();
     }

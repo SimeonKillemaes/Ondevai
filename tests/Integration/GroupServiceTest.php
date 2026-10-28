@@ -128,6 +128,47 @@ final class GroupServiceTest extends DatabaseTestCase
         $this->assertSame($before, (int) $this->fetchValue('SELECT count(*) FROM user_groups'));
     }
 
+    // --- My groups: requests to bring along ---
+
+    /** @return array<string, int> group name => number of requests this user can bring along there */
+    private function openCounts(int $userId): array
+    {
+        return array_map('intval', array_column($this->groups->myGroups($userId), 'open_count', 'name'));
+    }
+
+    public function testMyGroupsCountsTheOpenRequestsYouCanBringAlong(): void
+    {
+        // Inês: request 1 (Fernanda) in the building, request 7 (Rui) in the Runners;
+        // request 8 (delivered, building) and 3 (accepted, Runners) do not count
+        $this->assertSame([
+            'Leça da Palmeira Parents' => 0,
+            'Matosinhos Runners' => 1,
+            'My building, Rua Brito Capelo' => 1,
+        ], $this->openCounts(self::INES));
+    }
+
+    public function testYourOwnRequestsDoNotCount(): void
+    {
+        // Fernanda's own request 1 is the only open one in her building group
+        $this->assertSame(0, $this->openCounts(self::FERNANDA)['My building, Rua Brito Capelo']);
+        $this->assertSame(1, $this->openCounts(self::FERNANDA)['Matosinhos Runners']);
+    }
+
+    public function testRequestsPastTheirDeadlineDoNotCount(): void
+    {
+        $this->execute("UPDATE requests SET deadline = now() - interval '1 minute' WHERE id = 7");
+
+        $this->assertSame(0, $this->openCounts(self::INES)['Matosinhos Runners']);
+    }
+
+    public function testMyGroupsShowsRoleAndMemberCount(): void
+    {
+        $groups = array_column($this->groups->myGroups(self::INES), null, 'name');
+
+        $this->assertSame(['member', 2, 'private'], [$groups['My building, Rua Brito Capelo']['role'], $groups['My building, Rua Brito Capelo']['member_count'], $groups['My building, Rua Brito Capelo']['type']]);
+        $this->assertSame(['admin', 3], [$groups['Matosinhos Runners']['role'], $groups['Matosinhos Runners']['member_count']]);
+    }
+
     // --- US-19 join with an invite link ---
 
     public function testValidInviteLinkAddsTheUserAsMember(): void
