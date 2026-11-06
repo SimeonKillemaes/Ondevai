@@ -883,3 +883,32 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-06 17:03 · Claude Code
+
+**Prompt**
+> It works with a vpn, so we can work further:
+>
+> <pasted_content id="ed92">
+> Read CLAUDE.md and SPEC.md. Task: step 10 of docs/PLAN.md, a UX/UI review and visual redesign. Goal: beautiful but basic: refined, calm and modern, with the same palette and fonts from CLAUDE.md (off-white, deep red, charcoal; Libre Baskerville and DM Sans). Plain CSS only, no frameworks, minimal JavaScript, no new features. Do not change code until I approve each round.
+>
+> Round 1, review (no code changes):
+>
+> With Playwright, screenshot every main screen at 375 px and 1280 px with realistic seed data into docs/ux/before/: landing, register, log in, dashboard, new request, my requests, request detail (several statuses), feed, task page with checklist, simulated till, rewards, my groups, group page, join page, profile, 404.
+> Review each screen for hierarchy, contrast (measured against WCAG AA), spacing and alignment, consistency, accessibility (headings, labels, focus visible, keyboard use, touch targets ≥ 44 px, errors linked to fields, no colour-only meaning) and phone behaviour.
+> Write the findings in docs/UX_REVIEW.md as a table: screen, issue, criterion, severity, proposed fix.
+>
+> Round 2, design direction (on one screen only):
+> 4. Propose a refined design system as CSS variables: a type scale, a spacing scale, a radius, a shadow, the colour roles (background, surface, text, muted, accent, success/warning/error with text labels), button and input styles, cards, status badges, and subtle transitions (respecting prefers-reduced-motion).
+> 5. Apply it to the dashboard and the feed only, with two variants if the choice isn’t obvious. Take screenshots and stop, so I can choose.
+>
+> Round 3, roll-out: after I approve the direction:
+> 6. Apply the design to all screens, together with the approved fixes from the review. This includes a polished header and footer, attractive empty states, and consistent page layouts.
+> 7. Keep all tests green (update selectors only where needed, and tell me which), and check contrast again.
+> 8. Take after-screenshots into docs/ux/after/ and add “Changes made” to docs/UX_REVIEW.md, with before/after per screen.
+> 9. Add the new design system to CLAUDE.md (UI rules), so later changes follow it.
+> </pasted_content id="ed92">
+
+**Result:** Step 10 round 1: 48 before-screenshots (24 states at 375/1280 px) in docs/ux/before, automatic contrast/target/label/heading checks (no WCAG AA failures), 35 findings in docs/UX_REVIEW.md; no code changed.
+
+---

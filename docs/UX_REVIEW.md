@@ -1,0 +1,87 @@
+# OndeVai – UX/UI review (step 10)
+
+## Round 1 – Review of the current design
+
+**Date:** 06/11/2026 · **Data:** the demo seed (fresh reset) · **Screens:** 24 states at 375 px and 1280 px wide, in [`docs/ux/before/`](ux/before/) (48 screenshots, full page).
+
+### How the review was done
+
+1. **Screenshots** with Playwright of every main screen and some important states: landing, register (empty and with errors), log in, dashboard, new request, my requests, request detail (open, accepted, delivered, closed), Bring along feed and detail, delivery page (checklist, payment form with the simulated Continente confirmation, delivered), rewards, my groups, group page (admin), group search, join page, profile, 404, and keyboard focus.
+2. **Automatic measurements** in the browser, on every screenshot:
+   - **Contrast** of every visible piece of text against its real background, checked against WCAG AA: 4.5:1 for normal text, 3:1 for large text.
+   - **Touch targets:** every link, button and form field smaller than 44 × 44 px (the CLAUDE.md rule).
+   - **Labels:** form fields without a label.
+   - **Headings:** exactly one `h1`, and no skipped levels.
+   - **Error messages:** linked to their field with `aria-describedby`.
+   - **Sideways scrolling** at 375 px.
+3. **Visual review** of each screenshot for hierarchy, spacing and alignment, consistency and phone behaviour, plus a look at the CSS and templates for focus styles, colour-only meaning and motion.
+
+### What the measurements say
+
+| Check | Result |
+|---|---|
+| Text contrast (WCAG AA) | **No failures.** Lowest: gold stars `#8F6A00` on white 4.97:1; red links `#B23A3A` on off-white 5.38:1; muted text `#5C5C5C` on off-white 6.1:1. White on red (header, buttons) 5.9:1 |
+| Non-text contrast (WCAG 1.4.11) | Input borders `#767676` on white 4.5:1 (needs 3:1) – OK |
+| Labels | Every field has a label (0 missing) |
+| Headings | One `h1` on every page; no skipped levels |
+| Errors linked to fields | All field errors are linked (`aria-describedby`) and fields get `aria-invalid` |
+| Focus visible | 3 px red outline with offset, e.g. on the log-in field ([`24-keyboard-focus-1280.png`](ux/before/24-keyboard-focus-1280.png)) |
+| Touch targets | Buttons, fields, radio and checkbox labels are ≥ 44 px. Smaller: the skip link (40 px high) and stand-alone text links such as "← My requests" (about 20 px high) |
+| Sideways scrolling at 375 px | None |
+| Motion | No transitions or animations at all |
+
+**Conclusion:** the app is accessible and readable, but it looks plain and a bit "default": every panel, button and section has the same weight, so the eye does not know where to start. Most findings are about **hierarchy and consistency**, not about rules being broken.
+
+### Findings
+
+Severity: **High** = makes a task harder or breaks a rule from CLAUDE.md; **Medium** = clearly visible weakness; **Low** = polish.
+
+| # | Screen | Issue | Criterion | Severity | Proposed fix |
+|---|---|---|---|---|---|
+| 1 | All (header) | The menu does not show which page you are on: no active state and no `aria-current="page"` | Accessibility (orientation, WCAG 2.4.8), consistency | High | Mark the current section with `aria-current="page"`, shown as a white underline bar or a light pill (not only colour: also bold) |
+| 2 | All (header) | All menu links are underlined, and "Log out" is a large outlined button that competes with the menu; on a phone it is the biggest thing in the header | Hierarchy | Medium | Menu links without underline (underline or pill only for hover, focus and current page); "Log out" as a quiet text-style link; logo slightly larger |
+| 3 | All (header, phone) | The header takes two rows (104 px, 13 % of a 375 × 800 screen) | Phone behaviour | Medium | Tighter header: logo + Log out on one 52 px row, menu as a compact row of tabs below it (still all links visible, no hamburger) |
+| 4 | All (footer) | The footer is one small sentence, with no structure; on short pages it floats in the middle of empty space | Consistency, polish | Low | A calm footer with a thin top border: the name, a short line and "Continente is simulated in this MVP", pinned to the bottom of the window on short pages |
+| 5 | All | Skip link is 40 px high | Touch targets (CLAUDE.md ≥ 44 px) | Medium | `min-height: 44px` on the skip link |
+| 6 | All | Back links ("← My requests", "← Back to the lists") are small text links of about 20 px high | Touch targets, hierarchy | Medium | Back link as a small "ghost" button with a 44 px tap area |
+| 7 | All | Primary and secondary buttons look different on each page: full-width in log-in, profile and payment, auto width elsewhere; "+ Add item" is a full-width outlined button that looks as important as "Post request" | Consistency, hierarchy | Medium | One button system: primary (filled red), secondary (outlined), tertiary/ghost (text). Full width only on phones and only for the main action of a form |
+| 8 | All | Cards have the same white surface, the same 8 px radius and almost the same weak shadow, also for the most important card (the next action) | Hierarchy | Medium | Design system with a slightly larger radius, a softer layered shadow, and one "highlight" card style for the next step only |
+| 9 | All | No transitions: hover and focus changes jump | Polish | Low | Subtle 150 ms colour/shadow transitions, switched off with `prefers-reduced-motion: reduce` |
+| 10 | All (alerts) | Success and notice messages differ only in the colour of the left border (green / amber); the text has the same colour | No colour-only meaning (WCAG 1.4.1, borderline) | Medium | Add a small icon and a hidden word ("Done", "Note", "Error") per type; tinted background per role |
+| 11 | All (forms) | Placeholders ("e.g. Leite meio-gordo 1 L") use the browser default colour; on some browsers this is lighter than 4.5:1 | Contrast | Low | Set the placeholder colour explicitly to the muted colour (`#5C5C5C`, 6.4:1 on white) |
+| 12 | Landing (1280) | The hero uses only the left 60 %; the right side is empty and there is no visual anchor | Hierarchy, desktop layout (CLAUDE.md "no large empty half") | Medium | Two-column hero: text left, a simple illustration-like card on the right (e.g. a sample shopping list card built with HTML/CSS, no image needed) |
+| 13 | Landing | "How it works" cards: the numbered red circles are the strongest element, stronger than the titles | Hierarchy | Low | Smaller, lighter number markers (outlined), stronger card titles |
+| 14 | Register (errors) | The summary at the top only says "Please correct the fields marked below"; on a phone the first error can be off screen | Accessibility (WCAG 3.3.1 is met; 3.3.3 helpfulness) | Low | Summary with the number of errors and links that jump to each field |
+| 15 | Log in / Register | The form card sits at the top with a large empty area below it on desktop | Desktop layout | Low | Centre the card vertically a bit more and add a one-line intro ("Neighbours shopping for neighbours") |
+| 16 | Dashboard | "Welcome to OndeVai." says nothing; three panels with seven buttons all have the same weight ("button soup") | Hierarchy | High | One clear row of primary actions ("New request", "Bring along a list") and the rest as quieter links; replace the filler line with something useful already on the page (e.g. points as text) |
+| 17 | Dashboard (phone) | The page is very long (≈1 350 px) because every panel stacks with full-size buttons | Phone behaviour | Medium | Compact action tiles (two per row on phones) instead of panels with button pairs |
+| 18 | Dashboard | Stat cards: the label ("Your points") is small and grey, the note under it wraps; points and rating cards differ in height | Hierarchy, alignment | Low | Fixed stat-card layout: label, big number, one-line note; equal heights |
+| 19 | New request | The item row is a grey box with a legend "Item 1" sitting on its border (a dated form look); the box colour is the page background, inside a white card | Consistency, polish | Medium | Item rows as light bordered rows with a small "Item 1" label inside; same field style everywhere |
+| 20 | New request (1280) | Date and time fields are very wide for 10 and 5 characters | Spacing | Low | Limit their width (like the estimate field) |
+| 21 | My requests / feed / groups | Cards are clean, but the request code and the status badge compete at the top; the title line uses the heading font at body size, which looks heavy | Hierarchy | Low | Code smaller and lighter; title in DM Sans semibold; badge first |
+| 22 | Request detail | The status badge sits directly under the `h1` with almost no space; "Cancel request" (destructive) looks the same as other secondary buttons | Spacing, hierarchy | Medium | Badge and meta line with breathing room; "Cancel request" as a quiet danger-style text button, separated from "Edit request" |
+| 23 | Request detail (delivered, phone) | The main button "I have paid and received my groceries" wraps onto two lines inside a tight highlight card | Phone behaviour | Low | Slightly smaller button text on phones or a shorter label line above it |
+| 24 | Feed | The store choice, the "Show requests" button and the tabs are three separate blocks; the tabs look like plain text | Hierarchy, consistency | Medium | One toolbar card: store select + button, with segmented tabs (pill style) directly under it; counts as small badges |
+| 25 | Feed detail | The explanation "You take on this whole request…" is small grey text right above "Accept request" | Hierarchy | Low | Show it as a short note box above the button with normal text size |
+| 26 | Delivery (checklist) | "Save checklist" is an outlined (secondary) button although it is the main action of that card; item titles mix bold and grey in one long line | Hierarchy | Medium | "Save checklist" as primary until the checklist is complete; product on its own line, brand + rule below in muted text (as on the request page) |
+| 27 | Delivery (payment) | The simulated Continente label is a dark chip; good and required. The payment form below it looks like the rest of the page | Hierarchy | Low | Keep the label exactly ("Continente confirmation – simulation"); put the form in the highlight card style so it is clearly "the next step" |
+| 28 | Delivery (phone) | "Deliver to" (the address the helper needs) is at the very bottom, below the checklist and the payment form | Phone behaviour | Low | Compact address line ("Deliver to Rui · Rua do Passeio Alegre 520") near the top on phones; full card stays below |
+| 29 | Rewards (phone) | The history table squeezes four columns into 343 px: dates wrap onto 3 lines ("24 / Sep / 2026") | Phone behaviour | Medium | On phones show each history row as a two-line list item (what + store left, points right, date below) |
+| 30 | Rewards | The balance card is a plain white card; it is the main thing on the page | Hierarchy | Low | Highlight balance card (accent tint), points in the heading font |
+| 31 | My groups / group page | Good structure; the "Admin" label and the badges have a different style from the request status badges | Consistency | Low | One badge component with colour roles (neutral, accent, success, warning) |
+| 32 | Profile | The rating, points and "My groups" links are squeezed into one small 14 px line under the email | Hierarchy | Low | Small stat chips (rating, points, groups) in the page header |
+| 33 | Profile | "Save details" is full width, while the other card's "Remove card" is auto width | Consistency | Low | Follow the button rule of finding 7 |
+| 34 | 404 / error page | The title says "Something went wrong" for a page that simply does not exist; the page is mostly empty and only offers the home page | Hierarchy, helpfulness | Medium | Friendly title per case ("We can't find this page" for 404, "Something went wrong" for 500/503), a short explanation, and links to the dashboard (logged in) or home page, in a centred card |
+| 35 | Empty states | Empty states are dashed boxes with one grey sentence (e.g. "No open requests from your groups…") | Polish | Low | Empty-state component: small line icon, one-line title, helpful sentence and one action button |
+
+### Not a problem (checked, keep as is)
+
+- Palette and fonts follow CLAUDE.md; contrast is good everywhere.
+- Every status has a text label; the timeline marks the current step with text weight and a filled/ring symbol, not only colour.
+- Discounts in the points history have a minus sign and the text "Discount used (simulation)", not only grey colour.
+- The simulated Continente parts are always labelled "Continente confirmation – simulation".
+- Keyboard: every action is a real link, button or form field; focus is visible.
+
+### Next: round 2
+
+After your approval of this list: a refined design system as CSS variables, applied to the **dashboard** and the **feed** only (with two variants where the choice is not obvious), with screenshots, and then a stop for your choice.
