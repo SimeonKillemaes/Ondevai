@@ -837,3 +837,49 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 9 testing round: coverage table per acceptance criterion, HTTP suite (log-in and CSRF for every route, other users' data, form tampering, error pages, production without database), clear 503 message when the database is down, routes moved to src/routes.php, full regression Playwright test, live Nominatim test (--group external), SPEC new/changed markings, TESTING summary; 538 PHPUnit + 36 Playwright passing.
 
 ---
+
+## 2026-11-06 16:41 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Fatal error: Uncaught PDOException: SQLSTATE[08006] [7] connection to server at "ep-wandering-king-bai5qx53-pooler.c-8.eu-central-1.aws.neon.tech" (52.59.187.89), port 5432 failed: server closed the connection unexpectedly This probably means the server terminated abnormally before or while processing the request. in C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\src\Core\Database.php:37 Stack trace: #0 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\src\Core\Database.php(37): PDO->__construct('pgsql:host=ep-w...', 'neondb_owner', Object(SensitiveParameterValue), Array) #1 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\src\Core\Database.php(26): OndeVai\Core\Database::fromUrl('postgresql://ne...') #2 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\public\index.php(70): OndeVai\Core\Database::connection() #3 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\public\index.php(77): accountService() #4 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\src\routes.php(23): authController() #5 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\src\Core\Router.php(47): {closure}() #6 C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\public\index.php(159): OndeVai\Core\Router->dispatch('GET', '/login') #7 {main} thrown in C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\src\Core\Database.php on line 37
+> </pasted_content id="ed92">
+>
+> I have some problems opening my site
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-06 16:44 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bb4n3ykf5</task-id>
+> <tool-use-id>toolu_013DVigwjhtGYEpx2PxfMSFH</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bb4n3ykf5.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Check whether dev and test databases answer, without printing secrets" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-06 16:48 · Claude Code
+
+**Prompt**
+> it is not the usage
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-06 16:51 · Claude Code
+
+**Prompt**
+> the wifi changed to a university sifi
+
+**Result:** _(add a short note)_
+
+---

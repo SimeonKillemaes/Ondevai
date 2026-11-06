@@ -25,6 +25,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 - Expiry is checked whenever requests are read (no background job): an overdue request is only marked *expired* in the database when someone opens a page.
 - Continente is simulated: no real card or till data is checked, and points cannot really be redeemed.
 - No password reset, no email confirmation and no limit on log-in attempts.
+- Running the app locally and the Integration, HTTP and Playwright tests needs a direct connection to Neon on port 5432. Some networks block it (for example the university Wi-Fi: the connection is cut after about 20 seconds with "server closed the connection unexpectedly"); use another network or a hotspot. The deployed site on Render is not affected.
 - "Copy link" uses the browser's clipboard; where that is not allowed (plain `http://` on a phone) it falls back to selecting the link.
 - One Playwright run credits Inês 4 times in one week (her limit is 5), so the points checks still pass; more tests that credit her would need another helper.
 
