@@ -1,6 +1,6 @@
 # OndeVai – MVP specification
 
-Based on the user stories of Assignment 1 (Product Specification Report). Story IDs are kept from Assignment 1 so every feature can be traced back. Only the stories marked **MVP** are built in Assignment 2.
+Based on the user stories of Assignment 1 (Product Specification Report). Story IDs are kept from Assignment 1 so every feature can be traced back. Only the stories marked **MVP** are built in Assignment 2. Stories marked *(new in Assignment 2)* did not exist in Assignment 1; *(changed in Assignment 2)* says what changed during the build.
 
 ## 1. Goal of the MVP
 
@@ -32,13 +32,13 @@ As a helper, I want to link my Cartão Continente so that I can earn points.
 - The card can be removed again.
 
 ### Requests
-**US-02 / US-03 Shopping list with a brand rule per item**
+**US-02 / US-03 Shopping list with a brand rule per item** *(changed in Assignment 2: product plus an optional brand; the rule is only asked when a brand is given)*
 As a requester, I want to post a list with a rule per item so that nobody has to wait for my answer in the store.
 - At least 1 item; each item has a product (required), a brand (optional) and a quantity (≥ 1).
 - When a brand is given, the requester chooses a rule: *Other brand is fine* (default) or *Only this brand*.
 - Without a brand, any brand is fine and the rule is not asked.
 
-**US-04 Stores and deadline**
+**US-04 Stores and deadline** *(changed in Assignment 2: the estimated total is optional)*
 As a requester, I want to choose one or more Continente stores and a deadline.
 - At least one store; stores apply to the whole list.
 - Deadline must be in the future and at most 7 days ahead.
@@ -61,7 +61,7 @@ As a requester, I want to see the status of my request and the verified amount.
 **US-22 Cancel** (Should, in MVP)
 - The requester can cancel only while the request is *open*.
 
-**US-28 Change an open request**
+**US-28 Change an open request** *(new in Assignment 2)*
 As a requester, I want to change my request until someone accepts it, so that I can fix mistakes or add something.
 - While the request is *open*, the requester can change the items, stores, deadline, estimated total and visibility; the same rules as for a new request apply (deadline at most 7 days from the moment of saving).
 - The request code stays the same.
@@ -86,7 +86,7 @@ As a helper, I want to browse requests and see the full list before accepting.
 - Each item can be marked *bought*, *other brand taken* (only if the rule is *Other brand is fine* and a brand was given) or *skipped*.
 - Every item must be handled before checkout.
 
-**US-12 Purchase confirmed by Continente (simulated)**
+**US-12 Purchase confirmed by Continente (simulated)** *(changed in Assignment 2: the helper reports the payment and Continente confirms it, simulated, instead of a till where the request code is typed in)*
 As a helper with a linked card, I want my purchase verified by Continente.
 - The helper pays at the Continente till as usual, scanning their linked Cartão Continente.
 - Afterwards, on the delivery page, the helper reports the store and the amount paid; the card number is taken from their profile.
@@ -106,7 +106,7 @@ As a helper, I want points after a verified delivery.
 - 100 points per closed request, only if: the amount is till-verified, the amount is ≥ €10, the same requester–helper pair has fewer than 5 rewarded deliveries this calendar month, and the helper has fewer than 5 rewarded deliveries this week (Monday–Sunday).
 - Points are stored in the points ledger; 100 points = €1 discount.
 
-**US-20 Rewards page** (Should, in MVP)
+**US-20 Rewards page** (Should, in MVP) *(changed in Assignment 2: the history also shows discounts used, as demo data)*
 - Shows balance in points and in euros, and the points history: credited deliveries and discounts used at Continente (simulated; demo data, no redeem button in the MVP).
 
 **US-25 Mutual rating** (Should, in MVP)
@@ -121,10 +121,10 @@ As a helper, I want points after a verified delivery.
 **US-19 Join with an invite link**
 - A valid link adds the logged-in user as member; an invalid link shows an error; joining twice has no effect.
 
-**US-23 Join a public group** (Should, in MVP if time allows)
+**US-23 Join a public group** (Should, in MVP if time allows) *(changed in Assignment 2: part of the name is enough; capitals and accents are ignored)*
 - Search public groups by name and join them.
 
-**US-27 Leave a group**
+**US-27 Leave a group** *(new in Assignment 2)*
 As a member, I want to leave a group so that I no longer see or share its requests.
 - A member can leave a group from the group page, after a confirmation.
 - If the admin leaves, the longest-standing remaining member becomes admin; if no members remain, the group is deleted.

@@ -63,13 +63,17 @@ php -S localhost:8000 -t public
 ## Test
 
 ```bash
-vendor/bin/phpunit                           # all tests
+vendor/bin/phpunit                           # Unit + Integration + Http
 vendor/bin/phpunit --testsuite Unit          # only unit tests (no database needed)
 vendor/bin/phpunit --testsuite Integration   # database tests on TEST_DATABASE_URL
+vendor/bin/phpunit --testsuite Http          # the real app on test servers: log-in, CSRF, other users' data, error pages
+vendor/bin/phpunit --group external          # by hand only: calls the real Nominatim service (needs internet)
 ```
 
 The integration tests rebuild the test branch from `schema.sql` + `seed.sql` at the start of every run,
-and run each test inside a transaction that is rolled back.
+and run each test inside a transaction that is rolled back. The HTTP tests reload the demo data before
+each test class and start `php -S` on ports 8010–8012 (keep those free). See `docs/TESTING.md` for the
+totals, the coverage table and the known limitations.
 
 ### End-to-end tests (Playwright)
 
@@ -111,10 +115,13 @@ not at the same time: both reset the test branch.
 | `src/Services/` | Rules: `AccountService`, `UserValidator`, geocoders |
 | `src/Repositories/` | All SQL: `UserRepository`, `StoreRepository` |
 | `src/Views/` | `layout.php` and page templates |
+| `src/routes.php` | Every route of the app (used by `public/index.php` and by the HTTP security tests) |
 | `bin/` | Command-line scripts: `db.php`, `geocode-stores.php` |
 | `database/` | `schema.sql` (tables) and `seed.sql` (demo data) |
 | `tests/Unit/` | PHPUnit unit tests |
 | `tests/Integration/` | PHPUnit tests against the Neon test branch |
+| `tests/Http/` | PHPUnit tests through real HTTP requests to a test server (security, error pages) |
+| `tests/External/` | Tests that call outside services (Nominatim); only with `--group external` |
 | `tests/e2e/` | Playwright end-to-end tests (`playwright.config.ts` in the root) |
 
 ## Deploy to Render

@@ -779,3 +779,61 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** My groups cards: role text removed (only an "Admin" label), number of open requests you can bring along per group (not your own, before the deadline); TESTING 5.1 updated and 5.1b added; 416 PHPUnit and 34 Playwright passing.
 
 ---
+
+## 2026-11-06 14:21 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Read CLAUDE.md, SPEC.md, docs/data-model.md and docs/TESTING.md. Task: step 9 of docs/PLAN.md, the testing round. No new features.
+>
+> Coverage: make a table in docs/TESTING.md that maps every acceptance criterion in SPEC.md to the automated test(s) and/or manual check that cover it. List the gaps, then write the missing tests.
+> Authorization and security: add tests for every route:
+> Pages that need login redirect when logged out.
+> Every POST without a valid CSRF token is rejected.
+> Users cannot see or change another user’s request, task, group (when not a member) or rating by changing the URL or form values.
+> Error handling: check that there is a friendly 404 page and a friendly error page, that no PHP warnings or stack traces are shown when APP_ENV is production, and that a clear message appears when the database cannot be reached. Add tests where possible.
+> Full regression end-to-end test in Playwright, on desktop and phone width: register a new user → post a request shared with a group → a second user joins the group via the invite link, accepts the request, completes the checklist, pays at the simulated till and marks it delivered → both confirm → points credited → both rate → the requester leaves the group.
+> Real geocoding test: one PHPUnit test in a separate group (@group external) that calls the real Nominatim service with a known Porto address and checks the coordinates are roughly right. Exclude it from the default run and document how to run it by hand.
+> SPEC.md: mark the stories that are new in Assignment 2 (edit an open request, leave a group, and any others added during the build) as “new in Assignment 2”.
+> docs/TESTING.md summary at the top: how to run each test suite, the current totals (PHPUnit, Playwright desktop/phone, manual checks per flow), the external test, and a short list of known limitations (e.g. only one item row without JavaScript, Render’s cold start).
+> Run everything and report the results. Fix any failures you find, but tell me about each fix.
+>
+> First give me your plan and wait for my “go”.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-06 14:34 · Claude Code
+
+**Prompt**
+> all good, go
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-06 15:14 · Claude Code
+
+**Prompt**
+> Still doing something or what do i still need to check?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-06 15:15 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>b28kax1tp</task-id>
+> <tool-use-id>toolu_01TQTf8KRJ8qrLGshQbK59AZ</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\b28kax1tp.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full default PHPUnit run with full log" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** Step 9 testing round: coverage table per acceptance criterion, HTTP suite (log-in and CSRF for every route, other users' data, form tampering, error pages, production without database), clear 503 message when the database is down, routes moved to src/routes.php, full regression Playwright test, live Nominatim test (--group external), SPEC new/changed markings, TESTING summary; 538 PHPUnit + 36 Playwright passing.
+
+---

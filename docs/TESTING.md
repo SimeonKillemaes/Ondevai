@@ -1,14 +1,112 @@
 # OndeVai – Testing
 
-## Automated tests
+## Summary
 
-| Kind | Command | What it covers |
+Test report of step 9 (testing round), 06/11/2026. Every suite passes.
+
+| Suite | Command | Tests | What it covers |
+|---|---|---|---|
+| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | 258 | Rules without a database: validation, router, CSRF, codes, status and expiry, feed, distance, checklist, payment reports, simulated Continente, points (Lisbon weeks and months), closing order, ratings, group rules |
+| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | 159 | Services and database constraints against the Neon **test** branch, incl. real races (two processes) for accepting and closing, and leaving a group as all-or-nothing |
+| HTTP (PHPUnit) | `vendor/bin/phpunit --testsuite Http` | 121 | The real app on a test server (`php -S`, ports 8010–8012): log-in and CSRF checks for **every route**, other users' data, changed form values, error pages, production without database |
+| End-to-end (Playwright) | `npx playwright test` | 18 tests × 2 = 36 runs (18 desktop, 18 phone) | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
+| External (PHPUnit, by hand) | `vendor/bin/phpunit --group external` | 1 | Calls the **real** Nominatim service with a known Porto address (Avenida da Boavista 2528) and checks the coordinates are within about 1 km. Not in the normal run: it needs internet, and Nominatim allows one request per second |
+| Manual checks | this file, below | 97 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 – all "As expected" |
+
+- `vendor/bin/phpunit` runs Unit, Integration and HTTP together (538 tests); the external test is excluded in `phpunit.xml`.
+- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
+- `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
+
+### Known limitations
+
+- Without JavaScript a new request has one item row ("+ Add item" needs JavaScript); the server still accepts several rows.
+- Render's free plan sleeps after 15 minutes without visitors: the first page then takes about 50 seconds. Neon can also need a few seconds to wake up; meanwhile pages say "OndeVai can't reach its database right now".
+- Addresses are looked up with Nominatim (one request per second, best effort). When an address is not found, the usual Continente is used as the user's location, so distances are rougher.
+- Expiry is checked whenever requests are read (no background job): an overdue request is only marked *expired* in the database when someone opens a page.
+- Continente is simulated: no real card or till data is checked, and points cannot really be redeemed.
+- No password reset, no email confirmation and no limit on log-in attempts.
+- "Copy link" uses the browser's clipboard; where that is not allowed (plain `http://` on a phone) it falls back to selecting the link.
+- One Playwright run credits Inês 4 times in one week (her limit is 5), so the points checks still pass; more tests that credit her would need another helper.
+
+## Security tests (HTTP suite)
+
+| What | Test | How |
 |---|---|---|
-| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | Validation rules, router, CSRF, request codes, status and expiry, feed, distance, checklist and payment-report rules, simulated Continente, points (incl. Lisbon weeks and months), confirmation order and rating rules, group rules (name, next admin, which requests are cancelled, invite codes, search words) (no database) |
-| Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | Database constraints, seed data, account, request and bring-along services (incl. payment reports), closing with points and ratings, groups (create, join, search, leave) and leaving as all-or-nothing, and real races for accepting and for closing, against the Neon **test** branch |
-| End-to-end (Playwright) | `npx playwright test` | Critical flows in a real browser, at desktop size and 360 px phone width |
+| Every route is covered | `RouteSecurityTest::testEveryRouteOfTheAppHasALineInThisTest` | Compares the route list of `src/routes.php` with the test's table: a new route without a security line makes the test fail |
+| Log-in required | `testPagesThatNeedLoginSendVisitorsToTheLogInPage`, `testActionsThatNeedLogin…` | Every page and action except landing, register, log in, `/health` and the invite link sends a logged-out visitor to `/login`; actions change nothing |
+| CSRF | `testEveryPostWithoutAToken`, `testEveryPostWithAWrongToken`, `testAValidTokenIsAccepted` | Every POST without a token or with a wrong token gets 419 "This form has expired" and the database is unchanged (a fingerprint of 11 tables) |
+| Log out | `testLogOutEndsTheSession` | The same cookie no longer opens the dashboard |
+| Other users' data | `CrossUserAccessTest::testSomeoneElsesDataIsNotFoundAndNothingChanges` (22 cases) | Someone else's request (view, edit, cancel, paid, rating), group-only requests (view, accept), someone else's delivery (page, checklist, payment, delivered, payment received, rating), a group you are not in (page, leave, join without link): always 404, nothing changes |
+| Changed form values | `CrossUserAccessTest` (5 tests) | Planted `to_user_id`/`from_user_id` in a rating, `user_id` in the profile, a group you are not in, checklist items of another request, a store the request does not allow |
+| Error pages | `ErrorHandlingTest` | Friendly 404 and 405 pages in the layout. With `APP_ENV=production` and no database: 503 "OndeVai can't reach its database right now", `Retry-After`, no PHP errors, stack traces, file names or connection details; `/health` answers 503; the session cookie is `Secure; HttpOnly; SameSite=Lax`. For comparison, `APP_ENV=local` does show the raw error, which proves the leak checks can see a leak |
 
-Run PHPUnit and Playwright one after the other: both reset the test branch.
+## Coverage of the acceptance criteria
+
+Each acceptance criterion of `SPEC.md` with the tests and manual checks that cover it.
+U = Unit, I = Integration, H = HTTP, E = Playwright (desktop + phone), M = manual check in this file.
+Gaps found in step 9 are marked **(new)**: they were covered by hand only (or only in a service) and now have a test.
+
+| Story | Acceptance criterion | Automated | Manual |
+|---|---|---|---|
+| US-01 | Registration needs name, unique email, password ≥ 5, address + postcode, usual Continente | U `UserValidatorTest`; I `AccountServiceTest` (duplicate email, invalid saves nothing); I `SchemaConstraintsTest`; E `accounts` (errors next to fields) | 1.2–1.4 |
+| US-01 | Address converted to coordinates; not found → user told, usual Continente used | U `NominatimGeocoderTest`; I `AccountServiceTest::testRegisterWithUnknownAddress…`; U `FeedRulesTest::testHomeFallsBack…`; External `NominatimLiveTest` **(new)** | 1.5 |
+| US-01 | Street address only shown to the accepted helper | I `BringAlongServiceTest::testFeedNeverShowsTheAddress`, `testOnlyTheAcceptedHelperGetsTheDeliveryWithTheAddress`; H `PageContentTest::testRequestDetailShowsEveryItem…` **(new)**; E `helping`, `regression` | 3.4, 3.8 |
+| US-01 | Address and usual Continente can be changed on the profile | I `AccountServiceTest::testChangingTheAddressLooksItUpAgain`; H `CrossUserAccessTest::testAProfileChange…` **(new)** | 1.10 |
+| US-01 | Wrong email or password: one generic message | I `AccountServiceTest` (wrong password, unknown email); E `accounts::a failed log in…` | 1.6 |
+| US-01 | All pages except landing, register and log in require login | H `RouteSecurityTest` (every route) **(new)**; E `accounts::pages behind log in…` | 1.9 |
+| US-01 | Log out ends the session | H `RouteSecurityTest::testLogOutEndsTheSession` **(new)**; E `accounts::register…log out…` | 1.9 |
+| US-11 | 13-digit card + phone; one card per account and one account per card | U `UserValidatorTest`; I `AccountServiceTest` (linking, someone else's card); I `SchemaConstraintsTest` | 1.11–1.13 |
+| US-11 | The card can be removed again | I `AccountServiceTest::testRemovingACardClearsCardAndPhone` | 1.13 |
+| US-02/03 | At least 1 item; product required, brand optional, quantity ≥ 1 | U `RequestValidatorTest`; I `SchemaConstraintsTest`; E `requests::form errors…` | 2.4, 2.7 |
+| US-02/03 | With a brand: rule *Other brand is fine* (default) or *Only this brand* | U `RequestValidatorTest::testUnknownRuleWithBrandIsRejected`; I `SchemaConstraintsTest::testOnlyThisBrandWithoutBrandIsRejected`; E `requests` | 2.2, 2.7 |
+| US-02/03 | Without a brand any brand is fine and the rule is not asked | U `RequestValidatorTest::testWithoutBrandTheRuleIsAlwaysOtherBrandOk`; I `SchemaConstraintsTest::testItemWithoutBrandGetsOtherBrandOkByDefault` | 2.2 |
+| US-04 | At least one store; stores apply to the whole list | U `RequestValidatorTest` (no store, unknown store); I `RequestServiceTest::testCreateSaves…` | 2.4 |
+| US-04 | Deadline in the future and at most 7 days ahead | U `RequestValidatorTest` (invalid deadline, exactly 7 days, one minute ahead) | 2.5, 2.16, 2.17 |
+| US-04 | Estimated total optional; when given > €0 | U `RequestValidatorTest`; I `SchemaConstraintsTest` (0 rejected, empty accepted) | 2.6 |
+| US-05 | Everyone and/or one or more of my groups; at least one | U `RequestValidatorTest` (no visibility, only a group, group you are not in); I `RequestServiceTest::testSharingWithAGroupYouAreNotInIsRefused`; H `CrossUserAccessTest::testSharingWithAGroup…` **(new)** | 2.4 |
+| US-05 | Group-only request never shown to non-members, also not via a direct URL | U `FeedRulesTest`; I `BringAlongServiceTest` (hidden, direct URL); H `CrossUserAccessTest` (view, accept) **(new)**; E `helping`, `groups` | 3.5, 5.13 |
+| US-06 | Open request past its deadline becomes *expired* and leaves all feeds | U `RequestStatusTest`; I `RequestServiceTest::testOverdueOpenRequestBecomesExpiredWhenRead`; I `BringAlongServiceTest::testExpiredRequestsLeaveTheFeed`; I `GroupServiceTest::testRequestsPastTheirDeadlineDoNotCount` | 2.13 |
+| US-14 | Timeline open → accepted → bought → delivered → closed (or expired / cancelled) | U `RequestStatusTest` (timelines); E `helping` (status at each step) | 2.9, 4.6 |
+| US-14 | Amount shows "verified by Continente" when it comes from the till | I `RequestServiceTest::testDetailShowsTheVerifiedAmount…`; E `helping`, `regression` | 4.1 |
+| US-22 | Cancel only while *open* | I `RequestServiceTest` (open, other user, accepted, expired); H `CrossUserAccessTest` (cancel) **(new)**; E `requests` | 2.10, 2.11 |
+| US-28 | While open: change items, stores, deadline, estimate, visibility with the same rules | I `RequestServiceTest::testUpdateReplaces…`, `testInvalidUpdateKeepsTheOldVersion`; E `requests::Fernanda changes…` | 2.18 |
+| US-28 | The request code stays the same | I `RequestServiceTest::testUpdate…KeepsTheCode`; E `requests` | 2.18 |
+| US-28 | Accepted, expired or cancelled: no longer changeable | I `RequestServiceTest` (accepted, expired); I `BringAlongServiceTest::testEditAfterAcceptIsRefused`; E `requests::a closed request has no Edit button…` | 2.19, 3.10 |
+| US-28 | Helper accepts while editing: changes not saved, requester sees a message | I `RequestServiceTest::testRepositoryRefusesUpdateWhenNoLongerOpen`; H `PageContentTest::testChangesAreNotSavedWhenAHelperAccepted…` **(new)** | 3.10 |
+| US-07/08 | Helper chooses the store (default: usual Continente) | I `BringAlongServiceTest::testWithoutAStoreTheUsualContinenteIsUsed`; E `helping` | 3.1, 3.3 |
+| US-07/08 | Tabs *My groups* / *All open requests*, only requests for that store, sorted by distance | U `FeedRulesTest` (tabs, store, sorting); I `BringAlongServiceTest` (tabs, nearest first, store) | 3.1–3.3 |
+| US-07/08 | Only open, unexpired requests of other users | U `FeedRulesTest` (own, open only, deadline); I `BringAlongServiceTest` | 3.6 |
+| US-07/08 | Card: stores, deadline, item count, estimate, distance, requester rating; never the address | I `BringAlongServiceTest::testFeedShowsTheRequestersRating`, `testFeedNeverShowsTheAddress`; E `helping` (card text) | 3.1, 3.4 |
+| US-07/08 | Detail shows all items with their rules | H `PageContentTest::testRequestDetailShowsEveryItemWithItsBrandRule` **(new)** | 3.22 |
+| US-09 | The whole request, one helper per request; missing items *skipped* | I `SchemaConstraintsTest::testSecondAssignmentForSameRequestIsRejected`; U `ChecklistRulesTest` | 3.7, 3.12 |
+| US-09 | Two helpers at once: only the first succeeds, the second sees a message | I `ConcurrentAcceptTest` (two processes); I `BringAlongServiceTest::testSecondHelperGetsTaken`; H `PageContentTest::testTheSecondHelperSees…` **(new)** | 3.9 |
+| US-09 | After accepting: address and request code | I `BringAlongServiceTest::testOnlyTheAcceptedHelperGetsTheDelivery…`; E `helping`, `regression` | 3.7 |
+| US-10 | Each item *bought*, *other brand taken* (only with a brand and *Other brand is fine*) or *skipped* | U `ChecklistRulesTest`; I `BringAlongServiceTest::testChecklistRejectsOtherBrandForOnlyThisBrand` | 3.12 |
+| US-10 | Every item handled before checkout | U `ChecklistRulesTest::testCheckoutIsOnlyPossibleWhenEveryItemIsHandled`; U `PaymentReportValidatorTest::testIncompleteChecklistIsRefused`; E `helping` | 3.11 |
+| US-12 | Helper reports store and amount on the delivery page; card from the profile | U `PaymentReportValidatorTest`; I `BringAlongServiceTest::testScannedCardIsConfirmedByContinente`; E `helping`, `regression` | 3.15 |
+| US-12 | Only with a complete checklist and a store of the request | U `PaymentReportValidatorTest` (incomplete, store not allowed); I `SchemaConstraintsTest::testTillTransactionAtStoreNotAllowed…`; H `CrossUserAccessTest::testPaymentAtAStore…` **(new)** | 3.14 |
+| US-12 | Continente confirms (simulated, labelled); request *bought* with a verified amount | U `SimulatedContinenteGatewayTest` (incl. label); I `BringAlongServiceTest`; E `helping` ("Continente confirmation – simulation") | 3.15, 3.16 |
+| US-12 | Not confirmed (card not scanned): not verified, no points, request continues | U `PaymentReportValidatorTest::testForgottenCardIsValidButNotScanned`; I `BringAlongServiceTest::testForgottenCardIsNotVerified…`; E `helping::a helper who forgot to scan…` | 3.21 |
+| US-13 | Without a card: same form, *bought*, "not verified, no points" | U `PaymentReportValidatorTest::testWithoutCard…`; I `BringAlongServiceTest`; I `ClosingServiceTest::testUnverifiedAmountClosesWithoutPoints` | 3.17, 3.18, 4.12 |
+| US-16 | Delivered → requester confirms → helper confirms → *closed* | U `ClosingRulesTest`; I `ClosingServiceTest` (order, once); I `ConcurrentCloseTest`; E `helping`, `regression` | 3.19, 4.1–4.6 |
+| US-17 | 100 points only if verified, ≥ €10, pair < 5 this month, helper < 5 this week | U `PointsServiceTest` (each rule, Lisbon weeks and months); I `ClosingServiceTest` (each limit) | 4.4, 4.12, 4.13 |
+| US-17 | Points in the ledger; 100 points = €1 | U `PointsServiceTest::testPointsInEuros`; I `ClosingServiceTest`, `SchemaConstraintsTest` (one credit per request); E `helping`, `regression` (Rewards row) | 4.4 |
+| US-20 | Balance in points and euros; history of deliveries and discounts used | I `ClosingServiceTest::testBalanceIsEarnedMinusUsedAndTheHistoryShowsBoth`; E `helping`, `regression` | 4.14, 4.16 |
+| US-25 | After *closed*, each side rates the other once (1–5, optional comment) | U `RatingRulesTest`; I `ClosingServiceTest` (rating); H `CrossUserAccessTest::testARatingAlwaysGoesToTheOtherPerson…` **(new)**; E `helping`, `regression` | 4.7–4.10 |
+| US-25 | Average and count on request cards and profiles | I `BringAlongServiceTest::testFeedShowsTheRequestersRating`; H `PageContentTest::testProfileShowsTheAverageRatingAndCount` **(new)**; E `helping` | 4.11 |
+| US-18 | Name and type required; creator is admin and member | U `GroupRulesTest`; I `GroupServiceTest::testCreatorBecomesAdmin…`, `testInvalidGroupIsNotSaved`; I `SchemaConstraintsTest` (name length); E `groups` | 5.2, 5.3 |
+| US-18 | Private group gets a random invite code / link | U `InviteCodeGeneratorTest`; I `GroupServiceTest`; E `groups` (full URL, Copy link) | 5.3, 5.4 |
+| US-19 | Valid link adds the user; invalid link error; joining twice no effect | U `GroupRulesTest`, `RouterTest`; I `GroupServiceTest` (valid, twice, invalid); H `RouteSecurityTest` (invite link) **(new)**; E `groups` (log in and back, invalid link) | 5.5–5.10 |
+| US-23 | Search public groups by name and join them | I `GroupServiceTest` (search, private never, join); E `groups::public groups…` | 5.14–5.17 |
+| US-27 | Leave from the group page after a confirmation | E `groups`, `regression` | 5.18 |
+| US-27 | Admin leaves → longest-standing member; nobody left → group deleted | U `GroupRulesTest`; I `GroupServiceTest`; I `LeaveGroupAtomicTest`; E `regression` | 5.19–5.21 |
+| US-27 | Leaver's open requests unlinked; no visibility left → cancelled with a message | U `GroupRulesTest`; I `GroupServiceTest::testOnlyRequestsWithNoVisibilityLeftAreCancelled` | 5.19, 5.20 |
+| US-27 | Accepted requests not affected | I `GroupServiceTest::testRequestsAlreadyAcceptedOrFurtherAreNotAffected`; E `regression` | 5.20 |
+| US-27 | After leaving, the group's requests are hidden, also via a direct URL | I `GroupServiceTest::testMemberLeavesAndNoLongerSees…`; E `groups` | 5.18 |
+| All | Mobile-first, 360 px to desktop | E every test runs at 360 px and desktop | 3.20, 4.15, 5.23 |
+| All | Keyboard and visible focus | – (checked by hand) | 1.14, 2.14, 4.10, 5.22 |
+
+**Gaps left:** keyboard use and the visual layout are only checked by hand (they need a person to judge them); step 10 (UX/UI review) looks at them again.
 
 ## Manual checks
 

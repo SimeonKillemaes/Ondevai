@@ -14,7 +14,19 @@
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
         </testsuite>
+        <testsuite name="Http">
+            <directory suffix="Test.php">tests/Http</directory>
+        </testsuite>
+        <testsuite name="External">
+            <directory>tests/External</directory>
+        </testsuite>
     </testsuites>
+    <!-- Tests that call real outside services only run when asked (see docs/TESTING.md) -->
+    <groups>
+        <exclude>
+            <group>external</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>src</directory>

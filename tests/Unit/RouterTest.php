@@ -157,4 +157,14 @@ final class RouterTest extends TestCase
         $this->assertSame(404, $this->router->dispatch('GET', '/requests/abc'));
         $this->assertSame([], $this->calls);
     }
+
+    public function testListsEveryRouteWithItsMethod(): void
+    {
+        $this->addRequestRoutes();
+
+        $this->assertSame(
+            ['GET /', 'GET /health', 'POST /health', 'GET /only-get', 'GET /requests/new', 'GET /requests/{id}', 'POST /requests/{id}/cancel'],
+            $this->router->routes()
+        );
+    }
 }

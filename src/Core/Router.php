@@ -49,6 +49,24 @@ final class Router
         return 200;
     }
 
+    /**
+     * Every registered route as "METHOD /path", e.g. "POST /requests/{id}/cancel"
+     * (used by the tests to check that every route has a security test).
+     *
+     * @return list<string>
+     */
+    public function routes(): array
+    {
+        $list = [];
+        foreach ($this->routes as $path => $handlers) {
+            foreach (array_keys($handlers) as $method) {
+                $list[] = "$method $path";
+            }
+        }
+
+        return $list;
+    }
+
     /** @return list<string> methods allowed for a path (for the Allow header on 405) */
     public function allowedMethods(string $uri): array
     {
