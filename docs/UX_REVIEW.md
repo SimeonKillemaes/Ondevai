@@ -211,6 +211,10 @@ After-screenshots: [`docs/ux/after/`](ux/after/), with the same 24 states and wi
 | Too much text, e.g. the log-in page | Intro lines removed from log in and register. Hints, empty states and explanations shortened on: dashboard, new request, request page, delivery page, profile, group form, group page, leave, search, join, footer. The required texts are unchanged: the label "Continente confirmation – simulation" and the estimate hint from SPEC.md |
 | The screen does not fit at every size | All 18 main pages checked at 15 widths (320, 360, 390, 414, 480, 600, 700, 768, 820, 900, 1024, 1100, 1280, 1440, 1920 px): no sideways scrolling, nothing sticking out. The only problem was the menu at 320 px (wrapped onto a second row): now slightly smaller text below 360 px, so it stays on one row |
 
+| Room on the left and right on a wide screen (your screenshot) | From 1440 px the content may be 76rem wide (was 60rem); form cards keep their narrow width. On very wide monitors some margin stays, so lines remain readable |
+| The dashboard does not fit | Desktop layout: tiles and stats on the left, the shortcut list next to them. The whole dashboard now fits without scrolling at 1280×720, 1536×660 (a 1080p laptop at 125 % scaling) and 1920×950 |
+| Still too much text in "How it works" | "Say what you need and by when." · "Someone going anyway takes it along." · "Pay back by MB Way or cash. Helpers earn points."; the hero sentence is shorter too |
+
 A new "Copy" rule in the design system in `CLAUDE.md` keeps texts short in later changes.
 
 **Tests:** Playwright 36 runs, Unit 258 and HTTP 121 all passing. No test changes were needed. Contrast was measured again on the 48 after-screenshots, with no failures.

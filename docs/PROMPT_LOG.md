@@ -964,3 +964,29 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 10 feedback: shorter texts across the app (dashboard, log in/register, Bring along note, delivery, groups, profile, footer), "Deadline:" on cards, menu fits at 320 px; all pages checked at 15 widths (320–1920 px); Copy rule added to CLAUDE.md; tests green.
 
 ---
+
+## 2026-11-06 19:04 · Claude Code
+
+**Prompt**
+> there is room on the left and right
+>
+> still too much text in the how it works at the start
+
+**Result:** Step 10 feedback 2: wider content from 1440 px (76rem), compact desktop dashboard that fits a laptop screen without scrolling, shorter "How it works" and hero texts; tests green.
+
+---
+
+## 2026-11-06 19:20 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bznuqhbz6</task-id>
+> <tool-use-id>toolu_01XSoxNgHdGMLRxBaYDqykC8</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bznuqhbz6.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Refresh screenshots, audit, run Playwright, Unit and Http" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---

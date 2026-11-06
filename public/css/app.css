@@ -1940,36 +1940,48 @@ a.request-card:hover,
         transform: rotate(-1.5deg);
     }
 
-    /* dashboard: two tiles on top; stats and shortcuts next to each other */
+    /* dashboard: tiles and stats on the left, the shortcut list next to both on the right,
+       so the whole dashboard fits on a laptop screen without scrolling */
     .dashboard {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 2fr 1fr;
         grid-template-areas:
-            "tiles tiles"
+            "tiles shortcuts"
             "stats shortcuts";
+        grid-template-rows: auto 1fr; /* extra height goes below the stats, not between tiles and stats */
         align-items: start;
+        gap: var(--space-3);
     }
 
     .action-tiles {
         grid-area: tiles;
     }
 
-    .dashboard__stats {
-        grid-area: stats;
-        /* lines up with the cards under "Shortcuts" */
-        padding-top: calc(var(--text-sm) * 1.5 + var(--space-2));
+    .action-tile {
+        padding: var(--space-3);
     }
 
-    .dashboard__stats .stats {
-        grid-template-columns: 1fr;
+    .dashboard__stats {
+        grid-area: stats;
     }
 
     .dashboard__shortcuts {
         grid-area: shortcuts;
     }
 
+    .dashboard__shortcuts .shortcut {
+        padding: var(--space-1) var(--space-2);
+    }
+
     /* the address card is visible next to the checklist; no need for the summary */
     .deliver-summary {
         display: none;
+    }
+}
+
+/* Wide screens: use more of the width (form cards keep their own narrow width) */
+@media (min-width: 90rem) {
+    :root {
+        --max-width: 76rem;
     }
 }
 
