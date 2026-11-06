@@ -40,7 +40,7 @@ final class ErrorHandlingTest extends HttpTestCase
         $response = $this->guest()->get('/this-page-does-not-exist');
 
         $this->assertSame(404, $response->status);
-        $this->assertStringContainsString('Something went wrong', $response->body);
+        $this->assertStringContainsString('We can&apos;t find this page', $response->body, 'a title per error since step 10');
         $this->assertStringContainsString('This page does not exist.', $response->body);
         $this->assertStringContainsString('Back to the home page', $response->body);
         $this->assertStringContainsString('class="site-header"', $response->body, 'inside the normal layout');

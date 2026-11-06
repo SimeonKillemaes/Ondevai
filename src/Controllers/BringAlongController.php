@@ -27,8 +27,7 @@ final class BringAlongController extends Controller
         $userId = Auth::requireLogin();
 
         $feed = $this->bringAlong->feed($userId, $this->storeFromQuery(), Request::query('tab'));
-        // step 10, round 2: the new design (body class "ds") is tried on this page first
-        $this->render('bring-along/index', ['title' => 'Lists to bring along', 'bodyClass' => 'ds', 'stores' => $this->stores->all()] + $feed);
+        $this->render('bring-along/index', ['title' => 'Lists to bring along', 'stores' => $this->stores->all()] + $feed);
     }
 
     /** GET /bring-along/requests/{id}?store=1 */

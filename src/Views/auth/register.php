@@ -7,10 +7,9 @@ use OndeVai\Core\Csrf;
 ?>
 <div class="card card--narrow">
     <h1>Create an account</h1>
+    <p class="muted card__intro">Ask for groceries or bring them along for your neighbours.</p>
 
-    <?php if ($errors !== []): ?>
-        <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
-    <?php endif; ?>
+    <?= error_summary($errors, ['name', 'email', 'password', 'address', 'postcode', 'home_store_id']) ?>
 
     <form method="post" action="/register" class="form" novalidate>
         <?= Csrf::field() ?>

@@ -41,16 +41,13 @@ $storeId = (string) $store['id'];
 </nav>
 
 <?php if ($requests === []): ?>
-    <div class="empty-state">
-        <span class="empty-state__icon"><?= icon('basket') ?></span>
-        <p class="empty-state__title">Nothing to bring along here right now</p>
-        <p>
-            <?= $tab === FeedRules::TAB_GROUPS
-                ? 'No open requests from your groups for ' . e($store['name']) . ' right now.'
-                : 'No open requests for ' . e($store['name']) . ' right now.' ?>
-            Try another store.
-        </p>
-    </div>
+    <?= \OndeVai\Core\View::render('partials/empty-state', [
+        'icon' => 'basket',
+        'title' => 'Nothing to bring along here right now',
+        'text' => ($tab === FeedRules::TAB_GROUPS
+            ? 'No open requests from your groups for ' . $store['name'] . ' right now.'
+            : 'No open requests for ' . $store['name'] . ' right now.') . ' Try another store.',
+    ], null) ?>
 <?php else: ?>
     <ul class="request-list">
         <?php foreach ($requests as $request): ?>

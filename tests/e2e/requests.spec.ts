@@ -86,7 +86,8 @@ test('form errors are shown and the entered items are kept', async ({ page }) =>
   // no deadline
   await page.getByRole('button', { name: 'Post request' }).click();
 
-  await expect(page.getByRole('alert')).toHaveText('Please correct the fields marked below.');
+  // the error summary counts the fields and links to each message (step 10)
+  await expect(page.getByRole('alert')).toContainText(/Please correct these \d+ fields:/);
   await expect(page.locator('#stores-error')).toHaveText('Choose at least one store.');
   await expect(page.locator('#deadline_date-error')).toHaveText('Enter the date as dd/mm/yyyy, for example 02/11/2026.');
   await expect(page.locator('#deadline_time-error')).toHaveText('Enter the time as hh:mm (24-hour clock), for example 18:00.');

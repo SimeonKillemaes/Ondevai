@@ -39,7 +39,7 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
     <section aria-labelledby="requests-heading">
         <h2 id="requests-heading">Open requests</h2>
         <?php if ($requests === []): ?>
-            <p class="empty-state">No open requests in this group right now.</p>
+            <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'basket', 'title' => 'No open requests', 'text' => 'Nobody in this group needs anything from Continente right now.'], null) ?>
         <?php else: ?>
             <ul class="request-list">
                 <?php foreach ($requests as $request): ?>

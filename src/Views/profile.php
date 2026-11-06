@@ -14,20 +14,18 @@ use OndeVai\Services\PointsService;
 <div class="page-header">
     <h1>Your profile</h1>
     <p class="muted">Logged in as <?= e($user['email']) ?></p>
-    <p>
-        <span class="rating">Your rating: <?= e(rating_text($rating['average'], $rating['count'])) ?></span>
-        · <a href="/rewards"><?= e(number_format($balance)) ?> points (<?= e(PointsService::inEuros($balance)) ?>)</a>
-        · <a href="/groups">My groups</a>
-    </p>
+    <ul class="chips" aria-label="Your activity">
+        <li class="chip"><?= icon('star') ?><span>Your rating: <?= e(rating_text($rating['average'], $rating['count'])) ?></span></li>
+        <li><a class="chip chip--link" href="/rewards"><?= icon('basket') ?><?= e(number_format($balance)) ?> points (<?= e(PointsService::inEuros($balance)) ?>)</a></li>
+        <li><a class="chip chip--link" href="/groups"><?= icon('people') ?>My groups</a></li>
+    </ul>
 </div>
 
 <div class="profile-grid">
 <section class="panel" aria-labelledby="details-heading">
     <h2 id="details-heading">Your details</h2>
 
-    <?php if ($errors !== []): ?>
-        <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
-    <?php endif; ?>
+    <?= error_summary($errors, ['name', 'address', 'postcode', 'home_store_id']) ?>
 
     <form method="post" action="/profile" class="form" novalidate>
         <?= Csrf::field() ?>
@@ -86,9 +84,7 @@ use OndeVai\Services\PointsService;
     <?php else: ?>
         <p class="muted">Link your card so purchases for neighbours are verified at the till and earn you points.</p>
 
-        <?php if ($cardErrors !== []): ?>
-            <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
-        <?php endif; ?>
+        <?= error_summary($cardErrors) ?>
 
         <form method="post" action="/profile/card" class="form" novalidate>
             <?= Csrf::field() ?>

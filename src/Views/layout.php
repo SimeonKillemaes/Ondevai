@@ -5,7 +5,6 @@ use OndeVai\Core\Session;
 
 /** @var string $content  HTML of the page, already escaped by the page template */
 /** @var string|null $title */
-/** @var string|null $bodyClass e.g. "ds" for pages that already use the new design (step 10) */
 $flashes = Session::takeFlashes();
 
 // The menu marks the section you are in (aria-current), e.g. /requests/12 is in "Requests"
@@ -25,11 +24,11 @@ $navLink = function (string $href, string $label, string $class = '') use ($path
     <title><?= e(isset($title) ? "$title – OndeVai" : 'OndeVai') ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Libre+Baskerville:wght@400;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/app.js" defer></script>
 </head>
-<body<?= isset($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
+<body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="site-header__inner<?= Auth::check() ? '' : ' site-header__inner--guest' ?>">
@@ -51,19 +50,23 @@ $navLink = function (string $href, string $label, string $class = '') use ($path
                 <!-- next to the logo on phones, at the end of the navigation on wider screens -->
                 <form method="post" action="/logout" class="site-header__logout">
                     <?= Csrf::field() ?>
-                    <button type="submit" class="button button--on-accent">Log out</button>
+                    <button type="submit" class="button">Log out</button>
                 </form>
             <?php endif; ?>
         </div>
     </header>
     <main id="main" class="container">
         <?php foreach ($flashes as $flash): ?>
-            <p class="alert alert--<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></p>
+            <?php $word = ['success' => 'Done', 'notice' => 'Note', 'error' => 'Error'][$flash['type']] ?? 'Note'; ?>
+            <p class="alert alert--<?= e($flash['type']) ?>" role="status"><span class="visually-hidden"><?= e($word) ?>: </span><?= e($flash['message']) ?></p>
         <?php endforeach; ?>
         <?= $content ?>
     </main>
     <footer class="site-footer">
-        <p>OndeVai – neighbours bringing groceries from Continente.</p>
+        <div class="site-footer__inner">
+            <p class="site-footer__brand">OndeVai</p>
+            <p>Neighbours bringing groceries from Continente. Continente's part (till, card, points) is simulated in this MVP.</p>
+        </div>
     </footer>
 </body>
 </html>

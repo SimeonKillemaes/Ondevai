@@ -24,7 +24,6 @@ final class DashboardController extends Controller
 
         $this->render('dashboard', [
             'title' => 'Dashboard',
-            'bodyClass' => 'ds', // step 10, round 2: the new design is tried on this page first
             'firstName' => explode(' ', Auth::userName())[0],
             'balance' => $this->points->balanceOf($userId),
             'rating' => $this->ratings->averageOf($userId),

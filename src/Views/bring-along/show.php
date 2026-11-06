@@ -58,7 +58,7 @@ $rating = rating_text($request['requester_rating'], $request['requester_rating_c
         <form method="post" action="/bring-along/requests/<?= e((string) $request['id']) ?>/accept">
             <?= Csrf::field() ?>
             <input type="hidden" name="store" value="<?= e((string) $store['id']) ?>">
-            <p class="hint">You take on this whole request: buy what the store has, mark anything that is missing as skipped, and bring it to <?= e($request['requester_first_name']) ?> before the deadline.</p>
+            <p class="note">You take on this whole request: buy what the store has, mark anything that is missing as skipped, and bring it to <?= e($request['requester_first_name']) ?> before the deadline.</p>
             <button type="submit" class="button">Accept request</button>
         </form>
     </section>

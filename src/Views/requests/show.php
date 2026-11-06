@@ -21,7 +21,7 @@ $cancelReasons = [
 
 <div class="page-header">
     <h1>Request <?= e($request['request_code']) ?></h1>
-    <p><span class="badge badge--<?= e($request['status']) ?>"><?= e(RequestStatus::label($request['status'])) ?></span></p>
+    <p class="page-header__meta"><span class="badge badge--<?= e($request['status']) ?>"><?= e(RequestStatus::label($request['status'])) ?></span></p>
 </div>
 
 <ol class="timeline" aria-label="Status of this request">
@@ -147,9 +147,10 @@ $cancelReasons = [
         </dl>
 
         <?php if ($request['status'] === RequestStatus::OPEN): ?>
-            <div class="actions">
+            <div class="actions actions--split">
                 <a class="button" href="/requests/<?= e((string) $request['id']) ?>/edit">Edit request</a>
-                <a class="button button--secondary" href="/requests/<?= e((string) $request['id']) ?>/cancel">Cancel request</a>
+                <!-- destructive, so quieter and apart from the main action -->
+                <a class="button button--danger" href="/requests/<?= e((string) $request['id']) ?>/cancel">Cancel request</a>
             </div>
         <?php endif; ?>
     </section>

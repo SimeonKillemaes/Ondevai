@@ -9,9 +9,7 @@ use OndeVai\Services\GroupRules;
     <h1>Create a group</h1>
     <p class="muted">A group is a circle you trust, such as your building or your running club. You can share requests with the group only.</p>
 
-    <?php if ($errors !== []): ?>
-        <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
-    <?php endif; ?>
+    <?= error_summary($errors) ?>
 
     <form method="post" action="/groups" class="form" novalidate>
         <?= Csrf::field() ?>

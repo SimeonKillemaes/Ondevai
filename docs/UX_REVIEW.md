@@ -138,3 +138,66 @@ Variant B is the same CSS plus the class `ds--bold` on `<body>`; the screenshots
 - Tests: Unit 258 and HTTP 121 passed; Playwright 36 runs (desktop + phone) passed, with no selector changes needed.
 
 **Your choice:** A, B, or a mix (for example the A header with B's filled main tile). After that, round 3 rolls the design out to every screen.
+
+**Chosen: variant A (calm).**
+
+## Round 3 – Roll-out: changes made
+
+Variant A is now the design of **every** screen. `public/css/app.css` was rewritten as one stylesheet:
+1. design tokens in `:root`;
+2. base;
+3. layout;
+4. header and footer;
+5. components;
+6. pages;
+7. helpers;
+8. wider screens and reduced motion.
+
+The round-2 scoping (`body.ds`) and variant B are gone. The design system is now part of the UI rules in `CLAUDE.md`.
+
+After-screenshots: [`docs/ux/after/`](ux/after/), with the same 24 states and widths as [`docs/ux/before/`](ux/before/) and the same file names.
+
+### Before / after per screen
+
+| Screen | Before | After | What changed (finding numbers from round 1) |
+|---|---|---|---|
+| All: header | [375](ux/before/05-dashboard-375.png) | [375](ux/after/05-dashboard-375.png) | White header that stays at the top; red logo; menu without underlines; current page marked with `aria-current`, a red bar and bold text (1, 2); "Log out" as a quiet text button; phone header 104 → 89 px (3) |
+| All: footer | [1280](ux/before/01-landing-1280.png) | [1280](ux/after/01-landing-1280.png) | Thin top line, name + one line, and "Continente's part (till, card, points) is simulated in this MVP" (4) |
+| All: messages | [375](ux/before/15-delivery-payment-simulated-till-375.png) | [375](ux/after/15-delivery-payment-simulated-till-375.png) | Tinted box per type with its own icon (check, info, warning), plus a hidden word "Done / Note / Error" for screen readers (10) |
+| All: buttons, fields, cards | – | – | One button system: primary, secondary, ghost, danger. A form's main button is full width only on phones (7). Cards with hairline border, 14 px radius and a soft lift on hover (8). 160 ms transitions, off with reduced motion (9). Placeholder colour 6.4:1 (11). Skip link and back links 44 px (5, 6) |
+| Landing | [1280](ux/before/01-landing-1280.png) · [375](ux/before/01-landing-375.png) | [1280](ux/after/01-landing-1280.png) · [375](ux/after/01-landing-375.png) | Two-column hero with an example request card (HTML, no image, hidden from screen readers) (12); quiet outlined step numbers (13) |
+| Register (errors) | [375](ux/before/03-register-errors-375.png) | [375](ux/after/03-register-errors-375.png) | Error summary with the number of fields and a link to each message, in the order of the form (14); short intro line (15) |
+| Log in | [1280](ux/before/04-login-1280.png) | [1280](ux/after/04-login-1280.png) | Intro line, card footer separated by a hairline (15) |
+| Dashboard | [375](ux/before/05-dashboard-375.png) · [1280](ux/before/05-dashboard-1280.png) | [375](ux/after/05-dashboard-375.png) · [1280](ux/after/05-dashboard-1280.png) | Two action tiles instead of three panels with seven buttons; stat cards; shortcut list (16, 17, 18) |
+| New request | [1280](ux/before/06-new-request-1280.png) | [1280](ux/after/06-new-request-1280.png) | Item rows as light bordered blocks with the "Item 1" label inside (19); "+ Add item" as a ghost button; date and time no wider than needed (20) |
+| My requests | [1280](ux/before/07-my-requests-1280.png) | [1280](ux/after/07-my-requests-1280.png) | Card title in DM Sans, smaller and lighter code, badge first (21) |
+| Request detail | [open](ux/before/08-request-open-1280.png) · [delivered](ux/before/10-request-delivered-375.png) | [open](ux/after/08-request-open-1280.png) · [delivered](ux/after/10-request-delivered-375.png) | Space between title, badge and timeline; "Cancel request" as a quiet danger button, apart from "Edit request" (22); the highlighted next-step card has a red top edge; a long button label wraps with room around it (23) |
+| Bring along | [375](ux/before/12-feed-375.png) · [1280](ux/before/12-feed-1280.png) | [375](ux/after/12-feed-375.png) · [1280](ux/after/12-feed-1280.png) | Toolbar card, segmented tabs with count badges, cards with icons and group chips (24) |
+| Bring along detail | [1280](ux/before/13-feed-detail-1280.png) | [1280](ux/after/13-feed-detail-1280.png) | "You take on this whole request…" as a readable note box above the button (25) |
+| Delivery: checklist | [375](ux/before/14-delivery-checklist-375.png) | [375](ux/after/14-delivery-checklist-375.png) | Product on its own line, brand and rule below; "Save checklist" is primary until every item is handled (26); on phones "Deliver to …" right under the title (28) |
+| Delivery: payment (simulated Continente) | [375](ux/before/15-delivery-payment-simulated-till-375.png) | [375](ux/after/15-delivery-payment-simulated-till-375.png) | The next-step card is highlighted when there is something to do; the label "Continente confirmation – simulation" is unchanged (27) |
+| Rewards | [375](ux/before/17-rewards-375.png) · [1280](ux/before/17-rewards-1280.png) | [375](ux/after/17-rewards-375.png) · [1280](ux/after/17-rewards-1280.png) | On phones each history row is a two-line block (no dates over three lines) (29); balance in a soft red card (30) |
+| My groups / group page / search / join | [groups](ux/before/18-my-groups-1280.png) · [group](ux/before/19-group-page-admin-1280.png) | [groups](ux/after/18-my-groups-1280.png) · [group](ux/after/19-group-page-admin-1280.png) | One badge style (the "Admin" label is a badge now) (31); the invite card is highlighted; empty states (35) |
+| Profile | [1280](ux/before/22-profile-1280.png) | [1280](ux/after/22-profile-1280.png) | Rating, points and "My groups" as chips under the title (32); buttons follow the button rule (33) |
+| 404 / error page | [1280](ux/before/23-404-1280.png) | [1280](ux/after/23-404-1280.png) | A title per case ("We can't find this page", "This form has expired", "OndeVai is not available right now"…), centred card with an icon, and a link to the dashboard when logged in (34) |
+| Empty states | – | – | One component (icon, title, sentence, maybe a button) on My requests, My deliveries, My groups, group search, group page, Rewards and Bring along (35) |
+
+### Findings not (fully) done
+
+- **3:** the phone header still has two rows (logo + Log out, then the menu). It is 15 px lower than before and calmer, but a one-row phone header would need a hamburger menu, which hides the menu behind a click.
+- **15:** the log-in and register cards are not centred vertically; an intro line was added instead.
+
+### Checks after the roll-out
+
+- **Contrast**, measured on all 48 after-screenshots: no WCAG AA failures. The lowest are the gold stars (4.97:1, decoration next to text), red links on off-white (5.38:1) and muted text on the sunken tabs (5.54:1).
+- No touch targets under 44 px, no form field without a label, one `h1` per page, error messages linked to their fields, no sideways scrolling at 375 px, focus visible.
+- **Tests:** see the summary in `docs/TESTING.md`. Two tests were updated because the text changed on purpose:
+  - `tests/e2e/requests.spec.ts`: the error summary now says "Please correct these N fields:", where it used to say "Please correct the fields marked below.";
+  - `tests/Http/ErrorHandlingTest.php`: the 404 page title is "We can't find this page", where it used to be "Something went wrong".
+
+  No other selectors needed changing: link and button texts, labels and the classes the tests use were kept.
+- **One design problem caught by the tests:** on a page with no groups, "Find public groups" appeared twice, in the page header and in the new empty state; Playwright refused the ambiguous link.
+  - **Fixed in the design, not in the test:** an empty state only gets a button when the page header does not already offer that action. This applies to My groups, My requests and My deliveries.
+  - The rule is in `CLAUDE.md`.
+- **Final run:** PHPUnit 538 (Unit 258, Integration 159, HTTP 121) and Playwright 36 runs (18 desktop, 18 phone), all passing.
+

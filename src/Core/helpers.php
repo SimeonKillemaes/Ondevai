@@ -81,8 +81,35 @@ function icon(string $name): string
         'pin' => '<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
         'clock' => '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
         'store' => '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
+        'compass' => '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+        'back' => '<path d="M19 12H5M11 18l-6-6 6-6"/>',
     ];
 
     return '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"'
         . ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+/**
+ * The box above a form with errors: how many fields need attention, each message as a link
+ * that jumps to the message next to its field (the messages have the id "<field>-error").
+ *
+ * @param array<string, string> $errors field => message
+ * @param list<string> $order the fields in the order they appear on the page (others follow)
+ */
+function error_summary(array $errors, array $order = []): string
+{
+    if ($errors === []) {
+        return '';
+    }
+    $position = array_flip($order);
+    uksort($errors, fn (string $a, string $b): int => ($position[$a] ?? PHP_INT_MAX) <=> ($position[$b] ?? PHP_INT_MAX));
+
+    $items = '';
+    foreach ($errors as $field => $message) {
+        $items .= '<li><a href="#' . e($field) . '-error">' . e($message) . '</a></li>';
+    }
+    $count = count($errors);
+
+    return '<div class="alert alert--error" role="alert"><p class="alert__title">Please correct '
+        . ($count === 1 ? 'this field' : "these $count fields") . ':</p><ul class="alert__list">' . $items . '</ul></div>';
 }

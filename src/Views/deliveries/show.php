@@ -24,8 +24,11 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
 
 <div class="page-header">
     <h1>Delivery for <?= e($firstName) ?></h1>
-    <p><span class="badge badge--<?= e($delivery['status']) ?>"><?= e(RequestStatus::label($delivery['status'])) ?></span></p>
+    <p class="page-header__meta"><span class="badge badge--<?= e($delivery['status']) ?>"><?= e(RequestStatus::label($delivery['status'])) ?></span></p>
 </div>
+
+<!-- on phones the address card is at the bottom, so the essentials are repeated here -->
+<p class="deliver-summary"><?= icon('pin') ?><span>Deliver to <strong><?= e($delivery['requester_name']) ?></strong> · <?= e($delivery['requester_address']) ?>, <?= e($delivery['requester_postcode']) ?></span></p>
 
 <div class="detail-grid">
     <section class="panel" aria-labelledby="checklist-heading">
@@ -42,10 +45,8 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                 <?php foreach ($delivery['items'] as $index => $item): ?>
                     <fieldset class="checklist-item"<?= isset($errors["items.$index"]) ? ' aria-describedby="items.' . $index . '-error"' : '' ?>>
                         <legend>
-                            <?= e((string) $item['quantity']) ?> × <?= e($item['product']) ?>
-                            <span class="muted">
-                                · <?php if ($item['brand'] === null): ?>any brand<?php else: ?><?= e($item['brand']) ?>, <?= $item['rule'] === RequestValidator::RULE_ONLY_THIS_BRAND ? 'only this brand' : 'other brand is fine' ?><?php endif; ?>
-                            </span>
+                            <span class="checklist-item__product"><?= e((string) $item['quantity']) ?> × <?= e($item['product']) ?></span>
+                            <span class="checklist-item__meta"><?php if ($item['brand'] === null): ?>any brand<?php else: ?><?= e($item['brand']) ?> · <?= $item['rule'] === RequestValidator::RULE_ONLY_THIS_BRAND ? 'only this brand' : 'other brand is fine' ?><?php endif; ?></span>
                         </legend>
                         <div class="choices choices--inline">
                             <?php foreach (ChecklistRules::allowedOutcomes($item) as $outcome): ?>
@@ -58,7 +59,8 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                         <?= field_error($errors, "items.$index") ?>
                     </fieldset>
                 <?php endforeach; ?>
-                <button type="submit" class="button button--secondary">Save checklist</button>
+                <!-- the main action until every item is handled; after that, reporting the payment is -->
+                <button type="submit" class="button<?= $delivery['checklist_complete'] ? ' button--secondary' : '' ?>">Save checklist</button>
             </form>
         <?php else: ?>
             <ul class="item-list-view">
@@ -77,7 +79,13 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
     </section>
 
     <div class="stack">
-        <section class="panel" aria-labelledby="next-heading">
+        <?php
+        // the card is highlighted when the helper has something to do in it now
+        $actionNeeded = ($delivery['status'] === RequestStatus::ACCEPTED && $delivery['checklist_complete'])
+            || $delivery['status'] === RequestStatus::BOUGHT
+            || ($delivery['status'] === RequestStatus::DELIVERED && $delivery['requester_confirmed_at'] !== null);
+        ?>
+        <section class="panel<?= $actionNeeded ? ' panel--highlight' : '' ?>" aria-labelledby="next-heading">
             <h2 id="next-heading">Next step</h2>
 
             <?php if ($delivery['status'] === RequestStatus::ACCEPTED && !$delivery['checklist_complete']): ?>

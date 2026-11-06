@@ -31,7 +31,7 @@ $card = function (array $task): void {
 <section class="request-section" aria-labelledby="todo-heading">
     <h2 id="todo-heading">To do</h2>
     <?php if ($active === []): ?>
-        <p class="empty-state">You have no deliveries right now. <a href="/bring-along">Find a list to bring along</a></p>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'route', 'title' => 'No deliveries right now', 'text' => 'Going to Continente? Take a neighbour\'s list along and earn points.'], null) ?>
     <?php else: ?>
         <ul class="request-list">
             <?php foreach ($active as $delivery): ?>
@@ -44,7 +44,7 @@ $card = function (array $task): void {
 <section class="request-section" aria-labelledby="done-heading">
     <h2 id="done-heading">Done</h2>
     <?php if ($past === []): ?>
-        <p class="empty-state">Closed deliveries will appear here.</p>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'box', 'title' => 'Nothing here yet', 'text' => 'Closed deliveries will appear here.'], null) ?>
     <?php else: ?>
         <ul class="request-list">
             <?php foreach ($past as $delivery): ?>

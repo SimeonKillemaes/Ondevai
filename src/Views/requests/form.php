@@ -66,9 +66,7 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
         <h1>New request</h1>
     <?php endif; ?>
 
-    <?php if ($errors !== []): ?>
-        <p class="alert alert--error" role="alert">Please correct the fields marked below.</p>
-    <?php endif; ?>
+    <?= error_summary($errors) ?>
 
     <form method="post" action="<?= $isEdit ? '/requests/' . e((string) $request['id']) . '/edit' : '/requests' ?>" class="form" novalidate>
         <?= Csrf::field() ?>
@@ -88,7 +86,7 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
                 <?php $itemRow('__INDEX__', '__NUMBER__', ['product' => '', 'brand' => '', 'quantity' => '1', 'rule' => RequestValidator::RULE_OTHER_BRAND_OK]) ?>
             </template>
 
-            <button type="button" class="button button--secondary" data-add-item hidden>+ Add item</button>
+            <button type="button" class="button button--ghost button--add" data-add-item hidden>+ Add item</button>
         </fieldset>
 
         <fieldset class="form-section"<?= isset($errors['stores']) ? ' aria-describedby="stores-error"' : '' ?>>

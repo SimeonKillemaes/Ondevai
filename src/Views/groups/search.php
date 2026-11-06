@@ -22,9 +22,9 @@ use OndeVai\Services\GroupRules;
 </form>
 
 <?php if ($query === ''): ?>
-    <p class="empty-state">Type part of a group's name to find it.</p>
+    <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'search', 'title' => 'Search public groups', 'text' => 'Type part of a group\'s name to find it.'], null) ?>
 <?php elseif ($results === []): ?>
-    <p class="empty-state">No public group found for "<?= e($query) ?>". Try a shorter or different word.</p>
+    <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'search', 'title' => 'No public group found for "' . $query . '"', 'text' => 'Try a shorter or different word.'], null) ?>
 <?php else: ?>
     <ul class="request-list" aria-label="Search results">
         <?php foreach ($results as $group): ?>

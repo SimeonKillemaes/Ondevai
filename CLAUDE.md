@@ -27,6 +27,23 @@ Read `ARCHITECTURE.md` and `SPEC.md` before every task. They are the source of t
 - Accessible: semantic HTML, a label for every input, visible focus states, contrast at least 4.5:1, every action usable with the keyboard, touch targets at least 44 px.
 - Everything Continente does in the app is simulated and must be labelled as such: "Continente confirmation – simulation".
 
+### Design system (step 10, "calm")
+Use the tokens in `:root` of `public/css/app.css`; never hard-code a new colour, size or shadow in a component.
+- **Colour roles:** `--color-bg` (page), `--color-surface` (cards), `--color-sunken` (toolbars, tabs, neutral badges), `--color-text`, `--color-muted`, `--color-line` (hairlines, decoration only), `--color-border` (form fields), `--color-accent` (actions and the current page only) with `-dark` and `-tint`; success, warning and error each have a text colour and a tint. A colour role always comes with a text label or an icon, never colour alone. Measure every new text colour pair (at least 4.5:1).
+- **Type scale:** `--text-xs` 13 · `sm` 14 · `base` 16 · `md` 18 · `lg` 22 · `xl` 28 · `2xl` 36 px. Headings Libre Baskerville; body, buttons and card titles DM Sans (400/500/600/700). Section labels are small uppercase "eyebrow" text.
+- **Spacing scale:** `--space-0` … `--space-6` = 4 · 8 · 16 · 24 · 32 · 48 · 64 px. **Radius:** 8 px (`--radius-sm`: buttons, fields, chips), 14 px (`--radius`: cards), pill (`--radius-pill`: badges). **Shadows:** `--shadow-sm` (resting), `--shadow` (highlighted), `--shadow-lift` (hover).
+- **Components** (reuse, do not invent new ones):
+  - **Buttons:** `.button` (primary, filled red), `--secondary` (white, hairline border), `--ghost` (text), `--danger` (quiet red, for destructive actions, placed apart from the main action). One primary button per card. A form's main button is full width on phones only.
+  - **Fields:** `.field` with a label, 44 px high; errors next to the field (`field_error()`) and an `error_summary()` above the form.
+  - **Cards:** `.panel` / `.card` (white, hairline, 14 px). `.panel--highlight` for the one step the user has to take now; `.panel--accent` for the key number of a page.
+  - **Badges and chips:** `.badge` with a status or role modifier (`--open`, `--accepted`, `--closed`, `--neutral` …), and `.group-chip`.
+  - **Empty states:** the `partials/empty-state` partial: icon, title, sentence, at most one action, and none when the page header already offers it.
+  - **Icons:** `icon()` from `helpers.php`, always next to text and hidden from screen readers.
+  - **Messages:** `.alert--success|notice|error`; flash messages carry a hidden word ("Done", "Note", "Error").
+  - **Back links:** `.back-link`.
+- **Layout:** the white sticky header with `aria-current="page"` in the menu, the page header (`.page-header`, optional `.eyebrow`), content in `.container`, the footer with the simulation note. Two columns from 64rem (`.detail-grid`, `.profile-grid`); one column on phones.
+- **Motion:** only short colour/shadow transitions (`--ease`, 160 ms) and a 1 px lift on clickable cards. Everything respects `prefers-reduced-motion`.
+
 ## Testing and verification
 - Every service rule gets PHPUnit tests, including the failing cases (caps, expiry, visibility, invalid payment reports).
 - Critical flows get a Playwright test: register/login, post a request, accept and complete a request.

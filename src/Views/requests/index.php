@@ -35,7 +35,7 @@ $card = function (array $request): void {
 <section class="request-section" aria-labelledby="active-heading">
     <h2 id="active-heading">Active</h2>
     <?php if ($active === []): ?>
-        <p class="empty-state">You have no active requests. <a href="/requests/new">Post a shopping list</a></p>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'list', 'title' => 'No active requests', 'text' => 'Post a shopping list and a neighbour who is going anyway brings it along.'], null) ?>
     <?php else: ?>
         <ul class="request-list">
             <?php foreach ($active as $request): ?>
@@ -48,7 +48,7 @@ $card = function (array $request): void {
 <section class="request-section" aria-labelledby="past-heading">
     <h2 id="past-heading">Past</h2>
     <?php if ($past === []): ?>
-        <p class="empty-state">Closed, expired and cancelled requests will appear here.</p>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'box', 'title' => 'Nothing here yet', 'text' => 'Closed, expired and cancelled requests will appear here.'], null) ?>
     <?php else: ?>
         <ul class="request-list">
             <?php foreach ($past as $request): ?>

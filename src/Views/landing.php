@@ -1,9 +1,27 @@
 <section class="hero">
-    <h1>Neighbours shopping for neighbours.</h1>
-    <p class="lead">Post your Continente shopping list, or take a neighbour's list along when you are going anyway, and earn points.</p>
-    <div class="actions">
-        <a class="button" href="/register">Create an account</a>
-        <a class="button button--secondary" href="/login">Log in</a>
+    <div class="hero__text">
+        <p class="eyebrow">Porto &amp; Matosinhos</p>
+        <h1>Neighbours shopping for neighbours.</h1>
+        <p class="lead">Post your Continente shopping list, or take a neighbour's list along when you are going anyway, and earn points.</p>
+        <div class="actions">
+            <a class="button" href="/register">Create an account</a>
+            <a class="button button--secondary" href="/login">Log in</a>
+        </div>
+    </div>
+
+    <!-- an example of what a request looks like; decoration, so hidden from screen readers -->
+    <div class="hero__example" aria-hidden="true">
+        <div class="example-card">
+            <p class="example-card__top"><span class="badge badge--open">Waiting for a helper</span><span class="example-card__distance">0.8 km away</span></p>
+            <p class="example-card__title">Fernanda · 4 items · about €18.50</p>
+            <ul class="example-card__items">
+                <li><span>6 ×</span> Leite meio-gordo 1 L <em>Mimosa · other brand is fine</em></li>
+                <li><span>1 ×</span> Pão de forma integral <em>only this brand</em></li>
+                <li><span>1 ×</span> Bananas da Madeira <em>any brand</em></li>
+                <li><span>1 ×</span> Café Lote Chávena <em>only this brand</em></li>
+            </ul>
+            <p class="example-card__store">Continente Matosinhos · before 18:00</p>
+        </div>
     </div>
 </section>
 

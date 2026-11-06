@@ -12,7 +12,7 @@ use OndeVai\Services\GroupRules;
 </div>
 
 <?php if ($groups === []): ?>
-    <p class="empty-state">You are not in any group yet. Create one for your building or street, or find a public group.</p>
+    <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'people', 'title' => 'No groups yet', 'text' => 'Create one for your building or street, or find a public group with the buttons above.'], null) ?>
 <?php else: ?>
     <ul class="request-list">
         <?php foreach ($groups as $group): ?>
@@ -21,7 +21,7 @@ use OndeVai\Services\GroupRules;
                     <span class="request-card__top">
                         <span class="badge badge--<?= e($group['type']) ?>"><?= $group['type'] === GroupRules::TYPE_PRIVATE ? 'Private' : 'Public' ?></span>
                         <?php if ($group['role'] === GroupRules::ROLE_ADMIN): ?>
-                            <span class="request-card__meta">Admin</span>
+                            <span class="badge badge--neutral">Admin</span>
                         <?php endif; ?>
                     </span>
                     <span class="request-card__title"><?= e($group['name']) ?></span>

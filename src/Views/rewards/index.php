@@ -10,7 +10,7 @@ use OndeVai\Services\PointsService;
     <p class="muted"><?= PointsService::POINTS_PER_DELIVERY ?> points for every delivery verified by Continente; <?= PointsService::POINTS_PER_EURO ?> points = €1.</p>
 </div>
 
-<section class="panel balance" aria-labelledby="balance-heading">
+<section class="panel panel--accent balance" aria-labelledby="balance-heading">
     <h2 id="balance-heading" class="visually-hidden">Your balance</h2>
     <p class="balance__points"><?= e(number_format($balance)) ?> points</p>
     <p class="balance__euros">= <?= e(PointsService::inEuros($balance)) ?> discount on your Cartão Continente (simulation)</p>
@@ -23,7 +23,7 @@ use OndeVai\Services\PointsService;
 <section class="request-section" aria-labelledby="history-heading">
     <h2 id="history-heading">Points history</h2>
     <?php if ($history === []): ?>
-        <p class="empty-state">No points yet. Bring along a neighbour's list to earn your first <?= PointsService::POINTS_PER_DELIVERY ?> points.</p>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'star', 'title' => 'No points yet', 'text' => 'Bring along a neighbour\'s list to earn your first ' . PointsService::POINTS_PER_DELIVERY . ' points.', 'action' => ['href' => '/bring-along', 'label' => 'Find a list to bring along']], null) ?>
     <?php else: ?>
         <div class="table-wrap">
             <table class="table">
