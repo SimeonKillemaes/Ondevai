@@ -5,7 +5,17 @@ use OndeVai\Core\Session;
 
 /** @var string $content  HTML of the page, already escaped by the page template */
 /** @var string|null $title */
+/** @var string|null $bodyClass e.g. "ds" for pages that already use the new design (step 10) */
 $flashes = Session::takeFlashes();
+
+// The menu marks the section you are in (aria-current), e.g. /requests/12 is in "Requests"
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$navLink = function (string $href, string $label, string $class = '') use ($path): string {
+    $current = $path === $href || str_starts_with($path, $href . '/');
+
+    return '<a href="' . e($href) . '"' . ($class !== '' ? ' class="' . e($class) . '"' : '')
+        . ($current ? ' aria-current="page"' : '') . '>' . e($label) . '</a>';
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,19 +29,19 @@ $flashes = Session::takeFlashes();
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/app.js" defer></script>
 </head>
-<body>
+<body<?= isset($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="site-header__inner<?= Auth::check() ? '' : ' site-header__inner--guest' ?>">
             <a class="brand" href="<?= Auth::check() ? '/dashboard' : '/' ?>">OndeVai</a>
             <nav class="site-nav" aria-label="Main">
                 <?php if (Auth::check()): ?>
-                    <a href="/requests">Requests</a>
-                    <a href="/bring-along">Bring along</a>
-                    <a href="/deliveries">Deliveries</a>
+                    <?= $navLink('/requests', 'Requests') ?>
+                    <?= $navLink('/bring-along', 'Bring along') ?>
+                    <?= $navLink('/deliveries', 'Deliveries') ?>
                     <!-- not in the phone menu (it would need a third row); there via Dashboard and Profile -->
-                    <a href="/groups" class="site-nav__wide">Groups</a>
-                    <a href="/profile">Profile</a>
+                    <?= $navLink('/groups', 'Groups', 'site-nav__wide') ?>
+                    <?= $navLink('/profile', 'Profile') ?>
                 <?php else: ?>
                     <a href="/login">Log in</a>
                     <a href="/register">Register</a>

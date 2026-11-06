@@ -1227,3 +1227,661 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================================================
+   Design system (step 10)
+   Round 2: only on pages whose <body> has the class "ds" (dashboard and
+   Bring along). Round 3 moves the tokens to :root for every page.
+   Variant A (default): calm – light header, hairline cards.
+   Variant B (body.ds--bold): warm – red header band, soft shadows, filled main tile.
+   ===================================================================== */
+
+.ds {
+    /* Colour roles. Text pairs are measured: at least 4.5:1 (WCAG AA) */
+    --color-bg: #F7F4EF;              /* page */
+    --color-surface: #FFFFFF;         /* cards */
+    --color-sunken: #EFE9E1;          /* toolbars, segmented tabs */
+    --color-text: #2B2B2B;            /* 13.5:1 on surface */
+    --color-muted: #5C5C5C;           /* 6.4:1 on surface, 5.5:1 on sunken */
+    --color-line: #E5DED4;            /* decorative hairlines only */
+    --color-border: #767676;          /* form fields: 4.5:1 on surface (non-text needs 3:1) */
+    --color-accent: #B23A3A;          /* actions, current page: 5.9:1 on surface */
+    --color-accent-dark: #8F2E2E;     /* hover */
+    --color-accent-tint: #F9ECEA;     /* soft accent background */
+    --color-on-accent: #FFFFFF;       /* 5.9:1 on accent */
+    --color-success: #2E6B3A;         /* + text label, never colour alone */
+    --color-success-tint: #E7F1E9;
+    --color-warning: #7A4B0B;
+    --color-warning-tint: #FBF0DC;
+    --color-error: #A12F2F;
+    --color-error-tint: #FBEAEA;
+
+    /* Type scale (about 1.2 per step); headings Libre Baskerville, text DM Sans */
+    --text-xs: 0.8125rem;   /* 13px: badges, chips */
+    --text-sm: 0.875rem;    /* 14px: meta, hints */
+    --text-base: 1rem;      /* 16px: body */
+    --text-md: 1.125rem;    /* 18px: card titles, lead */
+    --text-lg: 1.375rem;    /* 22px: h2 */
+    --text-xl: 1.75rem;     /* 28px: h1 on phones */
+    --text-2xl: 2.25rem;    /* 36px: h1 on wide screens */
+
+    /* Spacing scale (4px base) */
+    --space-0: 0.25rem;  /* 4  */
+    --space-1: 0.5rem;   /* 8  */
+    --space-2: 1rem;     /* 16 */
+    --space-3: 1.5rem;   /* 24 */
+    --space-4: 2rem;     /* 32 */
+    --space-5: 3rem;     /* 48 */
+    --space-6: 4rem;     /* 64 */
+
+    /* Shape and depth */
+    --radius-sm: 8px;    /* buttons, fields, chips */
+    --radius: 14px;      /* cards */
+    --radius-pill: 999px;
+    --shadow-sm: 0 1px 2px rgba(43, 43, 43, 0.05);
+    --shadow: 0 1px 2px rgba(43, 43, 43, 0.04), 0 6px 20px -8px rgba(43, 43, 43, 0.14);
+    --shadow-lift: 0 2px 4px rgba(43, 43, 43, 0.05), 0 14px 32px -12px rgba(43, 43, 43, 0.22);
+
+    /* Motion: short and subtle; switched off for people who ask for less motion */
+    --ease: 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* --- Base --- */
+
+.ds h1 {
+    font-size: var(--text-xl);
+    letter-spacing: -0.01em;
+}
+
+.ds h2 {
+    font-size: var(--text-lg);
+}
+
+.ds .eyebrow {
+    margin: 0 0 var(--space-0);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ds .section-title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ds .icon {
+    flex-shrink: 0;
+}
+
+.ds .skip-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+}
+
+.ds ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+}
+
+/* --- Header (variant A: light) --- */
+
+.ds .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 0 var(--gutter);
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid var(--color-line);
+    backdrop-filter: saturate(1.4) blur(8px);
+}
+
+.ds .brand {
+    color: var(--color-accent);
+    font-size: 1.375rem;
+    letter-spacing: -0.01em;
+}
+
+.ds .brand:focus-visible {
+    outline-color: var(--color-accent);
+}
+
+.ds .site-nav a {
+    position: relative;
+    color: var(--color-text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--ease);
+}
+
+.ds .site-nav a:hover {
+    color: var(--color-accent);
+}
+
+/* current page: a red bar under the link and bold text, so not only colour */
+.ds .site-nav a[aria-current="page"] {
+    color: var(--color-accent);
+    font-weight: 700;
+}
+
+.ds .site-nav a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0.4rem;
+    right: 0.4rem;
+    bottom: 6px;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+}
+
+.ds .site-header__inner:not(.site-header__inner--guest) .site-nav a:first-child[aria-current="page"]::after {
+    left: 0;
+}
+
+.ds .site-nav a:focus-visible,
+.ds .site-header__logout button:focus-visible {
+    outline-color: var(--color-accent);
+}
+
+/* Log out: a quiet text button, so it does not compete with the menu */
+.ds .site-header__logout .button {
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font-weight: 500;
+}
+
+.ds .site-header__logout .button:hover {
+    background: var(--color-sunken);
+    color: var(--color-text);
+}
+
+/* --- Footer --- */
+
+.ds .site-footer {
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--color-line);
+    padding: var(--space-3) var(--gutter) var(--space-4);
+}
+
+/* --- Buttons --- */
+
+.ds .button {
+    border-width: 1.5px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease), box-shadow var(--ease);
+}
+
+.ds .button:hover {
+    box-shadow: var(--shadow-sm);
+}
+
+.ds .button--secondary {
+    background: var(--color-surface);
+    border-color: var(--color-line);
+    color: var(--color-text);
+}
+
+.ds .button--secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: var(--color-surface);
+}
+
+.ds .button--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-accent);
+}
+
+/* --- Fields --- */
+
+.ds .field input,
+.ds .field select {
+    border-radius: var(--radius-sm);
+    transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.ds .field input:hover,
+.ds .field select:hover {
+    border-color: var(--color-text);
+}
+
+/* --- Cards (variant A: hairline border, barely any shadow) --- */
+
+.ds .card,
+.ds .panel,
+.ds .stat,
+.ds .request-card,
+.ds .action-tile,
+.ds .shortcut-list {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.ds .request-card,
+.ds .stat,
+.ds .action-tile {
+    transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
+}
+
+.ds .request-card:hover,
+.ds .stat:hover,
+.ds .action-tile:hover {
+    border-color: #D8CFC3;
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+}
+
+/* --- Badges and chips: one component, colour roles always with a text label --- */
+
+.ds .badge,
+.ds .group-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0);
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.ds .group-chip {
+    background: var(--color-sunken);
+    color: var(--color-text);
+}
+
+/* --- Dashboard --- */
+
+.ds .dashboard {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.ds .action-tiles {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.ds .action-tile {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-2);
+    row-gap: var(--space-0);
+    padding: var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.ds .action-tile__icon {
+    grid-row: span 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+}
+
+.ds .action-tile__icon .icon {
+    width: 26px;
+    height: 26px;
+}
+
+.ds .action-tile__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-md);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.ds .action-tile__text {
+    color: var(--color-muted);
+}
+
+.ds .action-tile__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+    color: var(--color-accent);
+    font-weight: 700;
+}
+
+.ds .action-tile__cta .icon {
+    transition: transform var(--ease);
+}
+
+.ds .action-tile:hover .action-tile__cta .icon {
+    transform: translateX(3px);
+}
+
+.ds .stats {
+    margin: 0;
+}
+
+.ds .stat {
+    align-content: start;
+    gap: var(--space-0);
+    padding: var(--space-2) var(--space-3);
+}
+
+.ds .stat__label {
+    font-weight: 500;
+}
+
+.ds .stat__value {
+    font-size: 2rem;
+    line-height: 1.15;
+}
+
+.ds .shortcut-list {
+    margin: 0;
+    padding: var(--space-0) 0;
+    list-style: none;
+}
+
+.ds .shortcut-list li + li {
+    border-top: 1px solid var(--color-line);
+}
+
+.ds .shortcut {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-2);
+    align-items: center;
+    min-height: 56px;
+    padding: var(--space-1) var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background-color var(--ease);
+}
+
+.ds .shortcut .icon {
+    grid-row: span 2;
+    color: var(--color-accent);
+}
+
+.ds .shortcut:hover {
+    background: var(--color-bg);
+}
+
+.ds .shortcut__label {
+    font-weight: 600;
+}
+
+.ds .shortcut__hint {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+/* --- Bring along feed --- */
+
+.ds .toolbar--card {
+    padding: var(--space-2);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+/* segmented control: two pills on a sunken track */
+.ds .tabs {
+    padding: var(--space-0);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-sunken);
+}
+
+.ds .tabs__tab {
+    margin: 0;
+    border: 0;
+    border-radius: calc(var(--radius-sm) - 2px);
+    color: var(--color-muted);
+    transition: background-color var(--ease), color var(--ease);
+}
+
+.ds .tabs__tab:hover {
+    color: var(--color-text);
+}
+
+.ds .tabs__tab[aria-current="page"] {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+}
+
+.ds .tabs__count {
+    display: inline-flex;
+    min-width: 1.5rem;
+    justify-content: center;
+    padding: 0 0.375rem;
+    border-radius: var(--radius-pill);
+    background: rgba(43, 43, 43, 0.07);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+.ds .tabs__tab[aria-current="page"] .tabs__count {
+    background: var(--color-accent-tint);
+    color: var(--color-accent-dark);
+}
+
+.ds .request-card {
+    gap: var(--space-0);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.ds .request-card__top {
+    margin-bottom: var(--space-1);
+}
+
+.ds .request-card__distance {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-0);
+    font-size: var(--text-sm);
+}
+
+.ds .request-card__title {
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    font-weight: 700;
+}
+
+.ds .request-card__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.ds .request-card__meta .icon {
+    width: 16px;
+    height: 16px;
+    color: #8A8A8A; /* decorative, next to text */
+}
+
+.ds .request-card__groups {
+    margin-top: var(--space-1);
+}
+
+/* empty state: icon, title, sentence */
+.ds .empty-state {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-3);
+    border: 1px dashed #D8CFC3;
+    border-radius: var(--radius);
+    background: transparent;
+}
+
+.ds .empty-state p {
+    margin: 0;
+    max-width: 32rem;
+}
+
+.ds .empty-state__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-sunken);
+    color: var(--color-muted);
+}
+
+.ds .empty-state__title {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-md);
+    font-weight: 700;
+}
+
+/* --- Variant B: warm (red header band, soft shadows, filled main tile) --- */
+
+.ds--bold .site-header {
+    background: var(--color-accent);
+    border-bottom: 0;
+    backdrop-filter: none;
+}
+
+.ds--bold .brand,
+.ds--bold .site-nav a,
+.ds--bold .site-nav a:hover,
+.ds--bold .site-nav a[aria-current="page"] {
+    color: var(--color-on-accent);
+}
+
+.ds--bold .site-nav a:not([aria-current="page"]) {
+    opacity: 0.92;
+}
+
+.ds--bold .brand:focus-visible,
+.ds--bold .site-nav a:focus-visible,
+.ds--bold .site-header__logout button:focus-visible {
+    outline-color: var(--color-on-accent);
+}
+
+.ds--bold .site-header__logout .button {
+    color: var(--color-on-accent);
+}
+
+.ds--bold .site-header__logout .button:hover {
+    background: var(--color-accent-dark);
+    color: var(--color-on-accent);
+}
+
+.ds--bold .card,
+.ds--bold .panel,
+.ds--bold .stat,
+.ds--bold .request-card,
+.ds--bold .action-tile,
+.ds--bold .shortcut-list,
+.ds--bold .toolbar--card {
+    border-color: transparent;
+    box-shadow: var(--shadow);
+}
+
+.ds--bold .action-tile--primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+.ds--bold .action-tile--primary .action-tile__icon {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--color-on-accent);
+}
+
+.ds--bold .action-tile--primary .action-tile__text,
+.ds--bold .action-tile--primary .action-tile__cta {
+    color: var(--color-on-accent);
+}
+
+.ds--bold .action-tile--primary:hover {
+    background: var(--color-accent-dark);
+}
+
+/* --- Wider screens --- */
+
+@media (min-width: 48rem) {
+    .ds h1 {
+        font-size: var(--text-2xl);
+    }
+
+    .ds .action-tiles {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ds .action-tile {
+        padding: var(--space-4);
+    }
+
+    .ds .tabs {
+        display: inline-flex;
+    }
+
+    .ds .tabs__tab {
+        padding: 0 var(--space-3);
+    }
+}
+
+@media (min-width: 64rem) {
+    .ds .dashboard {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "tiles tiles"
+            "stats shortcuts";
+        align-items: start;
+    }
+
+    .ds .action-tiles {
+        grid-area: tiles;
+    }
+
+    .ds .dashboard__stats {
+        grid-area: stats;
+    }
+
+    /* the two stats on top of each other, as tall as the shortcut list next to them */
+    .ds .dashboard__stats .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .ds .dashboard__stats {
+        padding-top: calc(var(--text-sm) * 1.5 + var(--space-2)); /* lines up with the cards under "Shortcuts" */
+    }
+
+    .ds .dashboard__shortcuts {
+        grid-area: shortcuts;
+    }
+}
+
+/* Less motion when the visitor asks for it (operating system setting) */
+@media (prefers-reduced-motion: reduce) {
+    .ds *,
+    .ds *::before,
+    .ds *::after {
+        transition: none !important;
+        transform: none !important;
+    }
+}

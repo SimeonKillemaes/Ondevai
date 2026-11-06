@@ -912,3 +912,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 10 round 1: 48 before-screenshots (24 states at 375/1280 px) in docs/ux/before, automatic contrast/target/label/heading checks (no WCAG AA failures), 35 findings in docs/UX_REVIEW.md; no code changed.
 
 ---
+
+## 2026-11-06 17:16 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Step 10 round 2: design system as CSS variables (scoped to body.ds), applied to dashboard and Bring along with variants A (calm, light header) and B (warm, red header); aria-current in the menu; icon() helper; 16 screenshots in docs/ux/round2, no contrast failures; tests green.
+
+---

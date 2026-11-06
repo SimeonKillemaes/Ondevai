@@ -82,6 +82,59 @@ Severity: **High** = makes a task harder or breaks a rule from CLAUDE.md; **Medi
 - The simulated Continente parts are always labelled "Continente confirmation – simulation".
 - Keyboard: every action is a real link, button or form field; focus is visible.
 
-### Next: round 2
+## Round 2 – Design direction (dashboard and Bring along only)
 
-After your approval of this list: a refined design system as CSS variables, applied to the **dashboard** and the **feed** only (with two variants where the choice is not obvious), with screenshots, and then a stop for your choice.
+The design system is written as CSS variables in `public/css/app.css` (section "Design system (step 10)").
+In this round it only applies to pages whose `<body>` has the class `ds`: the **dashboard** and **Bring along**.
+Every other screen still looks exactly as before. Screenshots: [`docs/ux/round2/`](ux/round2/) (A and B, 375 and 1280 px).
+
+### The design system
+
+| Part | Choice |
+|---|---|
+| Colour roles | background `#F7F4EF`, surface `#FFFFFF`, sunken `#EFE9E1` (toolbars, tabs), text `#2B2B2B`, muted `#5C5C5C`, hairline `#E5DED4` (decoration only), field border `#767676`, accent `#B23A3A` (+ dark `#8F2E2E`, tint `#F9ECEA`), success `#2E6B3A`, warning `#7A4B0B`, error `#A12F2F`, each with a light tint. Colour roles are always combined with a text label |
+| Type scale | 13 · 14 · 16 · 18 · 22 · 28 · 36 px (about ×1.2); headings Libre Baskerville, everything else DM Sans; small uppercase "eyebrow" labels for sections |
+| Spacing scale | 4 · 8 · 16 · 24 · 32 · 48 · 64 px (`--space-0` … `--space-6`) |
+| Shape and depth | radius 8 px (buttons, fields, chips) and 14 px (cards); three shadows: small, normal, lifted (hover) |
+| Buttons | primary (filled red), secondary (white with hairline border, red on hover), ghost (text only); 44 px high; semibold text |
+| Fields | 44 px high, 8 px radius, darker border on hover, 3 px red focus ring (unchanged) |
+| Cards | white, hairline border, 14 px radius; clickable cards lift 1 px with a soft shadow on hover |
+| Badges and chips | one pill component (13 px semibold) with colour roles |
+| Header | menu without underlines; the current page is marked with `aria-current="page"`, a red bar and bold text (not only colour); "Log out" as a quiet text button; logo larger; header sticks to the top |
+| Empty states | icon in a circle, a short title in the heading font, the explaining sentence |
+| Icons | small inline SVG line icons (`icon()` helper), always next to text and hidden from screen readers |
+| Motion | 160 ms colour/shadow transitions; all switched off with `prefers-reduced-motion: reduce` |
+
+### Applied to the two screens
+
+- **Dashboard** (findings 16–18):
+  - The greeting now has the date as an eyebrow and a question as its subtitle.
+  - **Two large action tiles** replace three panels with seven buttons: "Need something from Continente? → New request" and "Going to Continente? → Bring along a list".
+  - Points and rating are stat cards.
+  - The other five links are a quiet **shortcut list** with icons and a one-line hint.
+- **Bring along** (findings 24, 35):
+  - The store choice sits in one toolbar card.
+  - The tabs are a **segmented control**, with the count as a small badge (screen readers hear "2 requests").
+  - Request cards have a clearer title, icons for distance, deadline and stores, and group chips.
+  - The empty state now has an icon and a title.
+- **Header** (findings 1–3, 5) and **footer** (finding 4) on these two pages.
+
+### Two variants
+
+| | Variant A – calm (default) | Variant B – warm |
+|---|---|---|
+| Header | white, sticky, red logo, charcoal menu, red bar under the current page | red band as before, white menu, white bar under the current page |
+| Cards | hairline border, almost no shadow | no border, soft shadow |
+| Main action | white tile with a red icon | filled red tile ("New request") |
+| Feel | quiet and modern; red only for actions and the current page | closer to the current look and the Assignment 1 mock-ups; stronger brand colour |
+| Screenshots | `A-dashboard-*.png`, `A-feed-*.png` | `B-dashboard-*.png`, `B-feed-*.png` |
+
+Variant B is the same CSS plus the class `ds--bold` on `<body>`; the screenshots switch it on in the browser, so the app has no preview switch.
+
+### Checks
+
+- Contrast measured on all 16 round-2 screenshots: **no WCAG AA failures** in either variant. The lowest are muted text on the sunken tabs, 5.54:1, and white on red, 5.9:1.
+- No targets under 44 px (the skip link is now 44 px), no sideways scrolling, one `h1` per page.
+- Tests: Unit 258 and HTTP 121 passed; Playwright 36 runs (desktop + phone) passed, with no selector changes needed.
+
+**Your choice:** A, B, or a mix (for example the A header with B's filled main tile). After that, round 3 rolls the design out to every screen.
