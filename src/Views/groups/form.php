@@ -7,7 +7,7 @@ use OndeVai\Services\GroupRules;
 ?>
 <div class="card card--narrow">
     <h1>Create a group</h1>
-    <p class="muted">A group is a circle you trust, such as your building or your running club. You can share requests with the group only.</p>
+    <p class="muted">Share requests only with people you trust, like your building or club.</p>
 
     <?= error_summary($errors) ?>
 
@@ -25,7 +25,7 @@ use OndeVai\Services\GroupRules;
 
         <fieldset class="form-section"<?= isset($errors['type']) ? ' aria-describedby="type-error"' : '' ?>>
             <legend>Type</legend>
-            <p class="hint" id="type-hint">Private: only people with your invite link can join. Public: anyone can find the group by its name and join.</p>
+            <p class="hint" id="type-hint">Private: only with your invite link. Public: anyone can find and join it.</p>
             <div class="choices">
                 <label class="choice">
                     <input type="radio" name="type" value="<?= GroupRules::TYPE_PRIVATE ?>" aria-describedby="type-hint"<?= $input['type'] === GroupRules::TYPE_PRIVATE ? ' checked' : '' ?>>

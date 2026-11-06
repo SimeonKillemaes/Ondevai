@@ -961,6 +961,6 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 >
 > also the screen doesn't fit yet, it is possible to let it fit at all possible screen sizes?
 
-**Result:** _(add a short note)_
+**Result:** Step 10 feedback: shorter texts across the app (dashboard, log in/register, Bring along note, delivery, groups, profile, footer), "Deadline:" on cards, menu fits at 320 px; all pages checked at 15 widths (320–1920 px); Copy rule added to CLAUDE.md; tests green.
 
 ---

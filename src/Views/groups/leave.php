@@ -8,7 +8,7 @@ use OndeVai\Services\GroupRules;
 ?>
 <div class="card card--narrow">
     <h1>Leave "<?= e($group['name']) ?>"?</h1>
-    <p>You will no longer see the requests shared with this group, and you cannot share your own requests with it any more.</p>
+    <p>You will no longer see or share requests in this group.</p>
 
     <?php if ($toCancel !== []): ?>
         <div class="alert alert--notice">
@@ -31,7 +31,7 @@ use OndeVai\Services\GroupRules;
     <?php if ($isLastMember): ?>
         <p>You are the last member, so the group will be deleted.</p>
     <?php elseif ($group['role'] === GroupRules::ROLE_ADMIN): ?>
-        <p>You are the admin. The member who has been in the group the longest becomes the new admin.</p>
+        <p>You are the admin: the longest-standing member takes over.</p>
     <?php endif; ?>
 
     <form method="post" action="/groups/<?= e((string) $group['id']) ?>/leave" class="actions">

@@ -65,7 +65,7 @@ $navLink = function (string $href, string $label, string $class = '') use ($path
     <footer class="site-footer">
         <div class="site-footer__inner">
             <p class="site-footer__brand">OndeVai</p>
-            <p>Neighbours bringing groceries from Continente. Continente's part (till, card, points) is simulated in this MVP.</p>
+            <p>Neighbours bringing groceries from Continente. Till, card and points are simulated.</p>
         </div>
     </footer>
 </body>

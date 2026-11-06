@@ -41,7 +41,7 @@ use OndeVai\Services\PointsService;
             <label for="address">Street address</label>
             <input id="address" name="address" type="text" autocomplete="street-address" required
                    value="<?= e($old['address'] ?? '') ?>"<?= error_attrs($errors, 'address') ?>>
-            <p class="hint">Only the neighbour who accepts your request will see it.</p>
+            <p class="hint">Only your helper sees it.</p>
             <?= field_error($errors, 'address') ?>
         </div>
 
@@ -76,13 +76,13 @@ use OndeVai\Services\PointsService;
 
     <?php if ($user['card_number'] !== null): ?>
         <p>Linked: card ending in <strong><?= e(substr((string) $user['card_number'], -4)) ?></strong>, phone <?= e($user['phone']) ?>.</p>
-        <p class="muted">Purchases at the Continente till with this card are verified and can earn you points.</p>
+        <p class="muted">Verified purchases with this card earn you points.</p>
         <form method="post" action="/profile/card/remove">
             <?= Csrf::field() ?>
             <button type="submit" class="button button--secondary">Remove card</button>
         </form>
     <?php else: ?>
-        <p class="muted">Link your card so purchases for neighbours are verified at the till and earn you points.</p>
+        <p class="muted">Link your card to earn points for verified deliveries.</p>
 
         <?= error_summary($cardErrors) ?>
 

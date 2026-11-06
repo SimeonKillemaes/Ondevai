@@ -9,7 +9,7 @@ use OndeVai\Services\GroupRules;
 
 <div class="page-header">
     <h1>Find public groups</h1>
-    <p class="muted" id="q-hint">Part of the name is enough; capitals and accents do not matter. Private groups are never shown here: you join those with an invite link.</p>
+    <p class="muted" id="q-hint">Part of the name is enough. Private groups are not listed.</p>
 </div>
 
 <form method="get" action="/groups/search" class="toolbar" role="search">

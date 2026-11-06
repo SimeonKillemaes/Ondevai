@@ -42,6 +42,7 @@ Use the tokens in `:root` of `public/css/app.css`; never hard-code a new colour,
   - **Messages:** `.alert--success|notice|error`; flash messages carry a hidden word ("Done", "Note", "Error").
   - **Back links:** `.back-link`.
 - **Layout:** the white sticky header with `aria-current="page"` in the menu, the page header (`.page-header`, optional `.eyebrow`), content in `.container`, the footer with the simulation note. Two columns from 64rem (`.detail-grid`, `.profile-grid`); one column on phones.
+- **Copy:** short and plain. No filler sentences; a hint is one short sentence; prefer two short sentences over one long one; labels in cards use a colon ("Deadline: …").
 - **Motion:** only short colour/shadow transitions (`--ease`, 160 ms) and a 1 px lift on clickable cards. Everything respects `prefers-reduced-motion`.
 
 ## Testing and verification

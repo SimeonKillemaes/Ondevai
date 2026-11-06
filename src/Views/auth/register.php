@@ -7,7 +7,6 @@ use OndeVai\Core\Csrf;
 ?>
 <div class="card card--narrow">
     <h1>Create an account</h1>
-    <p class="muted card__intro">Ask for groceries or bring them along for your neighbours.</p>
 
     <?= error_summary($errors, ['name', 'email', 'password', 'address', 'postcode', 'home_store_id']) ?>
 
@@ -39,7 +38,7 @@ use OndeVai\Core\Csrf;
             <label for="address">Street address</label>
             <input id="address" name="address" type="text" autocomplete="street-address" required
                    value="<?= e($old['address'] ?? '') ?>"<?= error_attrs($errors, 'address') ?>>
-            <p class="hint">Only the neighbour who accepts your request will see it.</p>
+            <p class="hint">Only your helper sees it.</p>
             <?= field_error($errors, 'address') ?>
         </div>
 

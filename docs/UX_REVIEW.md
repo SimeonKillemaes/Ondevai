@@ -201,3 +201,17 @@ After-screenshots: [`docs/ux/after/`](ux/after/), with the same 24 states and wi
   - The rule is in `CLAUDE.md`.
 - **Final run:** PHPUnit 538 (Unit 258, Integration 159, HTTP 121) and Playwright 36 runs (18 desktop, 18 phone), all passing.
 
+### Feedback after round 3 (your remarks)
+
+| Remark | Change |
+|---|---|
+| "What would you like to do today?" | Removed; the dashboard starts with the date and "Hello, Inês" |
+| "Deadline" needs a colon | "Deadline: Sun 8 Nov, 17:45" on every card (My requests, Bring along, My deliveries, group page) |
+| "You take on this whole request…" too long | Now "You take the whole list. Skip what the store doesn't have."; "Where to deliver" shortened too |
+| Too much text, e.g. the log-in page | Intro lines removed from log in and register. Hints, empty states and explanations shortened on: dashboard, new request, request page, delivery page, profile, group form, group page, leave, search, join, footer. The required texts are unchanged: the label "Continente confirmation – simulation" and the estimate hint from SPEC.md |
+| The screen does not fit at every size | All 18 main pages checked at 15 widths (320, 360, 390, 414, 480, 600, 700, 768, 820, 900, 1024, 1100, 1280, 1440, 1920 px): no sideways scrolling, nothing sticking out. The only problem was the menu at 320 px (wrapped onto a second row): now slightly smaller text below 360 px, so it stays on one row |
+
+A new "Copy" rule in the design system in `CLAUDE.md` keeps texts short in later changes.
+
+**Tests:** Playwright 36 runs, Unit 258 and HTTP 121 all passing. No test changes were needed. Contrast was measured again on the 48 after-screenshots, with no failures.
+

@@ -16,7 +16,7 @@ $card = function (array $task): void {
                 For <?= e($task['requester_first_name']) ?> ·
                 <?= e((string) $task['item_count']) ?> <?= (int) $task['item_count'] === 1 ? 'item' : 'items' ?>
             </span>
-            <span class="request-card__meta">Deadline <?= e(local_time($task['deadline'])) ?></span>
+            <span class="request-card__meta">Deadline: <?= e(local_time($task['deadline'])) ?></span>
             <span class="request-card__meta"><?= e((string) $task['store_names']) ?></span>
         </a>
     </li>
@@ -31,7 +31,7 @@ $card = function (array $task): void {
 <section class="request-section" aria-labelledby="todo-heading">
     <h2 id="todo-heading">To do</h2>
     <?php if ($active === []): ?>
-        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'route', 'title' => 'No deliveries right now', 'text' => 'Going to Continente? Take a neighbour\'s list along and earn points.'], null) ?>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'route', 'title' => 'No deliveries right now', 'text' => 'Lists you bring along appear here.'], null) ?>
     <?php else: ?>
         <ul class="request-list">
             <?php foreach ($active as $delivery): ?>

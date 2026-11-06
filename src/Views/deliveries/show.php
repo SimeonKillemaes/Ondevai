@@ -89,12 +89,12 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
             <h2 id="next-heading">Next step</h2>
 
             <?php if ($delivery['status'] === RequestStatus::ACCEPTED && !$delivery['checklist_complete']): ?>
-                <p>Shop the list and mark every item as bought, other brand taken or skipped. Then pay at the till and report the payment here.</p>
+                <p>Mark every item, then pay at the till and report the payment here.</p>
 
             <?php elseif ($delivery['status'] === RequestStatus::ACCEPTED): ?>
                 <?php if ($hasCard): ?>
                     <p class="sim-label"><?= e(SimulatedContinenteGateway::LABEL) ?></p>
-                    <p>Pay at the till as usual and scan your Cartão Continente (ending in <?= e(substr((string) $delivery['helper_card'], -4)) ?>). Then report the payment: Continente confirms it, so it is verified.</p>
+                    <p>Scan your Cartão Continente (…<?= e(substr((string) $delivery['helper_card'], -4)) ?>) at the till, then report the payment.</p>
                 <?php else: ?>
                     <p>Pay at the till, then report the payment here.</p>
                     <p class="alert alert--notice">You have no Cartão Continente linked: not verified – no points for this delivery.</p>
@@ -162,7 +162,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
             <?php elseif ($delivery['status'] === RequestStatus::DELIVERED): ?>
                 <p>Delivered on <?= e(local_time($delivery['delivered_at'], 'l j F, H:i')) ?>. Paid <?= e(euro($delivery['amount'])) ?><?= $delivery['amount_verified'] ? ' (confirmed by Continente, simulation)' : ' (not verified)' ?>.</p>
                 <?php if ($delivery['requester_confirmed_at'] === null): ?>
-                    <p class="muted"><?= e($firstName) ?> now pays you back by MB Way or in cash. Once <?= e($firstName) ?> confirms, you confirm here that the payment arrived.</p>
+                    <p class="muted"><?= e($firstName) ?> now pays you back. After that, you confirm here.</p>
                 <?php else: ?>
                     <p><?= e($firstName) ?> confirmed paying you <?= e(euro($delivery['amount'])) ?>. Did the payment arrive?</p>
                     <form method="post" action="/deliveries/<?= e((string) $delivery['id']) ?>/payment-received">
@@ -206,7 +206,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
             </p>
             <dl class="details">
                 <dt>Request code</dt>
-                <dd><span class="code"><?= e($delivery['request_code']) ?></span> <span class="muted">(a reference for both of you, e.g. in the MB Way description)</span></dd>
+                <dd><span class="code"><?= e($delivery['request_code']) ?></span> <span class="muted">(MB Way description)</span></dd>
 
                 <dt>Deadline</dt>
                 <dd><?= e(local_time($delivery['deadline'], 'l j F Y, H:i')) ?></dd>

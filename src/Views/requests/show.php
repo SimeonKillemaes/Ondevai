@@ -52,7 +52,7 @@ $cancelReasons = [
             <?php endif; ?>
         </p>
         <?php if ($request['requester_confirmed_at'] === null): ?>
-            <p>Pay <?= e($helperFirstName) ?> back by MB Way or in cash (you can use the code <span class="code"><?= e($request['request_code']) ?></span> as description). Then confirm:</p>
+            <p>Pay <?= e($helperFirstName) ?> back by MB Way or cash (description: <span class="code"><?= e($request['request_code']) ?></span>), then confirm:</p>
             <form method="post" action="/requests/<?= e((string) $request['id']) ?>/paid">
                 <?= Csrf::field() ?>
                 <button type="submit" class="button">I have paid and received my groceries</button>

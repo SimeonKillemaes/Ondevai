@@ -10,7 +10,6 @@ $today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon')))->form
 <div class="page-header">
     <p class="eyebrow"><?= e($today) ?></p>
     <h1>Hello, <?= e($firstName) ?></h1>
-    <p class="muted">What would you like to do today?</p>
 </div>
 
 <div class="dashboard">
@@ -18,13 +17,13 @@ $today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon')))->form
         <a class="action-tile action-tile--primary" href="/requests/new">
             <span class="action-tile__icon"><?= icon('basket') ?></span>
             <span class="action-tile__title">Need something from Continente?</span>
-            <span class="action-tile__text">Post your shopping list and a neighbour who is going anyway brings it along.</span>
+            <span class="action-tile__text">A neighbour brings your list along.</span>
             <span class="action-tile__cta">New request <?= icon('arrow') ?></span>
         </a>
         <a class="action-tile" href="/bring-along">
             <span class="action-tile__icon"><?= icon('route') ?></span>
             <span class="action-tile__title">Going to Continente?</span>
-            <span class="action-tile__text">Take a neighbour's list along and earn points for every verified delivery.</span>
+            <span class="action-tile__text">Take a neighbour's list along and earn points.</span>
             <span class="action-tile__cta">Bring along a list <?= icon('arrow') ?></span>
         </a>
     </section>

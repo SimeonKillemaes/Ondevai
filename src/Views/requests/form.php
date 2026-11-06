@@ -73,7 +73,7 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
 
         <fieldset class="form-section"<?= isset($errors['items']) ? ' aria-describedby="items-error"' : '' ?>>
             <legend>What do you need?</legend>
-            <p class="hint">Add a brand only if it matters to you; then choose what to do if that brand is not available.</p>
+            <p class="hint">Add a brand only if it matters to you.</p>
             <?= field_error($errors, 'items') ?>
 
             <div class="item-list" data-item-list>
@@ -91,7 +91,7 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
 
         <fieldset class="form-section"<?= isset($errors['stores']) ? ' aria-describedby="stores-error"' : '' ?>>
             <legend>Continente stores</legend>
-            <p class="hint">Your helper may shop at any of the stores you choose.</p>
+            <p class="hint">Your helper may shop at any of them.</p>
             <div class="choices">
                 <?php foreach ($stores as $store): ?>
                     <label class="choice">

@@ -6,7 +6,6 @@ use OndeVai\Core\Csrf;
 ?>
 <div class="card card--narrow">
     <h1>Log in</h1>
-    <p class="muted card__intro">Welcome back, neighbour.</p>
 
     <?php if ($error !== null): ?>
         <p class="alert alert--error" role="alert" id="login-error"><?= e($error) ?></p>

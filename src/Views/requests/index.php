@@ -20,7 +20,7 @@ $card = function (array $request): void {
                     · about <?= e(euro($request['estimated_total'])) ?>
                 <?php endif; ?>
             </span>
-            <span class="request-card__meta">Deadline <?= e(local_time($request['deadline'])) ?></span>
+            <span class="request-card__meta">Deadline: <?= e(local_time($request['deadline'])) ?></span>
             <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>
         </a>
     </li>
@@ -35,7 +35,7 @@ $card = function (array $request): void {
 <section class="request-section" aria-labelledby="active-heading">
     <h2 id="active-heading">Active</h2>
     <?php if ($active === []): ?>
-        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'list', 'title' => 'No active requests', 'text' => 'Post a shopping list and a neighbour who is going anyway brings it along.'], null) ?>
+        <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'list', 'title' => 'No active requests', 'text' => 'Lists you post appear here.'], null) ?>
     <?php else: ?>
         <ul class="request-list">
             <?php foreach ($active as $request): ?>

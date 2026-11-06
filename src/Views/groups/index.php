@@ -12,7 +12,7 @@ use OndeVai\Services\GroupRules;
 </div>
 
 <?php if ($groups === []): ?>
-    <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'people', 'title' => 'No groups yet', 'text' => 'Create one for your building or street, or find a public group with the buttons above.'], null) ?>
+    <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'people', 'title' => 'No groups yet', 'text' => 'Create one or find a public group.'], null) ?>
 <?php else: ?>
     <ul class="request-list">
         <?php foreach ($groups as $group): ?>

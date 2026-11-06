@@ -23,7 +23,7 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
 <?php if ($inviteUrl !== null): ?>
     <section class="panel panel--highlight section-gap" aria-labelledby="invite-heading">
         <h2 id="invite-heading">Invite link</h2>
-        <p>Send this link to the neighbours you want in the group. Anyone with the link can join.</p>
+        <p>Anyone with this link can join.</p>
         <div class="invite">
             <div class="field invite__field">
                 <label for="invite-url" class="visually-hidden">Invite link</label>
@@ -51,7 +51,7 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
                                 <?= e((string) $request['item_count']) ?> <?= (int) $request['item_count'] === 1 ? 'item' : 'items' ?> ·
                                 <?= $request['estimated_total'] !== null ? 'about ' . e(euro($request['estimated_total'])) : 'no estimate' ?>
                             </span>
-                            <span class="request-card__meta">Deadline <?= e(local_time($request['deadline'])) ?></span>
+                            <span class="request-card__meta">Deadline: <?= e(local_time($request['deadline'])) ?></span>
                             <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>
                         </a>
                     </li>
@@ -79,7 +79,7 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
 
         <section class="panel" aria-labelledby="leave-heading">
             <h2 id="leave-heading">Leave this group</h2>
-            <p>You will no longer see the group's requests. You get to confirm first.</p>
+            <p>You will stop seeing its requests.</p>
             <a class="button button--secondary" href="/groups/<?= e((string) $group['id']) ?>/leave">Leave group</a>
         </section>
     </div>

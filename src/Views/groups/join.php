@@ -18,7 +18,7 @@ use OndeVai\Services\GroupRules;
         <p>You are already a member of this group.</p>
         <p class="actions"><a class="button" href="/groups/<?= e((string) $group['id']) ?>">Go to the group</a></p>
     <?php else: ?>
-        <p>As a member you see the requests shared with this group and can share your own requests with it.</p>
+        <p>Members see and share requests in this group.</p>
         <form method="post" action="/join/<?= e($code) ?>" class="actions">
             <?= Csrf::field() ?>
             <button type="submit" class="button">Join group</button>
