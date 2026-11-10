@@ -25,8 +25,12 @@ $navLink = function (string $href, string $label, string $class = '') use ($path
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
-    <link rel="stylesheet" href="/css/app.css">
-    <script src="/js/app.js" defer></script>
+    <?php
+    // ?v=<time of the last change>: a changed file gets a new address, so browsers never keep using an old copy
+    $version = static fn (string $file): string => (string) (@filemtime(__DIR__ . '/../../public' . $file) ?: 0);
+    ?>
+    <link rel="stylesheet" href="/css/app.css?v=<?= e($version('/css/app.css')) ?>">
+    <script src="/js/app.js?v=<?= e($version('/js/app.js')) ?>" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
