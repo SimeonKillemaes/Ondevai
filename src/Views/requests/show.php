@@ -145,9 +145,6 @@ $cancelReasons = [
                 ?>
                 <?= e(implode(', ', $audience)) ?>
             </dd>
-
-            <dt>Request code</dt>
-            <dd><span class="code"><?= e($request['request_code']) ?></span></dd>
         </dl>
 
         <?php if ($request['status'] === RequestStatus::OPEN): ?>

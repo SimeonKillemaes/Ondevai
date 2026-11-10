@@ -234,3 +234,10 @@ A new "Copy" rule in the design system in `CLAUDE.md` keeps texts short in later
 - 48 after-screenshots refreshed: no contrast failures, no small targets.
 - Tests: 6 integration tests got new numbers because of the extra demo data (see `docs/TESTING.md` and the commit).
 
+### Full width at 1280 px (your remark)
+
+- **Wider content:** the maximum width went from 60rem (960 px) to 80rem (1280 px). On a 1280 px screen the logo is now at the left edge and the menu (or "Log in / Register") at the right edge, with the normal 24 px margin; the content lines up with them. On wider monitors a margin stays, so lines remain readable.
+- **Bring along:** the store choice is a compact card with a normal field width.
+- **Request page:** the code is no longer shown twice. It stays next to the badge and is gone from the details list.
+- **Tests:** two Playwright selectors in `tests/e2e/requests.spec.ts` now read the code from `.request-code .code`; they used to read `.details .code`.
+

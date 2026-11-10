@@ -68,7 +68,7 @@
 
     /* Sizes */
     --touch-target: 44px;
-    --max-width: 60rem;
+    --max-width: 80rem;  /* 1280 px: header, content and footer use the whole width of a laptop screen */
     --gutter: 1rem;      /* left/right page margin, shared by header, content and footer */
     --header-height: 5.5rem;
 
@@ -1093,7 +1093,7 @@ a.request-card:hover,
 }
 
 .toolbar .field {
-    flex: 1 1 16rem;
+    flex: 0 1 28rem; /* a normal field width, also on wide screens */
 }
 
 .toolbar--card {
@@ -1963,6 +1963,12 @@ a.request-card:hover,
         display: inline-flex;
     }
 
+    /* the store choice: a card as wide as its field, not across the whole page */
+    .toolbar--card {
+        width: fit-content;
+        min-width: min(100%, 30rem);
+    }
+
     .tabs__tab {
         padding: 0 var(--space-3);
         font-size: var(--text-base);
@@ -2034,13 +2040,6 @@ a.request-card:hover,
     /* the address card is visible next to the checklist; no need for the summary */
     .deliver-summary {
         display: none;
-    }
-}
-
-/* Wide screens: use more of the width (form cards keep their own narrow width) */
-@media (min-width: 90rem) {
-    :root {
-        --max-width: 76rem;
     }
 }
 

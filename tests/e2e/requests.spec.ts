@@ -54,7 +54,7 @@ test('Fernanda creates a request with two items, finds it in My requests and can
   await expect(page.getByText('Mimosa · only this brand')).toBeVisible();
   await expect(page.getByText('€12.50')).toBeVisible();
   const detailUrl = page.url();
-  const code = (await page.locator('.details .code').textContent())?.trim() ?? '';
+  const code = (await page.locator('.request-code .code').textContent())?.trim() ?? '';
   expect(code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
 
   // My requests shows it under Active
@@ -132,7 +132,7 @@ test('Fernanda changes her open request; the code stays the same', async ({ page
   await page.getByRole('button', { name: 'Post request' }).click();
   await expect(page).toHaveURL(/\/requests\/\d+$/);
   const detailUrl = page.url();
-  const code = (await page.locator('.details .code').textContent())?.trim() ?? '';
+  const code = (await page.locator('.request-code .code').textContent())?.trim() ?? '';
 
   await page.getByRole('link', { name: 'Edit request' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(code);
@@ -151,7 +151,7 @@ test('Fernanda changes her open request; the code stays the same', async ({ page
   await expect(page.getByText('Feijão encarnado')).toBeVisible();
   await expect(page.locator('.item-list-view li').first()).toContainText('2 ×');
   await expect(page.locator('.details')).toContainText('20:30');
-  await expect(page.locator('.details .code')).toHaveText(code);
+  await expect(page.locator('.request-code .code')).toHaveText(code);
 });
 
 test('a closed request has no Edit button and its edit page is refused', async ({ page }) => {
