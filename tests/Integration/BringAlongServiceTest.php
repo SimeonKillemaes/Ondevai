@@ -19,7 +19,7 @@ use OndeVai\Tests\Support\FakeContinenteGateway;
  * The helper's side against the test database (flow 3).
  * Seed: Fernanda (1) and Inês (2) are in groups 1 and 2 (Inês also in 3), Rui (3) in groups 2 and 3, Marta (4) in none.
  * Open requests at store 1 (Continente Matosinhos):
- *   1 Fernanda, group 1 only · 5 Rui, everyone · 6 Marta, everyone · 7 Rui, group 2 only.
+ *   1 Fernanda, group 1 only · 5 Rui, everyone · 6 Marta, everyone · 7 Rui, group 2 only · 15 Carlos, everyone.
  * Request 3 (Rui, stores 1 and 3) is accepted by Inês (card 2720004815162), checklist still empty.
  */
 final class BringAlongServiceTest extends DatabaseTestCase
@@ -65,12 +65,13 @@ final class BringAlongServiceTest extends DatabaseTestCase
         // Fernanda lives about 2.7 km from the store, Rui about 4 km
         $this->assertSame([1, 7], array_column($feed['requests'], 'id'));
         $this->assertLessThan($feed['requests'][1]['distance_km'], $feed['requests'][0]['distance_km']);
-        $this->assertSame(['groups' => 2, 'all' => 2], $feed['counts']);
+        $this->assertSame(['groups' => 2, 'all' => 3], $feed['counts']);
     }
 
     public function testAllTabShowsRequestsForEveryone(): void
     {
-        $this->assertSame([6, 5], array_column($this->help->feed(2, 1, 'all')['requests'], 'id'));
+        // nearest first: Carlos (about 2.4 km), Marta, Rui
+        $this->assertSame([15, 6, 5], array_column($this->help->feed(2, 1, 'all')['requests'], 'id'));
     }
 
     public function testFeedNeverShowsTheAddress(): void
@@ -109,15 +110,15 @@ final class BringAlongServiceTest extends DatabaseTestCase
 
     public function testGroupOnlyRequestsAreHiddenFromNonMembers(): void
     {
-        // Marta (no groups): only Rui's public request 5; her own request 6 is not in her feed
+        // Marta (no groups): only the public requests of others (Carlos 15, Rui 5); her own request 6 is not in her feed
         $this->assertSame([], $this->help->feed(4, 1, 'groups')['requests']);
-        $this->assertSame([5], array_column($this->help->feed(4, 1, 'all')['requests'], 'id'));
+        $this->assertSame([15, 5], array_column($this->help->feed(4, 1, 'all')['requests'], 'id'));
     }
 
     public function testOnlyRequestsThatAllowTheChosenStore(): void
     {
-        // At Cufra (3): Marta's request 2 and Rui's request 5 allow it
-        $this->assertSame([2, 5], $this->sorted(array_column($this->help->feed(2, 3, 'all')['requests'], 'id')));
+        // At Cufra (3): Marta's request 2, Rui's request 5 and Pedro's request 18 allow it
+        $this->assertSame([2, 5, 18], $this->sorted(array_column($this->help->feed(2, 3, 'all')['requests'], 'id')));
     }
 
     public function testWithoutAStoreTheUsualContinenteIsUsed(): void
@@ -130,7 +131,7 @@ final class BringAlongServiceTest extends DatabaseTestCase
     {
         $this->execute("UPDATE requests SET deadline = now() - interval '1 minute' WHERE id = 6");
 
-        $this->assertSame([5], array_column($this->help->feed(2, 1, 'all')['requests'], 'id'));
+        $this->assertSame([15, 5], array_column($this->help->feed(2, 1, 'all')['requests'], 'id'), 'request 6 of Marta is gone');
         $this->assertSame('expired', $this->statusOf(6));
     }
 

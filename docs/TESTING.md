@@ -11,7 +11,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 | HTTP (PHPUnit) | `vendor/bin/phpunit --testsuite Http` | 121 | The real app on a test server (`php -S`, ports 8010–8012): log-in and CSRF checks for **every route**, other users' data, changed form values, error pages, production without database |
 | End-to-end (Playwright) | `npx playwright test` | 18 tests × 2 = 36 runs (18 desktop, 18 phone) | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
 | External (PHPUnit, by hand) | `vendor/bin/phpunit --group external` | 1 | Calls the **real** Nominatim service with a known Porto address (Avenida da Boavista 2528) and checks the coordinates are within about 1 km. Not in the normal run: it needs internet, and Nominatim allows one request per second |
-| Manual checks | this file, below | 97 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 – all "As expected" |
+| Manual checks | this file, below | 103 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 6. All "As expected" except 3.2, 3.3, 3.22 (changed in step 10) and the six step-10 checks, which still need a manual run |
 
 - `vendor/bin/phpunit` runs Unit, Integration and HTTP together (538 tests); the external test is excluded in `phpunit.xml`.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
@@ -113,7 +113,7 @@ Gaps found in step 9 are marked **(new)**: they were covered by hand only (or on
 
 How to use: start the app with `php -S localhost:8000 -t public` (dev branch, after `php bin/db.php reset`),
 do each check on desktop **and** at 360 px width (F12 → Ctrl+Shift+M), and fill in the actual result and the date.
-Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `marta@example.com`, password `ondevai`.
+Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `marta@example.com` (and since step 10 also `tiago@`, `sofia@`, `pedro@`, `ana@`, `carlos@example.com`), password `ondevai`. Bring along at Continente Matosinhos now also shows Carlos's request.
 
 ### Flow 1 – Accounts (US-01, US-11)
 
@@ -165,8 +165,8 @@ Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one nor
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
 | 3.1 | As Inês, open Bring along | "I am going to" shows Continente Matosinhos; tab My groups shows Fernanda and Rui (nearest first) with "x.x km from Continente Matosinhos", item count, estimate, deadline, stores; Fernanda's card shows "★ 5.0 · 1 rating" | As expected | 27/10/2026 |
-| 3.2 | Tab "All open requests" | Marta's and Rui's public requests; a request without estimate says "no estimate" | As expected | 27/10/2026 |
-| 3.3 | Choose another store (Cufra) → Show requests | Only requests that allow Cufra; distances from Cufra | As expected | 27/10/2026 |
+| 3.2 | Tab "All open requests" | Carlos's, Marta's and Rui's public requests (nearest first); a request without estimate says "no estimate" | | |
+| 3.3 | Choose another store (Cufra) | The list updates right away (no button needed); only requests that allow Cufra; distances from Cufra | | |
 | 3.4 | Look for any street address in the list and on the request detail | No address anywhere before accepting | As expected | 27/10/2026 |
 | 3.5 | As Marta, open Bring along, and type `/bring-along/requests/1` in the address bar | Fernanda's and Rui's group-only requests are not in her list; the URL gives "This request does not exist or is no longer open." (404) | As expected | 27/10/2026 |
 | 3.6 | As Marta, look for her own request in Bring along | Her own requests never appear in her list | As expected | 27/10/2026 |
@@ -185,7 +185,7 @@ Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one nor
 | 3.19 | "Mark as delivered" | "Marked as delivered."; the requester sees status Delivered | As expected | 27/10/2026 |
 | 3.20 | Phone width (360 px): Bring along, delivery page | Header on two rows (logo + Log out, then Requests · Bring along · Deliveries · Profile); tabs side by side; no sideways scrolling; radio buttons easy to tap | As expected | 27/10/2026 |
 | 3.21 | As Inês (with card), report a payment with "No, I forgot" | "Payment saved as not verified – no points for this delivery."; status Bought; the request continues to "Mark as delivered" | As expected | 27/10/2026 |
-| 3.22 | Open a request in Bring along | Button "Accept request"; the text says you buy what the store has and mark missing items as skipped | As expected | 27/10/2026 |
+| 3.22 | Open a request in Bring along | Button "Accept request" with the note "You take the whole list. Skip what the store doesn't have." | | |
 | 3.23 | Type `/till` in the address bar | "This page does not exist." (the simulated till page is gone) | As expected | 27/10/2026 |
 
 ### Flow 4 – Closing (US-16 confirmations, US-17 points, US-20 rewards, US-25 rating)
@@ -243,3 +243,17 @@ Seed: "My building, Rua Brito Capelo" (private: Fernanda admin, Inês), "Matosin
 | 5.21 | As Fernanda, leave "Rua Nova 8" now that she is the only member | The confirmation says the group will be deleted; afterwards "…the group has been deleted" | As expected | 28/10/2026 |
 | 5.22 | Keyboard only: create a group (arrows switch Private/Public), copy the link, search and join, leave | Everything reachable with Tab, focus always visible | As expected | 28/10/2026 |
 | 5.23 | Phone width (360 px) and desktop (1280 px): My groups, Create a group, group page, Find public groups, invite page, leave page | No sideways scrolling; on a phone the menu stays on one row (Groups is on the Dashboard and Profile); on desktop the group page shows requests next to members | As expected | 28/10/2026 |
+
+### Step 10 – Layout additions and more demo data
+
+Start with fresh demo data: `php bin/db.php reset`.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| 10.1 | As Fernanda, open My requests (and as Inês, My deliveries) | Every card has a thin bar under the badge: about 1/5 for "Waiting for a helper", 4/5 for "Delivered", full and green for "Closed" | | |
+| 10.2 | Open request FRN4K2QA | Title "Your request · 4 items"; under it the badge and "Code: FRN4K2QA" | | |
+| 10.3 | At 360 px, open New request and scroll down | "Post request" and "Back" stay visible at the bottom of the screen; on desktop they are at the end of the card | | |
+| 10.4 | As Inês, Bring along: choose "Continente Antas", then "Continente Gaia Jardim (Arrábida)" | The list changes right away; Tiago's requests at Antas, Sofia's at Gaia Jardim; no "Show requests" button | | |
+| 10.5 | New request: the store list | Eight stores, incl. Antas, Gaia Jardim (Arrábida), Bom Dia Foz and Bom Dia Campo 24 de Agosto | | |
+| 10.6 | Log in as `pedro@example.com` and open Rewards and Profile | 100 points for the delivery for Ana; rating "★ 5.0 · 1 rating" | | |
+

@@ -12,6 +12,8 @@ $card = function (array $task): void {
                 <span class="badge badge--<?= e($task['status']) ?>"><?= e(RequestStatus::label($task['status'])) ?></span>
                 <span class="request-card__code"><?= e($task['request_code']) ?></span>
             </span>
+            <!-- how far the request is (posted → closed); the badge says the same in words -->
+            <span class="progress progress--<?= e($task['status']) ?>" aria-hidden="true"><span></span></span>
             <span class="request-card__title">
                 For <?= e($task['requester_first_name']) ?> ·
                 <?= e((string) $task['item_count']) ?> <?= (int) $task['item_count'] === 1 ? 'item' : 'items' ?>

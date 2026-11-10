@@ -990,3 +990,51 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-10 21:09 · Claude Code
+
+**Prompt**
+> Which step do we have done now? Still try to find some imrovements in the layout.  Maybe also add some data like more shops and people?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-10 21:15 · Claude Code
+
+**Prompt**
+> you can do 3, 4,5,6, also the stores, continente arrabida = continente Gaia Jardim, Continente Bom Dia Campo 24 de Agosto instead of campahna,people and requests are fine, after this i will still look to for the layout and after that step 11 indeed, you can first also reset the database
+
+**Result:** Step 10 extras: store choice updates Bring along at once, request page title "Your request · N items", sticky Post request bar on phones, progress bars on request/delivery cards; seed +4 stores (OSM), +5 neighbours, +10 requests; 6 integration tests renumbered; docs and dev database updated.
+
+---
+
+## 2026-11-10 21:37 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bjbl4s1fj</task-id>
+> <tool-use-id>toolu_01U48c3bwaT7cuR3nLoU6DjX</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bjbl4s1fj.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run full PHPUnit then Playwright" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-10 21:44 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bopi41wlu</task-id>
+> <tool-use-id>toolu_013U6KYAqU2CGXR4r3AuxQGs</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bopi41wlu.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full PHPUnit suite again" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---

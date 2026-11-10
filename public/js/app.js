@@ -128,3 +128,10 @@ document.querySelectorAll('button[data-copy-button]').forEach((button) => {
     if (status) status.textContent = copied ? 'The link is copied. Paste it in a message to your neighbours.' : 'Copying did not work; select the link and copy it yourself.';
   });
 });
+
+// Bring along: choosing a store shows its requests right away. The "Show requests" button is only
+// needed without JavaScript, so it is hidden here.
+document.querySelectorAll('select[data-auto-submit]').forEach((select) => {
+  select.addEventListener('change', () => select.form.submit());
+  select.form.querySelectorAll('[data-hide-with-js]').forEach((button) => { button.hidden = true; });
+});

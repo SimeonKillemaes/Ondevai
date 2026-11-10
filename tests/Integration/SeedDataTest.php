@@ -7,9 +7,9 @@ namespace OndeVai\Tests\Integration;
 /** Checks that database/seed.sql gives every screen content (SPEC.md §5). */
 final class SeedDataTest extends DatabaseTestCase
 {
-    public function testHasTheFourStores(): void
+    public function testHasTheEightStores(): void
     {
-        $this->assertSame(4, (int) $this->fetchValue('SELECT count(*) FROM stores'));
+        $this->assertSame(8, (int) $this->fetchValue('SELECT count(*) FROM stores'));
     }
 
     public function testHasOpenAcceptedAndClosedRequests(): void

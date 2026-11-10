@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * One-time helper: looks up the coordinates of the four seed stores with
+ * One-time helper: looks up the coordinates of the seed stores with
  * OpenStreetMap Nominatim and prints them. It writes nothing; check the
  * results on the map, then copy them into database/seed.sql by hand.
  *
@@ -20,6 +20,10 @@ $stores = [
     'Continente Bom Dia Porto Mota Pinto' => ['q' => 'Continente Bom Dia Mota Pinto Porto'],
     'Continente Bom Dia Cufra (Av. da Boavista)' => ['street' => 'Avenida da Boavista 2528', 'postalcode' => '4100-119', 'city' => 'Porto'],
     'Continente Bom Dia Via Rápida' => ['q' => 'Continente Bom Dia Via Rápida'],
+    'Continente Antas' => ['q' => 'Continente Antas Porto'],
+    'Continente Gaia Jardim (Arrábida)' => ['q' => 'Continente Arrábida Vila Nova de Gaia'],
+    'Continente Bom Dia Foz' => ['q' => 'Continente Bom Dia Foz Porto'],
+    'Continente Bom Dia Campo 24 de Agosto' => ['q' => 'Continente Bom Dia Campo 24 de Agosto Porto'],
 ];
 
 /** @return array{lat: string, lon: string, display_name: string}|null */

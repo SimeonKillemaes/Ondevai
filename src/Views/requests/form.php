@@ -155,7 +155,8 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
             <?= field_error($errors, 'visibility') ?>
         </fieldset>
 
-        <div class="actions">
+        <!-- stays visible at the bottom of the screen on phones while filling in the long form -->
+        <div class="actions form-actions--sticky">
             <button type="submit" class="button"><?= $isEdit ? 'Save changes' : 'Post request' ?></button>
             <a class="button button--secondary" href="<?= $isEdit ? '/requests/' . e((string) $request['id']) : '/requests' ?>">Back</a>
         </div>

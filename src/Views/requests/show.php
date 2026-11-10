@@ -20,8 +20,12 @@ $cancelReasons = [
 <p class="back-link"><a href="/requests">← My requests</a></p>
 
 <div class="page-header">
-    <h1>Request <?= e($request['request_code']) ?></h1>
-    <p class="page-header__meta"><span class="badge badge--<?= e($request['status']) ?>"><?= e(RequestStatus::label($request['status'])) ?></span></p>
+    <?php $itemCount = count($request['items']); ?>
+    <h1>Your request · <?= e((string) $itemCount) ?> <?= $itemCount === 1 ? 'item' : 'items' ?></h1>
+    <p class="page-header__meta">
+        <span class="badge badge--<?= e($request['status']) ?>"><?= e(RequestStatus::label($request['status'])) ?></span>
+        <span class="request-code">Code: <span class="code"><?= e($request['request_code']) ?></span></span>
+    </p>
 </div>
 
 <ol class="timeline" aria-label="Status of this request">

@@ -975,6 +975,42 @@ a.request-card:hover,
     font-weight: 700;
 }
 
+/* How far a request is: a thin bar per status (posted 1/5 … closed 5/5). Decoration next to the badge,
+   which says the same in words. Expired and cancelled requests have no bar. */
+.progress {
+    display: block;
+    height: 4px;
+    margin: var(--space-0) 0 var(--space-1);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-sunken);
+}
+
+.progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+}
+
+.progress--open > span { width: 20%; }
+.progress--accepted > span { width: 40%; }
+.progress--bought > span { width: 60%; }
+.progress--delivered > span { width: 80%; }
+.progress--closed > span { width: 100%; background: var(--color-success); }
+
+.progress--expired,
+.progress--cancelled {
+    display: none;
+}
+
+/* "Code: FRN4K2QA" next to the status badge on the request page */
+.request-code {
+    margin-left: var(--space-1);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
 .request-card__groups {
     display: flex;
     flex-wrap: wrap;
@@ -1710,6 +1746,19 @@ a.request-card:hover,
     height: 28px;
 }
 
+/* New request on phones: Post request / Back stay visible at the bottom while scrolling the long form */
+.form-actions--sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+    padding: var(--space-2);
+    border-top: 1px solid var(--color-line);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+}
+
 /* --- 7. Helpers --- */
 
 /* The hidden attribute always wins, also over display: grid / flex above */
@@ -1749,6 +1798,16 @@ a.request-card:hover,
 
     .form > .button {
         justify-self: start;
+    }
+
+    /* wider screens: the form fits better, so the buttons are simply at the end of the card */
+    .form-actions--sticky {
+        position: static;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        backdrop-filter: none;
     }
 
     /* item row: product | brand | quantity, the brand rule under the brand */

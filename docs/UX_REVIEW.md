@@ -219,3 +219,18 @@ A new "Copy" rule in the design system in `CLAUDE.md` keeps texts short in later
 
 **Tests:** Playwright 36 runs, Unit 258 and HTTP 121 all passing. No test changes were needed. Contrast was measured again on the 48 after-screenshots, with no failures.
 
+### Extra improvements and more demo data (after round 3)
+
+| Change | Why |
+|---|---|
+| Bring along: choosing a store updates the list right away; the "Show requests" button is only there without JavaScript | One step less; the page still works without JavaScript |
+| Request page title "Your request · 4 items", with the badge and "Code: …" under it | The code is a reference, not a name; the title now says what it is |
+| New request on phones: "Post request" and "Back" stay visible at the bottom of the screen | The form is long; the main action is always in reach |
+| Thin progress bar on the cards in My requests and My deliveries (1/5 posted … 5/5 closed, green when closed; none for expired or cancelled) | See at a glance how far each request is; the badge says the same in words |
+| Demo data: 4 more stores (Antas, Gaia Jardim (Arrábida), Bom Dia Foz, Bom Dia Campo 24 de Agosto; addresses and coordinates from OpenStreetMap), 5 more neighbours, 8 open requests and 2 closed deliveries with points and ratings | Every store and screen has realistic content in the demo |
+
+**Checks:**
+- All pages at 15 widths (320–1920 px): no problems.
+- 48 after-screenshots refreshed: no contrast failures, no small targets.
+- Tests: 6 integration tests got new numbers because of the extra demo data (see `docs/TESTING.md` and the commit).
+

@@ -13,7 +13,11 @@ INSERT INTO stores (id, name, format, address, postcode, latitude, longitude) VA
     (1, 'Continente Matosinhos', 'hipermercado', 'Rua João Mendonça 505, Senhora da Hora (Matosinhos)', '4464-503', 41.182454, -8.658003),
     (2, 'Continente Bom Dia Porto Mota Pinto', 'bom_dia', 'Rua do Professor Mota Pinto, Porto', '4100-289', 41.167636, -8.654746),
     (3, 'Continente Bom Dia Cufra (Av. da Boavista)', 'bom_dia', 'Avenida da Boavista 2528, Porto', '4100-119', 41.162302, -8.653316),
-    (4, 'Continente Bom Dia Via Rápida', 'bom_dia', 'Via de Cintura Interna, Porto', '4150-004', 41.155395, -8.645813);
+    (4, 'Continente Bom Dia Via Rápida', 'bom_dia', 'Via de Cintura Interna, Porto', '4150-004', 41.155395, -8.645813),
+    (5, 'Continente Antas', 'hipermercado', 'Via Futebol Clube do Porto, Porto', '4350-415', 41.163104, -8.583732),
+    (6, 'Continente Gaia Jardim (Arrábida)', 'hipermercado', 'Avenida dos Escultores 119, Vila Nova de Gaia', '4404-504', 41.137790, -8.637485),
+    (7, 'Continente Bom Dia Foz', 'bom_dia', 'Rua João de Barros 265, Porto', '4150-414', 41.155004, -8.663713),
+    (8, 'Continente Bom Dia Campo 24 de Agosto', 'bom_dia', 'Rua de Fernandes Tomás, Porto', '4000-208', 41.148943, -8.599932);
 
 -- Users: fixed coordinates (no geocoding during seeding). Password hash of "ondevai".
 INSERT INTO users (id, name, email, password_hash, address, postcode, latitude, longitude, home_store_id, card_number, phone, created_at) VALUES
@@ -24,7 +28,17 @@ INSERT INTO users (id, name, email, password_hash, address, postcode, latitude, 
     (3, 'Rui Teixeira', 'rui@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
         'Rua do Passeio Alegre 520, Porto', '4150-573', 41.149200, -8.674800, 3, '2720002342108', '+351936111222', now() - interval '30 days'),
     (4, 'Marta Sousa', 'marta@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
-        'Avenida da Boavista 1180, Porto', '4100-112', 41.159300, -8.639000, 4, NULL, NULL, now() - interval '25 days');
+        'Avenida da Boavista 1180, Porto', '4100-112', 41.159300, -8.639000, 4, NULL, NULL, now() - interval '25 days'),
+    (5, 'Tiago Ferreira', 'tiago@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
+        'Rua de Costa Cabral 1500, Porto', '4200-215', 41.171200, -8.596700, 5, '2720007719034', '+351917000111', now() - interval '60 days'),
+    (6, 'Sofia Martins', 'sofia@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
+        'Rua Cândido dos Reis 400, Vila Nova de Gaia', '4400-075', 41.131500, -8.612000, 6, NULL, NULL, now() - interval '50 days'),
+    (7, 'Pedro Oliveira', 'pedro@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
+        'Rua de Gondarém 800, Porto', '4150-375', 41.161000, -8.678000, 7, '2720005566778', '+351938222333', now() - interval '45 days'),
+    (8, 'Ana Rodrigues', 'ana@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
+        'Rua do Heroísmo 220, Porto', '4300-256', 41.145600, -8.596000, 8, NULL, NULL, now() - interval '42 days'),
+    (9, 'Carlos Mendes', 'carlos@example.com', '$2y$10$5tp2jJAhkC6npHysdoMFOuclzJSq6wxS3cwj8oDB.FeDWVTz10uUO',
+        'Rua Roberto Ivens 640, Matosinhos', '4450-249', 41.183000, -8.687000, 1, '2720008899001', '+351915444555', now() - interval '20 days');
 
 -- Groups
 INSERT INTO user_groups (id, name, type, invite_code, created_by, created_at) VALUES
@@ -51,6 +65,8 @@ INSERT INTO group_members (group_id, user_id, role, joined_at) VALUES
 --   7 open,     Rui, only for the Matosinhos Runners group (Inês is a member, Marta is not)
 --   8 delivered, Fernanda, helped by Inês, till-verified: ready to be confirmed and closed in the demo
 --   9–14 closed, older deliveries by Inês for Rui and Marta (6–12 weeks ago), so she has a points history
+--  15–22 open, visible to everyone, from the newer neighbours (Carlos, Tiago, Sofia, Pedro, Ana) at the other stores
+--  23–24 closed, Ana ← Pedro and Sofia ← Tiago, confirmed by Continente (simulated), points and ratings
 INSERT INTO requests (id, requester_id, status, visible_to_all, deadline, estimated_total, request_code, cancel_reason, created_at) VALUES
     (1, 1, 'open',     false, now() + interval '2 days',  18.50, 'FRN4K2QA', NULL, now() - interval '3 hours'),
     (2, 4, 'open',     true,  now() + interval '1 day',   NULL,  'MRT7H3ZB', NULL, now() - interval '5 hours'),
@@ -65,7 +81,17 @@ INSERT INTO requests (id, requester_id, status, visible_to_all, deadline, estima
     (11, 3, 'closed', true, now() - interval '63 days', 16.00, 'HSTAUGC4', NULL, now() - interval '64 days 6 hours'),
     (12, 4, 'closed', true, now() - interval '56 days', 30.00, 'HSTSEPD5', NULL, now() - interval '57 days 6 hours'),
     (13, 3, 'closed', true, now() - interval '49 days', 13.00, 'HSTSEPE6', NULL, now() - interval '50 days 6 hours'),
-    (14, 4, 'closed', true, now() - interval '42 days', 18.00, 'HSTSEPF7', NULL, now() - interval '43 days 6 hours');
+    (14, 4, 'closed', true, now() - interval '42 days', 18.00, 'HSTSEPF7', NULL, now() - interval '43 days 6 hours'),
+    (15, 9, 'open', true, now() + interval '26 hours', 22.00, 'CRL5M7QA', NULL, now() - interval '40 minutes'),
+    (16, 5, 'open', true, now() + interval '2 days', 35.00, 'TGA3K8WB', NULL, now() - interval '3 hours'),
+    (17, 6, 'open', true, now() + interval '20 hours', 12.50, 'SFA6H2ZD', NULL, now() - interval '1 hour'),
+    (18, 7, 'open', true, now() + interval '3 days', NULL, 'PDR4N9XE', NULL, now() - interval '5 hours'),
+    (19, 8, 'open', true, now() + interval '30 hours', 27.80, 'ANA7T3KF', NULL, now() - interval '2 hours'),
+    (20, 5, 'open', true, now() + interval '4 days', 14.00, 'TGA8W5RH', NULL, now() - interval '20 minutes'),
+    (21, 6, 'open', true, now() + interval '2 days 6 hours', 19.00, 'SFA2Q6MJ', NULL, now() - interval '6 hours'),
+    (22, 7, 'open', true, now() + interval '28 hours', 11.00, 'PDR9B4LN', NULL, now() - interval '90 minutes'),
+    (23, 8, 'closed', true, now() - interval '9 days', 20.00, 'ANA3C8VP', NULL, now() - interval '11 days'),
+    (24, 6, 'closed', true, now() - interval '16 days', 25.00, 'SFA5J7GT', NULL, now() - interval '18 days');
 
 -- brand NULL = any brand is fine (rule is then always other_brand_ok)
 INSERT INTO request_items (request_id, position, product, brand, quantity, rule, outcome) VALUES
@@ -117,7 +143,37 @@ INSERT INTO request_items (request_id, position, product, brand, quantity, rule,
     (14, 2, 'Esparguete 500 g', NULL, 2, 'other_brand_ok', 'bought'),
     (14, 3, 'Polpa de tomate', 'Guloso', 2, 'other_brand_ok', 'bought'),
     (14, 4, 'Cebolas (1 kg)', NULL, 1, 'other_brand_ok', 'bought'),
-    (14, 5, 'Alho (rede)', NULL, 1, 'other_brand_ok', 'bought');
+    (14, 5, 'Alho (rede)', NULL, 1, 'other_brand_ok', 'bought'),
+    (15, 1, 'Peito de frango (1 kg)', NULL, 1, 'other_brand_ok', 'pending'),
+    (15, 2, 'Arroz basmati 1 kg', 'Cigala', 1, 'other_brand_ok', 'pending'),
+    (15, 3, 'Brócolos', NULL, 2, 'other_brand_ok', 'pending'),
+    (16, 1, 'Cerveja (pack de 6)', 'Super Bock', 2, 'only_this_brand', 'pending'),
+    (16, 2, 'Batatas fritas', 'Lay''s', 2, 'other_brand_ok', 'pending'),
+    (16, 3, 'Carvão vegetal 3 kg', NULL, 1, 'other_brand_ok', 'pending'),
+    (16, 4, 'Febras de porco (1 kg)', NULL, 1, 'other_brand_ok', 'pending'),
+    (17, 1, 'Fraldas tamanho 3', 'Dodot', 1, 'only_this_brand', 'pending'),
+    (17, 2, 'Toalhitas', NULL, 2, 'other_brand_ok', 'pending'),
+    (18, 1, 'Pão de mistura', NULL, 1, 'other_brand_ok', 'pending'),
+    (18, 2, 'Queijo da Serra (fatia)', NULL, 1, 'other_brand_ok', 'pending'),
+    (18, 3, 'Vinho tinto Douro', 'Esporão', 1, 'other_brand_ok', 'pending'),
+    (19, 1, 'Bacalhau demolhado 1 kg', NULL, 1, 'other_brand_ok', 'pending'),
+    (19, 2, 'Grão-de-bico (lata)', 'Compal', 2, 'other_brand_ok', 'pending'),
+    (19, 3, 'Azeite virgem extra 750 ml', 'Gallo', 1, 'only_this_brand', 'pending'),
+    (19, 4, 'Cebolas (1 kg)', NULL, 1, 'other_brand_ok', 'pending'),
+    (19, 5, 'Ovos (dúzia)', NULL, 1, 'other_brand_ok', 'pending'),
+    (20, 1, 'Leite sem lactose 1 L', 'Mimosa', 6, 'other_brand_ok', 'pending'),
+    (20, 2, 'Cereais', 'Chocapic', 1, 'only_this_brand', 'pending'),
+    (21, 1, 'Iogurtes líquidos (pack de 6)', 'Danone', 1, 'other_brand_ok', 'pending'),
+    (21, 2, 'Maçãs (1 kg)', NULL, 2, 'other_brand_ok', 'pending'),
+    (21, 3, 'Sumo de laranja 1 L', 'Compal', 2, 'other_brand_ok', 'pending'),
+    (22, 1, 'Café em cápsulas (10)', 'Delta Q', 2, 'only_this_brand', 'pending'),
+    (22, 2, 'Bolachas Maria', NULL, 1, 'other_brand_ok', 'pending'),
+    (23, 1, 'Detergente roupa 40 doses', 'Skip', 1, 'other_brand_ok', 'bought'),
+    (23, 2, 'Papel de cozinha (4 rolos)', NULL, 1, 'other_brand_ok', 'bought'),
+    (23, 3, 'Esparguete 500 g', 'Milaneza', 2, 'other_brand_ok', 'alternative'),
+    (24, 1, 'Fraldas tamanho 3', 'Dodot', 1, 'only_this_brand', 'bought'),
+    (24, 2, 'Leite em pó', 'Aptamil', 1, 'only_this_brand', 'bought'),
+    (24, 3, 'Bananas (1 kg)', NULL, 1, 'other_brand_ok', 'bought');
 
 INSERT INTO request_stores (request_id, store_id) VALUES
     (1, 1), (1, 2),
@@ -128,7 +184,17 @@ INSERT INTO request_stores (request_id, store_id) VALUES
     (6, 1), (6, 2),
     (7, 1),
     (8, 1),
-    (9, 1), (10, 1), (11, 3), (12, 2), (13, 1), (14, 1);
+    (9, 1), (10, 1), (11, 3), (12, 2), (13, 1), (14, 1),
+    (15, 1),
+    (16, 5),
+    (17, 6),
+    (18, 7), (18, 3),
+    (19, 8),
+    (20, 5), (20, 8),
+    (21, 6),
+    (22, 2),
+    (23, 8),
+    (24, 6);
 
 INSERT INTO request_groups (request_id, group_id) VALUES
     (1, 1),
@@ -147,7 +213,9 @@ INSERT INTO assignments (id, request_id, helper_id, accepted_at, amount, amount_
     (6, 11, 2, now() - interval '64 days 5 hours', 15.75, true, now() - interval '64 days 2 hours', now() - interval '64 days 1 hour', now() - interval '64 days', 'credited'),
     (7, 12, 2, now() - interval '57 days 5 hours', 31.20, true, now() - interval '57 days 2 hours', now() - interval '57 days 1 hour', now() - interval '57 days', 'credited'),
     (8, 13, 2, now() - interval '50 days 5 hours', 12.60, true, now() - interval '50 days 2 hours', now() - interval '50 days 1 hour', now() - interval '50 days', 'credited'),
-    (9, 14, 2, now() - interval '43 days 5 hours', 19.90, true, now() - interval '43 days 2 hours', now() - interval '43 days 1 hour', now() - interval '43 days', 'credited');
+    (9, 14, 2, now() - interval '43 days 5 hours', 19.90, true, now() - interval '43 days 2 hours', now() - interval '43 days 1 hour', now() - interval '43 days', 'credited'),
+    (10, 23, 7, now() - interval '10 days 6 hours', 21.35, true, now() - interval '10 days 3 hours', now() - interval '10 days 2 hours', now() - interval '10 days 1 hour', 'credited'),
+    (11, 24, 5, now() - interval '17 days 5 hours', 26.90, true, now() - interval '17 days 2 hours', now() - interval '17 days 1 hour', now() - interval '17 days', 'credited');
 
 INSERT INTO till_transactions (id, request_id, store_id, card_number, amount, paid_at) VALUES
     (1, 4, 1, '2720004815162', 23.47, now() - interval '4 days 22 hours'),
@@ -157,7 +225,9 @@ INSERT INTO till_transactions (id, request_id, store_id, card_number, amount, pa
     (5, 11, 3, '2720004815162', 15.75, now() - interval '64 days 3 hours'),
     (6, 12, 2, '2720004815162', 31.20, now() - interval '57 days 3 hours'),
     (7, 13, 1, '2720004815162', 12.60, now() - interval '50 days 3 hours'),
-    (8, 14, 1, '2720004815162', 19.90, now() - interval '43 days 3 hours');
+    (8, 14, 1, '2720004815162', 19.90, now() - interval '43 days 3 hours'),
+    (9, 23, 8, '2720005566778', 21.35, now() - interval '10 days 4 hours'),
+    (10, 24, 6, '2720007719034', 26.90, now() - interval '17 days 3 hours');
 
 -- Inês: +100 for each delivery, and 500 points used as discount at Continente Matosinhos (simulated): balance 200
 INSERT INTO points_ledger (id, user_id, kind, request_id, store_id, points, created_at) VALUES
@@ -168,11 +238,17 @@ INSERT INTO points_ledger (id, user_id, kind, request_id, store_id, points, crea
     (5, 2, 'delivery', 12, NULL, 100, now() - interval '57 days'),
     (6, 2, 'delivery', 13, NULL, 100, now() - interval '50 days'),
     (7, 2, 'delivery', 14, NULL, 100, now() - interval '43 days'),
-    (8, 2, 'discount_used', NULL, 1, -500, now() - interval '36 days');
+    (8, 2, 'discount_used', NULL, 1, -500, now() - interval '36 days'),
+    (9, 7, 'delivery', 23, NULL, 100, now() - interval '10 days 1 hour'),
+    (10, 5, 'delivery', 24, NULL, 100, now() - interval '17 days');
 
 INSERT INTO ratings (id, request_id, from_user_id, to_user_id, stars, comment, created_at) VALUES
     (1, 4, 1, 2, 5, 'Muito simpática, trouxe tudo direitinho. Obrigada!', now() - interval '4 days 17 hours'),
-    (2, 4, 2, 1, 5, NULL, now() - interval '4 days 16 hours');
+    (2, 4, 2, 1, 5, NULL, now() - interval '4 days 16 hours'),
+    (3, 23, 8, 7, 5, 'Rápido e simpático!', now() - interval '10 days'),
+    (4, 23, 7, 8, 5, NULL, now() - interval '10 days'),
+    (5, 24, 6, 5, 4, 'Tudo certo, obrigada.', now() - interval '17 days'),
+    (6, 24, 5, 6, 5, NULL, now() - interval '17 days');
 
 -- Explicit ids were used above, so move each id counter past them.
 SELECT setval(pg_get_serial_sequence('stores', 'id'), (SELECT max(id) FROM stores));

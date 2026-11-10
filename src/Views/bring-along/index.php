@@ -23,13 +23,14 @@ $storeId = (string) $store['id'];
     <input type="hidden" name="tab" value="<?= e($tab) ?>">
     <div class="field">
         <label for="store">I am going to</label>
-        <select id="store" name="store">
+        <select id="store" name="store" data-auto-submit>
             <?php foreach ($stores as $option): ?>
                 <option value="<?= e((string) $option['id']) ?>"<?= (string) $option['id'] === $storeId ? ' selected' : '' ?>><?= e($option['name']) ?></option>
             <?php endforeach; ?>
         </select>
     </div>
-    <button type="submit" class="button button--secondary">Show requests</button>
+    <!-- only needed without JavaScript: with JavaScript the list updates as soon as a store is chosen -->
+    <button type="submit" class="button button--secondary" data-hide-with-js>Show requests</button>
 </form>
 
 <nav class="tabs" aria-label="Which requests">

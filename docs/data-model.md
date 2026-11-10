@@ -199,5 +199,9 @@ Real Continente stores (addresses and coordinates looked up once in OpenStreetMa
 | Continente Bom Dia Porto Mota Pinto | bom_dia | Rua do Professor Mota Pinto, 4100-289 Porto |
 | Continente Bom Dia Cufra (Av. da Boavista) | bom_dia | Avenida da Boavista 2528, 4100-119 Porto |
 | Continente Bom Dia Via Rápida | bom_dia | Via de Cintura Interna, 4150-004 Porto |
+| Continente Antas | hipermercado | Via Futebol Clube do Porto, 4350-415 Porto |
+| Continente Gaia Jardim (Arrábida) | hipermercado | Avenida dos Escultores 119, 4404-504 Vila Nova de Gaia |
+| Continente Bom Dia Foz | bom_dia | Rua João de Barros 265, 4150-414 Porto |
+| Continente Bom Dia Campo 24 de Agosto | bom_dia | Rua de Fernandes Tomás, 4000-208 Porto |
 
-Users, groups and requests as described in `SPEC.md` §5, so every screen has content. A second public group, "Leça da Palmeira Parents" (Rui admin, Inês member), gives the public-group search something to find.
+Users, groups and requests as described in `SPEC.md` §5, so every screen has content. A second public group, "Leça da Palmeira Parents" (Rui admin, Inês member), gives the public-group search something to find. Five more neighbours (Tiago, Sofia, Pedro, Ana, Carlos; users 5–9) have eight open requests for everyone at the other stores (requests 15–22) and two closed, Continente-confirmed deliveries with points and ratings (23–24); the first four users, their groups and requests 1–14 are unchanged.

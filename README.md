@@ -45,6 +45,11 @@ Demo logins (password `ondevai` for all):
 | Inês Almeida | ines@example.com | Helper, Matosinhos, card linked |
 | Rui Teixeira | rui@example.com | Foz, card linked |
 | Marta Sousa | marta@example.com | Boavista, no card |
+| Tiago Ferreira | tiago@example.com | Antas, card linked |
+| Sofia Martins | sofia@example.com | Gaia, no card |
+| Pedro Oliveira | pedro@example.com | Foz, card linked |
+| Ana Rodrigues | ana@example.com | Bonfim (Campo 24 de Agosto), no card |
+| Carlos Mendes | carlos@example.com | Matosinhos, card linked |
 
 `php bin/geocode-stores.php` looks up the store coordinates with OpenStreetMap Nominatim (one-time helper; it only prints).
 
