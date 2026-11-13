@@ -241,3 +241,7 @@ A new "Copy" rule in the design system in `CLAUDE.md` keeps texts short in later
 - **Request page:** the code is no longer shown twice. It stays next to the badge and is gone from the details list.
 - **Tests:** two Playwright selectors in `tests/e2e/requests.spec.ts` now read the code from `.request-code .code`; they used to read `.details .code`.
 
+### Header and footer full width (option B)
+
+The header and footer now always run across the whole screen: the logo at the far left, the menu (or "Log in / Register") at the far right, on every screen width. The content stays centred and at most 80rem (1280 px) wide, so lines remain readable. The UI rule in `CLAUDE.md` was changed to match (it used to say "content aligned with the header"). Checked at 15 widths (320–1920 px) and on the 48 after-screenshots: no problems; the dashboard still fits on one screen at 1280×720, 1536×660 and 1920×950.
+

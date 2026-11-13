@@ -22,7 +22,7 @@ Read `ARCHITECTURE.md` and `SPEC.md` before every task. They are the source of t
 
 ## UI rules
 - Mobile-first, works from 360 px wide up to desktop.
-- Every screen built in a step must also look designed on desktop, not only work: content aligned with the header, no large empty half of the screen, forms in a centred card, footer at the bottom. Check each new screen at 360 px and 1280 px wide before the step is done.
+- Every screen built in a step must also look designed on desktop, not only work: header and footer full width (logo far left, menu far right), content centred at most `--max-width` wide, no large empty half of the screen, forms in a centred card, footer at the bottom. Check each new screen at 360 px and 1280 px wide before the step is done.
 - Palette and type from the Assignment 1 design: off-white `#F7F4EF`, deep red `#B23A3A`, charcoal `#2B2B2B`; headings in Libre Baskerville, text in DM Sans. Define them once as CSS variables.
 - Accessible: semantic HTML, a label for every input, visible focus states, contrast at least 4.5:1, every action usable with the keyboard, touch targets at least 44 px.
 - Everything Continente does in the app is simulated and must be labelled as such: "Continente confirmation – simulation".
@@ -41,7 +41,7 @@ Use the tokens in `:root` of `public/css/app.css`; never hard-code a new colour,
   - **Icons:** `icon()` from `helpers.php`, always next to text and hidden from screen readers.
   - **Messages:** `.alert--success|notice|error`; flash messages carry a hidden word ("Done", "Note", "Error").
   - **Back links:** `.back-link`.
-- **Layout:** the white sticky header with `aria-current="page"` in the menu, the page header (`.page-header`, optional `.eyebrow`), content in `.container`, the footer with the simulation note. Two columns from 64rem (`.detail-grid`, `.profile-grid`); one column on phones.
+- **Layout:** the white sticky header (full width) with `aria-current="page"` in the menu, the page header (`.page-header`, optional `.eyebrow`), content in `.container`, the footer with the simulation note. Two columns from 64rem (`.detail-grid`, `.profile-grid`); one column on phones.
 - **Copy:** short and plain. No filler sentences; a hint is one short sentence; prefer two short sentences over one long one; labels in cards use a colon ("Deadline: …").
 - **Motion:** only short colour/shadow transitions (`--ease`, 160 ms) and a 1 px lift on clickable cards. Everything respects `prefers-reduced-motion`.
 

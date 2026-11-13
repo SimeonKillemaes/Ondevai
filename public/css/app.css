@@ -251,8 +251,8 @@ a:hover {
         "nav   nav";
     align-items: center;
     gap: 0 var(--space-1);
-    max-width: var(--max-width);
-    margin: 0 auto;
+    /* always the full width: logo at the far left, menu at the far right, on every screen
+       (the content below stays at most --max-width wide, so lines remain readable) */
 }
 
 /* logged out: Log in / Register fit next to the logo */
@@ -370,9 +370,7 @@ a:hover {
 
 .site-footer__inner {
     display: grid;
-    gap: var(--space-0);
-    max-width: var(--max-width);
-    margin: 0 auto;
+    gap: var(--space-0); /* full width, like the header */
 }
 
 .site-footer p {
