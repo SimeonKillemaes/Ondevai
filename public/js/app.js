@@ -135,3 +135,16 @@ document.querySelectorAll('select[data-auto-submit]').forEach((select) => {
   select.addEventListener('change', () => select.form.submit());
   select.form.querySelectorAll('[data-hide-with-js]').forEach((button) => { button.hidden = true; });
 });
+
+// New request: "Every store" checks or unchecks all stores at once, and follows the boxes
+// (checked when every store is checked). Without JavaScript it stays hidden; the boxes still work.
+document.querySelectorAll('[data-select-all]').forEach((label) => {
+  const all = label.querySelector('input');
+  const boxes = [...label.parentElement.querySelectorAll('[data-select-all-group] input[type=checkbox]')];
+  if (!all || boxes.length === 0) return;
+  label.hidden = false;
+  const update = () => { all.checked = boxes.every((box) => box.checked); };
+  all.addEventListener('change', () => boxes.forEach((box) => { box.checked = all.checked; }));
+  boxes.forEach((box) => box.addEventListener('change', update));
+  update();
+});

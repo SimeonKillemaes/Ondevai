@@ -6,14 +6,14 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 
 | Suite | Command | Tests | What it covers |
 |---|---|---|---|
-| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | 258 | Rules without a database: validation, router, CSRF, codes, status and expiry, feed, distance, checklist, payment reports, simulated Continente, points (Lisbon weeks and months), closing order, ratings, group rules |
+| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | 265 | Rules without a database: validation, router, CSRF, codes, status and expiry, feed, distance, checklist, payment reports, simulated Continente, points (Lisbon weeks and months), closing order, ratings, group rules |
 | Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | 159 | Services and database constraints against the Neon **test** branch, incl. real races (two processes) for accepting and closing, and leaving a group as all-or-nothing |
 | HTTP (PHPUnit) | `vendor/bin/phpunit --testsuite Http` | 121 | The real app on a test server (`php -S`, ports 8010–8012): log-in and CSRF checks for **every route**, other users' data, changed form values, error pages, production without database |
-| End-to-end (Playwright) | `npx playwright test` | 18 tests × 2 = 36 runs (18 desktop, 18 phone) | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
+| End-to-end (Playwright) | `npx playwright test` | 19 tests × 2 = 38 runs (19 desktop, 19 phone) | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
 | External (PHPUnit, by hand) | `vendor/bin/phpunit --group external` | 1 | Calls the **real** Nominatim service with a known Porto address (Avenida da Boavista 2528) and checks the coordinates are within about 1 km. Not in the normal run: it needs internet, and Nominatim allows one request per second |
-| Manual checks | this file, below | 103 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 6. All "As expected" except 3.2, 3.3, 3.22 (changed in step 10) and the six step-10 checks, which still need a manual run |
+| Manual checks | this file, below | 105 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 8. All "As expected" except 3.2, 3.3, 3.22 (changed in step 10) and the step-10 checks, which still need a manual run |
 
-- `vendor/bin/phpunit` runs Unit, Integration and HTTP together (538 tests); the external test is excluded in `phpunit.xml`.
+- `vendor/bin/phpunit` runs Unit, Integration and HTTP together (545 tests); the external test is excluded in `phpunit.xml`.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
@@ -256,4 +256,6 @@ Start with fresh demo data: `php bin/db.php reset`.
 | 10.4 | As Inês, Bring along: choose "Continente Antas", then "Continente Gaia Jardim (Arrábida)" | The list changes right away; Tiago's requests at Antas, Sofia's at Gaia Jardim; no "Show requests" button | | |
 | 10.5 | New request: the store list | Eight stores, incl. Antas, Gaia Jardim (Arrábida), Bom Dia Foz and Bom Dia Campo 24 de Agosto | | |
 | 10.6 | Log in as `pedro@example.com` and open Rewards and Profile | 100 points for the delivery for Ana; rating "★ 5.0 · 1 rating" | | |
+| 10.7 | New request: the stores | One box per store, two per row on desktop; a checked store has a red edge and tint; "Every store" checks all of them, and unchecking one store unchecks "Every store" | | |
+| 10.8 | Look at the stores on the cards (My requests, Bring along, My deliveries, group page) and on the request pages | One small box per store instead of a long line; a request with every store shows one box "Every store" | | |
 

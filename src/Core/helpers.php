@@ -113,3 +113,37 @@ function error_summary(array $errors, array $order = []): string
     return '<div class="alert alert--error" role="alert"><p class="alert__title">Please correct '
         . ($count === 1 ? 'this field' : "these $count fields") . ':</p><ul class="alert__list">' . $items . '</ul></div>';
 }
+
+/**
+ * A store name without the repeated "Continente " in front (every store is a Continente), as HTML:
+ * the word is only hidden visually, so screen readers and labels still have the full name.
+ */
+function store_name(string $name): string
+{
+    $short = preg_replace('/^Continente\s+/u', '', $name);
+
+    return ($short !== $name ? '<span class="visually-hidden">Continente </span>' : '') . e((string) $short);
+}
+
+/**
+ * The stores of a request as small boxes ("chips") instead of one long line of text.
+ * "Continente " is only hidden visually (every store is a Continente); screen readers still hear
+ * the full name. When the request allows every store, one chip "Every store" is shown.
+ *
+ * @param list<string>|string|null $names a list, or the names joined with "|" by the repositories
+ */
+function store_chips(array|string|null $names, bool $allStores = false): string
+{
+    if ($allStores) {
+        return '<span class="store-chips"><span class="store-chip store-chip--all">Every store</span></span>';
+    }
+
+    $list = is_array($names) ? $names : array_filter(explode('|', (string) $names), 'strlen');
+    $chips = [];
+    foreach ($list as $name) {
+        $chips[] = '<span class="store-chip">' . store_name($name) . '</span>';
+    }
+
+    // the hidden commas make screen readers pause between the stores
+    return '<span class="store-chips">' . implode('<span class="visually-hidden">, </span>', $chips) . '</span>';
+}

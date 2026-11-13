@@ -178,6 +178,7 @@ final class BringAlongService
         $delivery['items'] = $this->requests->itemsOf($requestId);
         $delivery['stores'] = $this->requests->storesOf($requestId);
         $delivery['store_ids'] = array_map(fn (array $store): int => (int) $store['id'], $delivery['stores']);
+        $delivery['all_stores'] = count($delivery['store_ids']) === count($this->stores->ids());
         $delivery['checklist_complete'] = ChecklistRules::isComplete($delivery['items']);
 
         return $delivery;

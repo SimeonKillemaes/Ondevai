@@ -25,8 +25,9 @@ final class AssignmentRepository
             "SELECT r.id, r.status, r.deadline, r.request_code, a.accepted_at, a.amount, a.amount_verified,
                     split_part(u.name, ' ', 1) AS requester_first_name,
                     (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
-                    (SELECT string_agg(s.name, ', ' ORDER BY s.name)
-                       FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names
+                    (SELECT string_agg(s.name, '|' ORDER BY s.name)
+                       FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names,
+                    (SELECT count(*) FROM request_stores rs WHERE rs.request_id = r.id) = (SELECT count(*) FROM stores) AS all_stores
                FROM assignments a
                JOIN requests r ON r.id = a.request_id
                JOIN users u ON u.id = r.requester_id

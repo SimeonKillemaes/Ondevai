@@ -106,7 +106,7 @@ $cancelReasons = [
             <dd><?= e(local_time($request['deadline'], 'l j F Y, H:i')) ?></dd>
 
             <dt>Stores</dt>
-            <dd><?= e(implode(', ', $request['stores'])) ?></dd>
+            <dd><?= store_chips($request['stores'], $request['all_stores']) ?></dd>
 
             <?php if ($request['amount'] === null): ?>
                 <!-- the estimate only until the payment is reported; then the amount paid replaces it -->

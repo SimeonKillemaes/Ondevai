@@ -19,7 +19,7 @@ $card = function (array $task): void {
                 <?= e((string) $task['item_count']) ?> <?= (int) $task['item_count'] === 1 ? 'item' : 'items' ?>
             </span>
             <span class="request-card__meta">Deadline: <?= e(local_time($task['deadline'])) ?></span>
-            <span class="request-card__meta"><?= e((string) $task['store_names']) ?></span>
+            <?= store_chips($task['store_names'], (bool) $task['all_stores']) ?>
         </a>
     </li>
     <?php

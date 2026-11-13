@@ -46,7 +46,7 @@ $rating = rating_text($request['requester_rating'], $request['requester_rating_c
             <dd><?= e(local_time($request['deadline'], 'l j F Y, H:i')) ?></dd>
 
             <dt>Can be bought at</dt>
-            <dd><?= e((string) $request['store_names']) ?></dd>
+            <dd><?= store_chips($request['store_names'], (bool) $request['all_stores']) ?></dd>
 
             <dt>Estimated total</dt>
             <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) : '<span class="muted">no estimate</span>' ?></dd>

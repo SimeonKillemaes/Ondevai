@@ -92,12 +92,17 @@ $itemRow = function (string $index, string $number, array $row) use ($errors): v
         <fieldset class="form-section"<?= isset($errors['stores']) ? ' aria-describedby="stores-error"' : '' ?>>
             <legend>Continente stores</legend>
             <p class="hint">Your helper may shop at any of them.</p>
-            <div class="choices">
+            <!-- "Every store" only checks all the boxes (JavaScript); without JavaScript it stays hidden -->
+            <label class="choice choice--box choice--all" hidden data-select-all>
+                <input type="checkbox">
+                Every store
+            </label>
+            <div class="choices choices--boxes" data-select-all-group>
                 <?php foreach ($stores as $store): ?>
-                    <label class="choice">
+                    <label class="choice choice--box">
                         <input type="checkbox" name="stores[]" value="<?= e((string) $store['id']) ?>"
                             <?= in_array((string) $store['id'], $input['stores'], true) ? ' checked' : '' ?>>
-                        <?= e($store['name']) ?>
+                        <span><?= store_name($store['name']) ?></span>
                     </label>
                 <?php endforeach; ?>
             </div>

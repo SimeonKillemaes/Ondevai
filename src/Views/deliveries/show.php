@@ -212,7 +212,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                 <dd><?= e(local_time($delivery['deadline'], 'l j F Y, H:i')) ?></dd>
 
                 <dt>Buy at</dt>
-                <dd><?= e(implode(', ', array_column($delivery['stores'], 'name'))) ?></dd>
+                <dd><?= store_chips(array_column($delivery['stores'], 'name'), $delivery['all_stores']) ?></dd>
 
                 <?php if ($delivery['amount'] === null): ?>
                     <!-- the estimate helps while shopping; after paying, the amount paid replaces it -->

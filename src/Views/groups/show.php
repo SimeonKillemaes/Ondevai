@@ -52,7 +52,7 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
                                 <?= $request['estimated_total'] !== null ? 'about ' . e(euro($request['estimated_total'])) : 'no estimate' ?>
                             </span>
                             <span class="request-card__meta">Deadline: <?= e(local_time($request['deadline'])) ?></span>
-                            <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>
+                            <?= store_chips($request['store_names'], (bool) $request['all_stores']) ?>
                         </a>
                     </li>
                 <?php endforeach; ?>

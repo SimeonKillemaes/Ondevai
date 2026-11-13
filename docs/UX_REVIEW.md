@@ -254,3 +254,13 @@ The header and footer now always run across the whole screen: the logo at the fa
 | "Card ending in …" is not needed for a loyalty card | The profile shows the full Cartão Continente number in groups of four (only to its owner); the delivery page keeps the short hint "(…5162)" for which card to scan |
 | The header can be a bit bigger | Desktop: 64 px instead of 44 px, a larger logo and slightly larger menu; phones: a slightly larger logo. The dashboard still fits on one screen at 1280×720, 1536×660 and 1920×950 |
 
+### Stores as boxes, and "Every store" (your remark)
+
+- **New request:** the stores are boxes (two per row on desktop) instead of a long list of checkboxes. A checked store gets a red edge and tint. "Continente" is not repeated in every box; it stays in the label for screen readers, so the full name is still announced.
+- **"Every store":** a choice above the boxes that checks or unchecks all of them, and follows the boxes. It only checks the stores that exist now; a store added later is not included automatically (that would need a data model change). It uses JavaScript; without JavaScript it stays hidden and the boxes still work.
+- **Display:** on the cards (My requests, Bring along, My deliveries, group page) and on the request, Bring along and delivery pages, the stores are small boxes instead of a comma-separated line. A request with every store shows one box, "Every store".
+- **How it works:**
+  - The repositories join the store names with `|` and add `all_stores`, which is true when a request has every store.
+  - `store_chips()` and `store_name()` in `helpers.php` draw the boxes.
+- **Tests:** a new unit test (`StoreChipsTest`) and a new Playwright test for "Every store".
+

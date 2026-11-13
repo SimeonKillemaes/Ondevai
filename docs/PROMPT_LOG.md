@@ -1247,3 +1247,27 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-13 17:59 · Claude Code
+
+**Prompt**
+> maybe one thing that can still be better. When listing the stores where can be bought, maybe add the option "every store" and make sure the list doesn't become like a lot of text so maybe a box per store to create contrast?
+
+**Result:** Stores as boxes in the request form with an "Every store" choice, and as small chips on cards and request pages ("Every store" when all are chosen); all_stores in the queries, store_chips()/store_name() helpers, unit + Playwright tests, CLAUDE.md design system and TESTING.md updated.
+
+---
+
+## 2026-11-13 18:17 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bc3lmxjh1</task-id>
+> <tool-use-id>toolu_01TK8mT6B7iovR8qsVbemGDR</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bc3lmxjh1.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run full PHPUnit then Playwright" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---

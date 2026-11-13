@@ -65,7 +65,7 @@ $storeId = (string) $store['id'];
                         <?= $request['estimated_total'] !== null ? 'about ' . e(euro($request['estimated_total'])) : 'no estimate' ?>
                     </span>
                     <span class="request-card__meta"><?= icon('clock') ?>Deadline: <?= e(local_time($request['deadline'])) ?></span>
-                    <span class="request-card__meta"><?= icon('store') ?><?= e((string) $request['store_names']) ?></span>
+                    <?= store_chips($request['store_names'], (bool) $request['all_stores']) ?>
                     <?php if ($tab === FeedRules::TAB_GROUPS && $request['group_names'] !== []): ?>
                         <span class="request-card__groups">
                             <span class="visually-hidden"><?= count($request['group_names']) === 1 ? 'Group:' : 'Groups:' ?></span>

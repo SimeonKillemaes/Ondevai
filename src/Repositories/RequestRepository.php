@@ -133,9 +133,10 @@ final class RequestRepository
             "SELECT r.id, r.status, r.deadline, r.estimated_total, r.request_code, r.created_at,
                     (SELECT a.amount FROM assignments a WHERE a.request_id = r.id) AS amount,
                     (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
-                    (SELECT string_agg(s.name, ', ' ORDER BY s.name)
+                    (SELECT string_agg(s.name, '|' ORDER BY s.name)
                        FROM request_stores rs JOIN stores s ON s.id = rs.store_id
-                      WHERE rs.request_id = r.id) AS store_names
+                      WHERE rs.request_id = r.id) AS store_names,
+                    (SELECT count(*) FROM request_stores rs WHERE rs.request_id = r.id) = (SELECT count(*) FROM stores) AS all_stores
                FROM requests r
               WHERE r.requester_id = :requester_id
               ORDER BY (r.status IN ('open', 'accepted', 'bought', 'delivered')) DESC,
@@ -246,8 +247,9 @@ final class RequestRepository
                u.latitude AS requester_latitude, u.longitude AS requester_longitude,
                hs.latitude AS home_store_latitude, hs.longitude AS home_store_longitude,
                (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
-               (SELECT string_agg(s.name, ', ' ORDER BY s.name)
+               (SELECT string_agg(s.name, '|' ORDER BY s.name)
                   FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names,
+                    (SELECT count(*) FROM request_stores rs WHERE rs.request_id = r.id) = (SELECT count(*) FROM stores) AS all_stores,
                (SELECT string_agg(rs.store_id::text, ',') FROM request_stores rs WHERE rs.request_id = r.id) AS store_id_list,
                (SELECT string_agg(rg.group_id::text, ',') FROM request_groups rg WHERE rg.request_id = r.id) AS group_id_list,
                (SELECT round(avg(stars), 1) FROM ratings WHERE to_user_id = r.requester_id) AS requester_rating,
@@ -465,8 +467,9 @@ final class RequestRepository
             "SELECT r.id, r.requester_id, r.deadline, r.estimated_total,
                     split_part(u.name, ' ', 1) AS requester_first_name,
                     (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
-                    (SELECT string_agg(s.name, ', ' ORDER BY s.name)
-                       FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names
+                    (SELECT string_agg(s.name, '|' ORDER BY s.name)
+                       FROM request_stores rs JOIN stores s ON s.id = rs.store_id WHERE rs.request_id = r.id) AS store_names,
+                    (SELECT count(*) FROM request_stores rs WHERE rs.request_id = r.id) = (SELECT count(*) FROM stores) AS all_stores
                FROM requests r
                JOIN users u ON u.id = r.requester_id
               WHERE r.status = 'open' AND r.deadline > :now

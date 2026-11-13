@@ -76,6 +76,26 @@ test('Fernanda creates a request with two items, finds it in My requests and can
   await expect(page.getByRole('link', { name: 'Cancel request' })).toHaveCount(0);
 });
 
+test('"Every store" checks all stores at once and follows the boxes', async ({ page }) => {
+  await logIn(page, 'fernanda@example.com');
+  await page.goto('/requests/new');
+  const stores = page.locator('input[name="stores[]"]');
+  const every = page.getByLabel('Every store');
+
+  await every.check();
+  await expect(stores).toHaveCount(8);
+  for (const box of await stores.all()) await expect(box).toBeChecked();
+
+  // unchecking one store unchecks "Every store"; checking it again checks it again
+  await page.getByLabel('Continente Antas').uncheck();
+  await expect(every).not.toBeChecked();
+  await page.getByLabel('Continente Antas').check();
+  await expect(every).toBeChecked();
+
+  await every.uncheck();
+  for (const box of await stores.all()) await expect(box).not.toBeChecked();
+});
+
 test('form errors are shown and the entered items are kept', async ({ page }) => {
   await logIn(page, 'fernanda@example.com');
   await page.goto('/requests/new');

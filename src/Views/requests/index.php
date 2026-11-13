@@ -23,7 +23,7 @@ $card = function (array $request): void {
                 <?php endif; ?>
             </span>
             <span class="request-card__meta">Deadline: <?= e(local_time($request['deadline'])) ?></span>
-            <span class="request-card__meta"><?= e((string) $request['store_names']) ?></span>
+            <?= store_chips($request['store_names'], (bool) $request['all_stores']) ?>
         </a>
     </li>
     <?php

@@ -137,6 +137,8 @@ final class RequestService
         $request['groups'] = $this->requests->groupNamesOf($requestId);
         $request['store_ids'] = $this->requests->storeIdsOf($requestId);
         $request['group_ids'] = $this->requests->groupIdsOf($requestId);
+        // all current stores chosen: shown as one "Every store" label
+        $request['all_stores'] = count($request['store_ids']) === count($this->stores->ids());
 
         return $request;
     }
