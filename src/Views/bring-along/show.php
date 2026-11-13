@@ -49,7 +49,7 @@ $rating = rating_text($request['requester_rating'], $request['requester_rating_c
             <dd><?= e((string) $request['store_names']) ?></dd>
 
             <dt>Estimated total</dt>
-            <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) . ' <span class="muted">(you advance the money)</span>' : '<span class="muted">no estimate</span>' ?></dd>
+            <dd><?= $request['estimated_total'] !== null ? e(euro($request['estimated_total'])) : '<span class="muted">no estimate</span>' ?></dd>
 
             <dt>Where to deliver</dt>
             <dd><?= e(Distance::label($request['distance_km'])) ?> from <?= e($store['name']) ?>. Address after accepting.</dd>

@@ -75,7 +75,8 @@ use OndeVai\Services\PointsService;
     <h2 id="card-heading">Cartão Continente</h2>
 
     <?php if ($user['card_number'] !== null): ?>
-        <p>Linked: card ending in <strong><?= e(substr((string) $user['card_number'], -4)) ?></strong>, phone <?= e($user['phone']) ?>.</p>
+        <!-- a loyalty card, not a bank card: shown in full (only to its owner), in groups of four so it is easy to check -->
+        <p>Linked: card <strong class="card-number"><?= e(trim(chunk_split((string) $user['card_number'], 4, ' '))) ?></strong>, phone <?= e($user['phone']) ?>.</p>
         <p class="muted">Verified purchases with this card earn you points.</p>
         <form method="post" action="/profile/card/remove">
             <?= Csrf::field() ?>

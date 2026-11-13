@@ -44,7 +44,8 @@ $today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon')))->form
     </section>
 
     <nav class="dashboard__shortcuts" aria-labelledby="shortcuts-heading">
-        <h2 id="shortcuts-heading" class="section-title">Shortcuts</h2>
+        <div class="shortcut-card">
+        <h2 id="shortcuts-heading" class="section-title shortcut-card__title">Shortcuts</h2>
         <ul class="shortcut-list">
             <li><a class="shortcut" href="/requests"><?= icon('list') ?><span class="shortcut__label">My requests</span><span class="shortcut__hint">Lists you posted</span></a></li>
             <li><a class="shortcut" href="/deliveries"><?= icon('box') ?><span class="shortcut__label">My deliveries</span><span class="shortcut__hint">Lists you bring along</span></a></li>
@@ -52,5 +53,6 @@ $today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon')))->form
             <li><a class="shortcut" href="/groups"><?= icon('people') ?><span class="shortcut__label">My groups</span><span class="shortcut__hint">Neighbours you trust</span></a></li>
             <li><a class="shortcut" href="/groups/search"><?= icon('search') ?><span class="shortcut__label">Find public groups</span><span class="shortcut__hint">Join a group by name</span></a></li>
         </ul>
+        </div>
     </nav>
 </div>

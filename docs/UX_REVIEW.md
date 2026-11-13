@@ -245,3 +245,12 @@ A new "Copy" rule in the design system in `CLAUDE.md` keeps texts short in later
 
 The header and footer now always run across the whole screen: the logo at the far left, the menu (or "Log in / Register") at the far right, on every screen width. The content stays centred and at most 80rem (1280 px) wide, so lines remain readable. The UI rule in `CLAUDE.md` was changed to match (it used to say "content aligned with the header"). Checked at 15 widths (320–1920 px) and on the 48 after-screenshots: no problems; the dashboard still fits on one screen at 1280×720, 1536×660 and 1920×950.
 
+### Dashboard, header and card number (your remarks)
+
+| Remark | Change |
+|---|---|
+| The shortcut list should line up with the two tiles | The "Shortcuts" title is now inside the card. On desktop the card starts level with the tiles and ends level with the stat cards (measured: same top and bottom at 1280, 1536 and 1920 px); the five links share the height |
+| "(you advance the money)" not needed | Removed from the request detail in Bring along |
+| "Card ending in …" is not needed for a loyalty card | The profile shows the full Cartão Continente number in groups of four (only to its owner); the delivery page keeps the short hint "(…5162)" for which card to scan |
+| The header can be a bit bigger | Desktop: 64 px instead of 44 px, a larger logo and slightly larger menu; phones: a slightly larger logo. The dashboard still fits on one screen at 1280×720, 1536×660 and 1920×950 |
+
