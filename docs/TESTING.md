@@ -11,7 +11,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 | HTTP (PHPUnit) | `vendor/bin/phpunit --testsuite Http` | 121 | The real app on a test server (`php -S`, ports 8010–8012): log-in and CSRF checks for **every route**, other users' data, changed form values, error pages, production without database |
 | End-to-end (Playwright) | `npx playwright test` | 19 tests × 2 = 38 runs (19 desktop, 19 phone) | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
 | External (PHPUnit, by hand) | `vendor/bin/phpunit --group external` | 1 | Calls the **real** Nominatim service with a known Porto address (Avenida da Boavista 2528) and checks the coordinates are within about 1 km. Not in the normal run: it needs internet, and Nominatim allows one request per second |
-| Manual checks | this file, below | 108 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 11. All "As expected" except 3.2, 3.3, 3.22 (changed in step 10) and the step-10 checks, which still need a manual run |
+| Manual checks | this file, below | 108 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 11. All "As expected" (last run 18/11/2026) |
 
 - `vendor/bin/phpunit` runs Unit, Integration and HTTP together (545 tests); the external test is excluded in `phpunit.xml`.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
@@ -165,8 +165,8 @@ Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one nor
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
 | 3.1 | As Inês, open Bring along | "I am going to" shows Continente Matosinhos; tab My groups shows Fernanda and Rui (nearest first) with "x.x km from Continente Matosinhos", item count, estimate, deadline, stores; Fernanda's card shows "★ 5.0 · 1 rating" | As expected | 27/10/2026 |
-| 3.2 | Tab "All open requests" | Carlos's, Marta's and Rui's public requests (nearest first); a request without estimate says "no estimate" | | |
-| 3.3 | Choose another store (Cufra) | The list updates right away (no button needed); only requests that allow Cufra; distances from Cufra | | |
+| 3.2 | Tab "All open requests" | Carlos's, Marta's and Rui's public requests (nearest first); a request without estimate says "no estimate" | As expected | 18/11/2026 |
+| 3.3 | Choose another store (Cufra) | The list updates right away (no button needed); only requests that allow Cufra; distances from Cufra | As expected | 18/11/2026 |
 | 3.4 | Look for any street address in the list and on the request detail | No address anywhere before accepting | As expected | 27/10/2026 |
 | 3.5 | As Marta, open Bring along, and type `/bring-along/requests/1` in the address bar | Fernanda's and Rui's group-only requests are not in her list; the URL gives "This request does not exist or is no longer open." (404) | As expected | 27/10/2026 |
 | 3.6 | As Marta, look for her own request in Bring along | Her own requests never appear in her list | As expected | 27/10/2026 |
@@ -185,7 +185,7 @@ Start with fresh demo data: `php bin/db.php reset`. Use two browsers (or one nor
 | 3.19 | "Mark as delivered" | "Marked as delivered."; the requester sees status Delivered | As expected | 27/10/2026 |
 | 3.20 | Phone width (360 px): Bring along, delivery page | Header on two rows (logo + Log out, then Requests · Bring along · Deliveries · Profile); tabs side by side; no sideways scrolling; radio buttons easy to tap | As expected | 27/10/2026 |
 | 3.21 | As Inês (with card), report a payment with "No, I forgot" | "Payment saved as not verified – no points for this delivery."; status Bought; the request continues to "Mark as delivered" | As expected | 27/10/2026 |
-| 3.22 | Open a request in Bring along | Button "Accept request" with the note "You take the whole list. Skip what the store doesn't have." | | |
+| 3.22 | Open a request in Bring along | Button "Accept request" with the note "You take the whole list. Skip what the store doesn't have." | As expected | 18/11/2026 |
 | 3.23 | Type `/till` in the address bar | "This page does not exist." (the simulated till page is gone) | As expected | 27/10/2026 |
 
 ### Flow 4 – Closing (US-16 confirmations, US-17 points, US-20 rewards, US-25 rating)
@@ -218,8 +218,8 @@ Seed: "My building, Rua Brito Capelo" (private: Fernanda admin, Inês), "Matosin
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
-| 5.1 | As Fernanda, open Groups (menu on desktop; on a phone via Dashboard → My groups or Profile → My groups) | "My groups" with her two groups: name, Private/Public, number of members and how many requests she can bring along ("My building": nothing, because request FRN4K2QA is her own; "Matosinhos Runners": 1); "Admin" only on "My building"; buttons "Create a group" and "Find public groups" | | |
-| 5.1b | As Inês, open My groups; then let Fernanda post a request for "My building" and reload | "My building" and "Matosinhos Runners" show "1 request to bring along" in red, "Leça da Palmeira Parents" "nothing to bring along right now"; no role text except "Admin" on the Runners; after Fernanda's new request "My building" shows 2 | | |
+| 5.1 | As Fernanda, open Groups (menu on desktop; on a phone via Dashboard → My groups or Profile → My groups) | "My groups" with her two groups: name, Private/Public, number of members and how many requests she can bring along ("My building": nothing, because request FRN4K2QA is her own; "Matosinhos Runners": 1); "Admin" only on "My building"; buttons "Create a group" and "Find public groups" | As expected | 18/11/2026 |
+| 5.1b | As Inês, open My groups; then let Fernanda post a request for "My building" and reload | "My building" and "Matosinhos Runners" show "1 request to bring along" in red, "Leça da Palmeira Parents" "nothing to bring along right now"; no role text except "Admin" on the Runners; after Fernanda's new request "My building" shows 2 | As expected | 18/11/2026 |
 | 5.2 | Create a group with an empty name, then with 61 characters | Error next to the name field; nothing is saved (the field itself stops at 60 characters, so paste 61 to test) | As expected | 28/10/2026 |
 | 5.3 | Create a private group "Rua Nova 8" | Group page: you are the admin, 1 member, an "Invite link" panel with the full URL (`http://localhost:8000/join/…`) | As expected | 28/10/2026 |
 | 5.4 | Press "Copy link" and paste it in a new browser tab | The button says "Copied"; the pasted link is the same as the one shown | As expected | 28/10/2026 |
@@ -250,15 +250,15 @@ Start with fresh demo data: `php bin/db.php reset`.
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
-| 10.1 | As Fernanda, open My requests (and as Inês, My deliveries) | Every card has a thin bar under the badge: about 1/5 for "Waiting for a helper", 4/5 for "Delivered", full and green for "Closed" | | |
-| 10.2 | Open request FRN4K2QA | Title "Your request · 4 items"; under it the badge and "Code: FRN4K2QA" | | |
-| 10.3 | At 360 px, open New request and scroll down | "Post request" and "Back" stay visible at the bottom of the screen; on desktop they are at the end of the card | | |
-| 10.4 | As Inês, Bring along: choose "Continente Antas", then "Continente Gaia Jardim (Arrábida)" | The list changes right away; Tiago's requests at Antas, Sofia's at Gaia Jardim; no "Show requests" button | | |
-| 10.5 | New request: the store list | Eight stores, incl. Antas, Gaia Jardim (Arrábida), Bom Dia Foz and Bom Dia Campo 24 de Agosto | | |
-| 10.6 | Log in as `pedro@example.com` and open Rewards and Profile | 100 points for the delivery for Ana; rating "★ 5.0 · 1 rating" | | |
-| 10.7 | New request: the stores | One box per store, two per row on desktop; a checked store has a red edge and tint; "Every store" checks all of them, and unchecking one store unchecks "Every store" | | |
-| 10.8 | Look at the stores on the cards (My requests, Bring along, My deliveries, group page) and on the request pages | One small box per store instead of a long line; a request with every store shows one box "Every store" | | |
-| 10.9 | As Fernanda, open My requests | FRN8D3LV says "Accepted by Inês", FRN2M8WD (closed) "Completed by Inês"; FRN4K2QA (open) has no helper line | | |
-| 10.10 | As Fernanda, open the closed request FRN2M8WD (and FRN8D3LV) | Heading "What Inês bought"; every item has a label: Bought, Other brand taken (Batatas fritas) or Skipped (Laranjas, greyed out and struck through) | | |
-| 10.11 | Open a group page (e.g. "My building" as Fernanda, "Leça da Palmeira Parents" as Rui) | "Leave group" at the top right next to the title; "Open requests" and "Members" as two cards side by side (stacked on a phone); an empty group shows a small "No open requests" inside the card | | |
+| 10.1 | As Fernanda, open My requests (and as Inês, My deliveries) | Every card has a thin bar under the badge: about 1/5 for "Waiting for a helper", 4/5 for "Delivered", full and green for "Closed" | As expected | 18/11/2026 |
+| 10.2 | Open request FRN4K2QA | Title "Your request · 4 items"; under it the badge and "Code: FRN4K2QA" | As expected | 18/11/2026 |
+| 10.3 | At 360 px, open New request and scroll down | "Post request" and "Back" stay visible at the bottom of the screen; on desktop they are at the end of the card | As expected | 18/11/2026 |
+| 10.4 | As Inês, Bring along: choose "Continente Antas", then "Continente Gaia Jardim (Arrábida)" | The list changes right away; Tiago's requests at Antas, Sofia's at Gaia Jardim; no "Show requests" button | As expected | 18/11/2026 |
+| 10.5 | New request: the store list | Eight stores, incl. Antas, Gaia Jardim (Arrábida), Bom Dia Foz and Bom Dia Campo 24 de Agosto | As expected | 18/11/2026 |
+| 10.6 | Log in as `pedro@example.com` and open Rewards and Profile | 100 points for the delivery for Ana; rating "★ 5.0 · 1 rating" | As expected | 18/11/2026 |
+| 10.7 | New request: the stores | One box per store, two per row on desktop; a checked store has a red edge and tint; "Every store" checks all of them, and unchecking one store unchecks "Every store" | As expected | 18/11/2026 |
+| 10.8 | Look at the stores on the cards (My requests, Bring along, My deliveries, group page) and on the request pages | One small box per store instead of a long line; a request with every store shows one box "Every store" | As expected | 18/11/2026 |
+| 10.9 | As Fernanda, open My requests | FRN8D3LV says "Accepted by Inês", FRN2M8WD (closed) "Completed by Inês"; FRN4K2QA (open) has no helper line | As expected | 18/11/2026 |
+| 10.10 | As Fernanda, open the closed request FRN2M8WD (and FRN8D3LV) | Heading "What Inês bought"; every item has a label: Bought, Other brand taken (Batatas fritas) or Skipped (Laranjas, greyed out and struck through) | As expected | 18/11/2026 |
+| 10.11 | Open a group page (e.g. "My building" as Fernanda, "Leça da Palmeira Parents" as Rui) | "Leave group" at the top right next to the title; "Open requests" and "Members" as two cards side by side (stacked on a phone); an empty group shows a small "No open requests" inside the card | As expected | 18/11/2026 |
 

@@ -1303,3 +1303,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-18 10:38 · Claude Code
+
+**Prompt**
+> All manual checks are done, also the ones still missing
+
+**Result:** TESTING.md: all remaining manual checks (3.2, 3.3, 3.22, 10.1–10.11) recorded as passed; all 108 manual checks "As expected".
+
+---
