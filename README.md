@@ -1,5 +1,7 @@
 # OndeVai
 
+**Live:** https://ondevai.onrender.com (demo logins below; the first visit after 15 minutes without visitors takes about a minute)
+
 Neighbours who are already going to a Continente store bring along groceries for people who cannot easily go themselves.
 Assignment 2 MVP – see `SPEC.md` (what) and `ARCHITECTURE.md` (how).
 
@@ -137,6 +139,7 @@ not at the same time: both reset the test branch.
 ## Deploy
 
 OndeVai runs on **Render** (free web service, Docker) with the **Neon main** branch as its database.
+Live: **https://ondevai.onrender.com** (health check: https://ondevai.onrender.com/health).
 The `dev` and `test` branches stay for development and tests.
 
 ### 1. Production database (Neon main), from your laptop
@@ -179,7 +182,7 @@ The `dev` and `test` branches stay for development and tests.
    | `APP_ENV` | `production` |
 
 5. Create the service. The build installs the PHP extensions, checks them (the build stops if one is missing) and starts Apache on Render's `$PORT`.
-6. Check `https://<your-service>.onrender.com/health`: `{"status":"ok","database":"ok"}`.
+6. Check `https://ondevai.onrender.com/health`: `{"status":"ok","database":"ok"}`.
 
 ### What production does differently
 
@@ -194,13 +197,13 @@ The `dev` and `test` branches stay for development and tests.
 A read-only Playwright test: landing page, log in as Inês, Bring along, Rewards. It changes no data.
 
 ```bash
-BASE_URL=https://<your-service>.onrender.com npx playwright test --config playwright.smoke.config.ts
+BASE_URL=https://ondevai.onrender.com npx playwright test --config playwright.smoke.config.ts
 ```
 
 In PowerShell:
 
 ```powershell
-$env:BASE_URL="https://<your-service>.onrender.com"; npx playwright test --config playwright.smoke.config.ts
+$env:BASE_URL="https://ondevai.onrender.com"; npx playwright test --config playwright.smoke.config.ts
 ```
 
 ### Good to know

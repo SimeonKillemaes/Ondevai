@@ -1427,3 +1427,13 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-18 12:19 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> https://ondevai.onrender.com
+
+**Result:** Step 11 live: https://ondevai.onrender.com — /health ok, smoke test passed (desktop + phone), secure cookie, http→https redirect and friendly 404 checked; URL in README and TESTING.
+
+---
