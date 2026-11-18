@@ -10,7 +10,7 @@ declare(strict_types=1);
  * Usage: php bin/geocode-stores.php
  */
 
-const USER_AGENT = 'OndeVai/0.1 (FEUP student project)';
+const USER_AGENT = 'OndeVai/1.0 (neighbourhood shopping app; student project)';
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 
 // Stores of docs/data-model.md §4: a structured address when the house number is known,

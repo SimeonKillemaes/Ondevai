@@ -46,8 +46,10 @@ Env::load(__DIR__ . '/../.env');
 
 $appEnv = Env::get('APP_ENV', 'production');
 $isLocal = $appEnv === 'local';
-ini_set('display_errors', $isLocal ? '1' : '0');
+ini_set('display_errors', $isLocal ? '1' : '0'); // visitors never see PHP errors, except on your own laptop
+ini_set('log_errors', '1');                      // always logged instead (on Render: the Logs tab)
 error_reporting(E_ALL);
+date_default_timezone_set('Europe/Lisbon');      // PHP's own date functions use Portuguese time too
 
 Session::start(secureCookie: $appEnv === 'production');
 

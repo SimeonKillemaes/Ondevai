@@ -61,6 +61,7 @@ Use the tokens in `:root` of `public/css/app.css`; never hard-code a new colour,
 
 ## Commands
 - Run locally: `php -S localhost:8000 -t public`
-- Reset database: `php bin/db.php reset` (only on `dev` or `test`, never on `main`)
+- Reset database: `php bin/db.php reset` (only on `dev` or `test`, never on `main`); production (Neon main) only with `php bin/db.php reset --production` from my laptop, after typing `main`
+- Smoke test against the live site: `BASE_URL=https://<service>.onrender.com npx playwright test --config playwright.smoke.config.ts`
 - Unit/integration tests: `vendor/bin/phpunit`
 - End-to-end tests: `npx playwright test`

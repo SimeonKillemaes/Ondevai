@@ -1345,3 +1345,85 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-18 11:50 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="ed92">
+> Read CLAUDE.md, ARCHITECTURE.md and docs/PLAN.md. Task: step 11, deploy to Render with the Neon main branch. No new features.
+>
+> Production reset command: extend bin/db.php with reset --production and seed --production. These use PRODUCTION_DATABASE_URL from .env, show the database host, and only continue after I type main. Without the flag, the existing protection stays: never reset when APP_ENV=production. These commands are run from my laptop only, never from the website.
+> Production check: confirm and fix where needed:
+> With APP_ENV=production: display_errors off, errors logged, the friendly error page shown, and session cookies with Secure, HttpOnly and SameSite=Lax.
+> HTTPS works behind Render’s proxy (correct handling of X-Forwarded-Proto for secure cookies and redirects).
+> Time zone Europe/Lisbon.
+> The Nominatim User-Agent identifies OndeVai.
+> The Dockerfile has every PHP extension the app uses, and /health checks the database.
+> Smoke test: a small Playwright test file tests/e2e/smoke.spec.ts that runs against a URL from an environment variable (BASE_URL): landing, log in as a seed user, open the feed, open the rewards page. Read-only, so it doesn’t change data. Document how to run it against the live URL.
+> README.md: add a “Deploy” section covering Render settings, environment variables, how to reset the production database, and the cold-start note (about one minute after 15 minutes of inactivity).
+> Run all tests locally, and tell me exactly what I need to do by hand on Render and Neon.
+>
+> First give me your plan and wait for my “go”.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-18 11:52 · Claude Code
+
+**Prompt**
+> gp
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-18 11:53 · Claude Code
+
+**Prompt**
+> I meant go
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-18 11:57 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-type>artifact-auto-react</task-type>
+> <summary>1 artifact auto-reply subscription paused by the interrupt (comments sent to Claude meanwhile are answered then)</summary>
+> The user's interrupt paused it and the watch is kept; when the user asks you to publish this artifact again, that publish resumes it, or resume_replies if the user asks, as does the user's next typed message — each only on hosts that pass typed input through as the user's, and comments sent to Claude in the meantime are answered then; publishing without being asked, while handling a notification or a wake-up, leaves it paused. Do not republish or resume just to re-enable auto-replies unless the user asks.
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-18 12:03 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bo3g6tgro</task-id>
+> <tool-use-id>toolu_012UkynyoNTMm1L4BE6hLU64</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bo3g6tgro.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run full PHPUnit then Playwright" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** Step 11 prep: bin/db.php reset/seed --production (typed "main", refused on the server; DatabaseTarget + unit tests), Lisbon time zone and error logging, Dockerfile extension check + opcache, Nominatim User-Agent 1.0, read-only smoke test with playwright.smoke.config.ts (BASE_URL), README Deploy section, CLAUDE.md commands.
+
+---
+
+## 2026-11-18 12:05 · Claude Code
+
+**Prompt**
+> done
+
+**Result:** _(add a short note)_
+
+---

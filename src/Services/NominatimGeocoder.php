@@ -12,7 +12,7 @@ namespace OndeVai\Services;
 final class NominatimGeocoder implements Geocoder
 {
     private const URL = 'https://nominatim.openstreetmap.org/search';
-    private const USER_AGENT = 'OndeVai/0.1 (FEUP student project)';
+    private const USER_AGENT = 'OndeVai/1.0 (neighbourhood shopping app; student project)';
 
     private string $throttleFile;
 

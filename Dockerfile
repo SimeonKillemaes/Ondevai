@@ -7,8 +7,22 @@ RUN apt-get update \
     && docker-php-ext-install pdo_pgsql \
     && rm -rf /var/lib/apt/lists/*
 
-# Production PHP settings (errors are logged, never shown)
-RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+# Production PHP settings: errors are logged (to Render's Logs tab), never shown; Portuguese time;
+# opcache keeps the compiled PHP in memory, so pages load faster
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && docker-php-ext-install opcache \
+    && { \
+        echo 'date.timezone = Europe/Lisbon'; \
+        echo 'log_errors = On'; \
+        echo 'error_log = /dev/stderr'; \
+        echo 'display_errors = Off'; \
+        echo 'opcache.enable = 1'; \
+    } > "$PHP_INI_DIR/conf.d/ondevai.ini"
+
+# Stop the build if a PHP extension the app needs is missing
+# (pdo_pgsql: database; mbstring: text lengths; openssl: HTTPS to Nominatim; json: /health and Nominatim;
+#  ctype: checking numbers in the URL; session: log-in)
+RUN php -r 'foreach (["pdo_pgsql", "mbstring", "openssl", "json", "ctype", "session"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "missing PHP extension " . $e . PHP_EOL); exit(1); } } echo "PHP extensions OK" . PHP_EOL;'
 
 # Apache: serve only public/, and allow public/.htaccess to send all URLs to index.php
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
