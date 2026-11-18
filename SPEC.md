@@ -140,7 +140,7 @@ Chat (US-15), helper cancelling an accepted request (US-21), report button (US-2
 
 - Stores: a set of real Continente stores in Porto, Matosinhos and Gaia (name, format, address and coordinates taken from the Continente store locator and OpenStreetMap), e.g. Continente Matosinhos, Antas and Gaia Jardim, and Continente Bom Dia stores (Mota Pinto, Cufra, Via Rápida, Foz, Campo 24 de Agosto).
 - Users with real-looking addresses in Matosinhos and Porto: Fernanda (requester, Matosinhos, no card), Inês (helper, Matosinhos, card linked), Rui (Foz) and Marta (Boavista), and a few more neighbours with their own open and closed requests. Seed users get fixed coordinates (no geocoding calls during seeding).
-- Group: "My building, Rua Brito Capelo" (private), "Matosinhos Runners" (public).
+- Group: "My building, Rua Brito Capelo" (private), "Matosinhos Runners" (public), and a few more groups of the newer neighbours (private and public) with their own requests.
 - A few open, accepted and closed requests so every screen has content.
 
 ## 6. Definition of done (per story)

@@ -22,6 +22,8 @@ use OndeVai\Tests\Support\FakeContinenteGateway;
  *   group 1 "My building, Rua Brito Capelo", private, code bc7Kq2xRb9Lm: Fernanda admin, Inês member
  *   group 2 "Matosinhos Runners", public: Inês admin (28 days), Rui (20 days), Fernanda (15 days)
  *   group 3 "Leça da Palmeira Parents", public: Rui admin, Inês member
+ *   groups 4–7 of the newer neighbours (users 5–12): Foz do Douro Neighbours, Rua do Heroísmo 220 (private),
+ *   Gaia Families, Antas Football Friends; none of the first four users is in them
  *   Marta (4) is in no group.
  * Requests: 1 open, Fernanda, group 1 only · 3 accepted, Rui, everyone + group 2 ·
  *   7 open, Rui, group 2 only · 8 delivered, Fernanda, group 1.
@@ -218,7 +220,12 @@ final class GroupServiceTest extends DatabaseTestCase
         $this->assertSame(['Matosinhos Runners'], $this->search('RUNN'), 'capitals do not matter');
         $this->assertSame(['Matosinhos Runners'], $this->search('run matosinhos'), 'words in any order');
         $this->assertSame(['Leça da Palmeira Parents'], $this->search('leca'), 'accents do not matter');
-        $this->assertSame(['Leça da Palmeira Parents', 'Matosinhos Runners'], $this->search('s'), 'sorted by name');
+        // every public group has an "s" in its name: all five, sorted by name; the private ones never
+        $this->assertSame(
+            ['Antas Football Friends', 'Foz do Douro Neighbours', 'Gaia Families', 'Leça da Palmeira Parents', 'Matosinhos Runners'],
+            $this->search('s'),
+            'sorted by name'
+        );
     }
 
     public function testEveryWordMustMatch(): void
@@ -248,10 +255,15 @@ final class GroupServiceTest extends DatabaseTestCase
 
     public function testSearchShowsWhetherYouAreAlreadyAMember(): void
     {
-        $results = $this->groups->searchPublic(self::RUI, 'a');
-
-        $this->assertSame([true, true], array_column($results, 'is_member'));
-        $this->assertSame([false, false], array_column($this->groups->searchPublic(self::MARTA, 'a'), 'is_member'));
+        // Rui is in the Runners and Leça da Palmeira Parents, not in the groups of the newer neighbours
+        $this->assertSame([
+            'Antas Football Friends' => false,
+            'Gaia Families' => false,
+            'Leça da Palmeira Parents' => true,
+            'Matosinhos Runners' => true,
+        ], array_column($this->groups->searchPublic(self::RUI, 'a'), 'is_member', 'name'));
+        // Marta is in no group
+        $this->assertNotContains(true, array_column($this->groups->searchPublic(self::MARTA, 'a'), 'is_member'));
     }
 
     public function testJoinAPublicGroupWithOneClick(): void

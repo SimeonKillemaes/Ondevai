@@ -113,7 +113,7 @@ Gaps found in step 9 are marked **(new)**: they were covered by hand only (or on
 
 How to use: start the app with `php -S localhost:8000 -t public` (dev branch, after `php bin/db.php reset`),
 do each check on desktop **and** at 360 px width (F12 → Ctrl+Shift+M), and fill in the actual result and the date.
-Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `marta@example.com` (and since step 10 also `tiago@`, `sofia@`, `pedro@`, `ana@`, `carlos@example.com`), password `ondevai`. Bring along at Continente Matosinhos now also shows Carlos's request.
+Demo logins: `fernanda@example.com`, `ines@example.com`, `rui@example.com`, `marta@example.com` (and since step 10 also `tiago@`, `sofia@`, `pedro@`, `ana@`, `carlos@`, `joao@`, `joana@`, `miguel@example.com`; they are in groups 4–7, for example Pedro in "Foz do Douro Neighbours"), password `ondevai`. Bring along at Continente Matosinhos now also shows Carlos's request.
 
 ### Flow 1 – Accounts (US-01, US-11)
 

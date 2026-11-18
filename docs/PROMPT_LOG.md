@@ -1312,3 +1312,36 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** TESTING.md: all remaining manual checks (3.2, 3.3, 3.22, 10.1–10.11) recorded as passed; all 108 manual checks "As expected".
 
 ---
+
+## 2026-11-18 11:16 · Claude Code
+
+**Prompt**
+> Add some more groups and requests in those groups in the demo data. So more demo data in general like it is a working app...
+
+**Result:** More demo data: 3 neighbours (João, Joana, Miguel), 4 groups (Foz do Douro Neighbours, Rua do Heroísmo 220, Gaia Families, Antas Football Friends) with 9 group requests (open, accepted, closed); 2 search tests updated; dev database reset; SPEC §5 groups line updated after approval.
+
+---
+
+## 2026-11-18 11:32 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bhuxem6bi</task-id>
+> <tool-use-id>toolu_01A6BJBmZcDU4bKovx3Cmx4x</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\bhuxem6bi.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run full PHPUnit then Playwright" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-18 11:40 · Claude Code
+
+**Prompt**
+> approve
+
+**Result:** _(add a short note)_
+
+---
