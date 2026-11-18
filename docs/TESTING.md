@@ -11,7 +11,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 | HTTP (PHPUnit) | `vendor/bin/phpunit --testsuite Http` | 121 | The real app on a test server (`php -S`, ports 8010–8012): log-in and CSRF checks for **every route**, other users' data, changed form values, error pages, production without database |
 | End-to-end (Playwright) | `npx playwright test` | 19 tests × 2 = 38 runs (19 desktop, 19 phone) | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
 | External (PHPUnit, by hand) | `vendor/bin/phpunit --group external` | 1 | Calls the **real** Nominatim service with a known Porto address (Avenida da Boavista 2528) and checks the coordinates are within about 1 km. Not in the normal run: it needs internet, and Nominatim allows one request per second |
-| Manual checks | this file, below | 105 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 8. All "As expected" except 3.2, 3.3, 3.22 (changed in step 10) and the step-10 checks, which still need a manual run |
+| Manual checks | this file, below | 108 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 11. All "As expected" except 3.2, 3.3, 3.22 (changed in step 10) and the step-10 checks, which still need a manual run |
 
 - `vendor/bin/phpunit` runs Unit, Integration and HTTP together (545 tests); the external test is excluded in `phpunit.xml`.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
@@ -258,4 +258,7 @@ Start with fresh demo data: `php bin/db.php reset`.
 | 10.6 | Log in as `pedro@example.com` and open Rewards and Profile | 100 points for the delivery for Ana; rating "★ 5.0 · 1 rating" | | |
 | 10.7 | New request: the stores | One box per store, two per row on desktop; a checked store has a red edge and tint; "Every store" checks all of them, and unchecking one store unchecks "Every store" | | |
 | 10.8 | Look at the stores on the cards (My requests, Bring along, My deliveries, group page) and on the request pages | One small box per store instead of a long line; a request with every store shows one box "Every store" | | |
+| 10.9 | As Fernanda, open My requests | FRN8D3LV says "Accepted by Inês", FRN2M8WD (closed) "Completed by Inês"; FRN4K2QA (open) has no helper line | | |
+| 10.10 | As Fernanda, open the closed request FRN2M8WD (and FRN8D3LV) | Heading "What Inês bought"; every item has a label: Bought, Other brand taken (Batatas fritas) or Skipped (Laranjas, greyed out and struck through) | | |
+| 10.11 | Open a group page (e.g. "My building" as Fernanda, "Leça da Palmeira Parents" as Rui) | "Leave group" at the top right next to the title; "Open requests" and "Members" as two cards side by side (stacked on a phone); an empty group shows a small "No open requests" inside the card | | |
 

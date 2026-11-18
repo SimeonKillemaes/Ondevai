@@ -1271,3 +1271,35 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-18 10:12 · Claude Code
+
+**Prompt**
+> At the first page: do not say Porto and matosinhos, only Porto,
+>
+> Say in the request tab by who a request is completed or accepted...
+>
+> When a list is bought, show what is taken, other brand taken and skipped to the requester, not the list before...
+>
+> skip "Part of the name is enough. Private groups are not listed." when searching for a public group
+>
+> the picture i sent is now a bit a mess of a layout. Everything is everywhere. rearrange it a bit
+
+**Result:** Landing label "Porto"; "Accepted/Completed by <helper>" on My requests; item outcomes (bought / other brand / skipped) on the request page once bought; search hint removed; group page rearranged (leave in header, requests and members side by side); TESTING 10.9–10.11.
+
+---
+
+## 2026-11-18 10:29 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>b5kn3zd6l</task-id>
+> <tool-use-id>toolu_01PAUayrj7UUvhbUN6MS6cih</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\f9df265b-d82c-426c-9810-701ff23d0d3f\tasks\b5kn3zd6l.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run full PHPUnit then Playwright" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---

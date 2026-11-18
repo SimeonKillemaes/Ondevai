@@ -11,13 +11,17 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
 ?>
 <p class="back-link"><a href="/groups">← My groups</a></p>
 
-<div class="page-header">
-    <h1><?= e($group['name']) ?></h1>
-    <p class="muted">
-        <span class="badge badge--<?= e($group['type']) ?>"><?= $isPrivate ? 'Private' : 'Public' ?></span>
-        <?= e((string) $group['member_count']) ?> <?= (int) $group['member_count'] === 1 ? 'member' : 'members' ?>
-        · you are <?= $group['role'] === GroupRules::ROLE_ADMIN ? 'the admin' : 'a member' ?>
-    </p>
+<div class="page-header page-header--with-action">
+    <div>
+        <h1><?= e($group['name']) ?></h1>
+        <p class="muted">
+            <span class="badge badge--<?= e($group['type']) ?>"><?= $isPrivate ? 'Private' : 'Public' ?></span>
+            <?= e((string) $group['member_count']) ?> <?= (int) $group['member_count'] === 1 ? 'member' : 'members' ?>
+            · you are <?= $group['role'] === GroupRules::ROLE_ADMIN ? 'the admin' : 'a member' ?>
+        </p>
+    </div>
+    <!-- leaving is destructive: a quiet button apart from the content (you confirm on the next page) -->
+    <a class="button button--danger" href="/groups/<?= e((string) $group['id']) ?>/leave">Leave group</a>
 </div>
 
 <?php if ($inviteUrl !== null): ?>
@@ -36,12 +40,15 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
 <?php endif; ?>
 
 <div class="detail-grid">
-    <section aria-labelledby="requests-heading">
-        <h2 id="requests-heading">Open requests</h2>
+    <section class="panel" aria-labelledby="requests-heading">
+        <div class="panel__header">
+            <h2 id="requests-heading">Open requests</h2>
+            <a href="/bring-along?tab=<?= FeedRules::TAB_GROUPS ?>">All your groups in Bring along</a>
+        </div>
         <?php if ($requests === []): ?>
-            <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'basket', 'title' => 'No open requests', 'text' => 'Nobody in this group needs anything from Continente right now.'], null) ?>
+            <?= \OndeVai\Core\View::render('partials/empty-state', ['icon' => 'basket', 'title' => 'No open requests', 'text' => 'Nobody in this group needs anything from Continente right now.', 'compact' => true], null) ?>
         <?php else: ?>
-            <ul class="request-list">
+            <ul class="request-list request-list--rows">
                 <?php foreach ($requests as $request): ?>
                     <?php $isOwn = (int) $request['requester_id'] === $userId; ?>
                     <li>
@@ -58,29 +65,20 @@ $isPrivate = $group['type'] === GroupRules::TYPE_PRIVATE;
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
-        <p><a href="/bring-along?tab=<?= FeedRules::TAB_GROUPS ?>">See the requests of all your groups in Bring along</a></p>
     </section>
 
-    <div class="stack">
-        <section class="panel" aria-labelledby="members-heading">
-            <h2 id="members-heading">Members</h2>
-            <ul class="member-list">
-                <?php foreach ($members as $member): ?>
-                    <li class="member-list__item">
-                        <span>
-                            <span class="member-list__name"><?= e($member['first_name']) ?><?= (int) $member['user_id'] === $userId ? ' (you)' : '' ?></span>
-                            <span class="rating"><?= e(rating_text($member['rating'], $member['rating_count'])) ?></span>
-                        </span>
-                        <span class="member-list__role"><?= $member['role'] === GroupRules::ROLE_ADMIN ? 'Admin' : 'Member' ?></span>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </section>
-
-        <section class="panel" aria-labelledby="leave-heading">
-            <h2 id="leave-heading">Leave this group</h2>
-            <p>You will stop seeing its requests.</p>
-            <a class="button button--secondary" href="/groups/<?= e((string) $group['id']) ?>/leave">Leave group</a>
-        </section>
-    </div>
+    <section class="panel" aria-labelledby="members-heading">
+        <h2 id="members-heading">Members</h2>
+        <ul class="member-list">
+            <?php foreach ($members as $member): ?>
+                <li class="member-list__item">
+                    <span>
+                        <span class="member-list__name"><?= e($member['first_name']) ?><?= (int) $member['user_id'] === $userId ? ' (you)' : '' ?></span>
+                        <span class="rating"><?= e(rating_text($member['rating'], $member['rating_count'])) ?></span>
+                    </span>
+                    <span class="member-list__role"><?= $member['role'] === GroupRules::ROLE_ADMIN ? 'Admin' : 'Member' ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
 </div>

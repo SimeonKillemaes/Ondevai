@@ -1,6 +1,7 @@
 <?php
 use OndeVai\Core\Csrf;
 use OndeVai\Core\View;
+use OndeVai\Services\ChecklistRules;
 use OndeVai\Services\RequestStatus;
 use OndeVai\Services\RequestValidator;
 
@@ -79,13 +80,19 @@ $cancelReasons = [
 <?php endif; ?>
 
 <div class="detail-grid">
+    <?php
+    // once bought, the requester sees what the helper did with each item instead of the wish list
+    $bought = in_array($request['status'], [RequestStatus::BOUGHT, RequestStatus::DELIVERED, RequestStatus::CLOSED], true);
+    $outcomeClass = [ChecklistRules::BOUGHT => 'closed', ChecklistRules::OTHER_BRAND => 'accepted', ChecklistRules::SKIPPED => 'neutral'];
+    ?>
     <section class="panel" aria-labelledby="items-heading">
-        <h2 id="items-heading">Items</h2>
+        <h2 id="items-heading"><?= $bought ? 'What ' . e($helperFirstName) . ' bought' : 'Items' ?></h2>
         <ul class="item-list-view">
             <?php foreach ($request['items'] as $item): ?>
-                <li>
+                <?php $skipped = $bought && $item['outcome'] === ChecklistRules::SKIPPED; ?>
+                <li<?= $skipped ? ' class="item-list-view__item--skipped"' : '' ?>>
                     <span class="item-list-view__quantity"><?= e((string) $item['quantity']) ?> ×</span>
-                    <span>
+                    <span class="item-list-view__text">
                         <strong><?= e($item['product']) ?></strong>
                         <?php if ($item['brand'] !== null): ?>
                             <br><span class="muted"><?= e($item['brand']) ?> ·
@@ -94,6 +101,9 @@ $cancelReasons = [
                             <br><span class="muted">any brand</span>
                         <?php endif; ?>
                     </span>
+                    <?php if ($bought && isset($outcomeClass[$item['outcome']])): ?>
+                        <span class="badge badge--<?= $outcomeClass[$item['outcome']] ?> item-list-view__outcome"><?= e(ChecklistRules::LABELS[$item['outcome']]) ?></span>
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>

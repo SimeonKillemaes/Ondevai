@@ -803,6 +803,27 @@ a:hover {
     text-align: center;
 }
 
+/* A card title with a link on the right (e.g. "Open requests · All your groups in Bring along") */
+.panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-0) var(--space-2);
+    margin-bottom: var(--space-1);
+}
+
+.panel__header h2 {
+    margin: 0;
+}
+
+.panel__header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: var(--text-sm);
+}
+
 /* The step the user has to take now */
 .panel--highlight {
     margin-bottom: var(--space-3);
@@ -951,6 +972,12 @@ a.request-card:hover,
     margin-top: var(--space-1);
 }
 
+/* inside a card: smaller and without the dashed border */
+.empty-state--compact {
+    padding: var(--space-3) var(--space-2);
+    border: 0;
+}
+
 .empty-state__icon {
     display: inline-flex;
     align-items: center;
@@ -1074,6 +1101,38 @@ a.request-card:hover,
     margin-left: var(--space-1);
     color: var(--color-muted);
     font-size: var(--text-sm);
+}
+
+/* My requests: who accepted or completed it */
+.request-card__helper {
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* Requests inside a card (group page): rows with a line between them instead of cards in a card */
+.request-list--rows {
+    gap: 0;
+}
+
+.request-list--rows .request-card {
+    padding: var(--space-2) var(--space-1);
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.request-list--rows li:last-child .request-card {
+    border-bottom: 0;
+}
+
+a.request-list--rows .request-card:hover,
+.request-list--rows a.request-card:hover {
+    border-color: var(--color-line);
+    background: var(--color-bg);
+    box-shadow: none;
+    transform: none;
 }
 
 .request-card__groups {
@@ -1295,6 +1354,25 @@ a.request-card:hover,
 
 .item-list-view li:last-child {
     border-bottom: 0;
+}
+
+/* after buying: the outcome per item on the right; skipped items are muted (and labelled "Skipped") */
+.item-list-view__text {
+    flex: 1;
+}
+
+.item-list-view__outcome {
+    align-self: flex-start;
+}
+
+.item-list-view__item--skipped .item-list-view__text,
+.item-list-view__item--skipped .item-list-view__quantity {
+    color: var(--color-muted);
+}
+
+.item-list-view__item--skipped strong {
+    font-weight: 500;
+    text-decoration: line-through;
 }
 
 .item-list-view__quantity {

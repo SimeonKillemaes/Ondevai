@@ -22,6 +22,11 @@ $card = function (array $request): void {
                     · about <?= e(euro($request['estimated_total'])) ?>
                 <?php endif; ?>
             </span>
+            <?php if ($request['helper_first_name'] !== null): ?>
+                <span class="request-card__helper">
+                    <?= $request['status'] === RequestStatus::CLOSED ? 'Completed' : 'Accepted' ?> by <?= e($request['helper_first_name']) ?>
+                </span>
+            <?php endif; ?>
             <span class="request-card__meta">Deadline: <?= e(local_time($request['deadline'])) ?></span>
             <?= store_chips($request['store_names'], (bool) $request['all_stores']) ?>
         </a>

@@ -1,6 +1,6 @@
 <section class="hero">
     <div class="hero__text">
-        <p class="eyebrow">Porto &amp; Matosinhos</p>
+        <p class="eyebrow">Porto</p>
         <h1>Neighbours shopping for neighbours.</h1>
         <p class="lead">Post your Continente list, or take a neighbour's list along and earn points.</p>
         <div class="actions">

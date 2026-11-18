@@ -9,14 +9,13 @@ use OndeVai\Services\GroupRules;
 
 <div class="page-header">
     <h1>Find public groups</h1>
-    <p class="muted" id="q-hint">Part of the name is enough. Private groups are not listed.</p>
 </div>
 
 <form method="get" action="/groups/search" class="toolbar" role="search">
     <div class="field">
         <label for="q">Group name</label>
         <input id="q" name="q" type="search" maxlength="<?= GroupRules::NAME_MAX ?>" value="<?= e($query) ?>"
-               placeholder="e.g. runners" aria-describedby="q-hint">
+               placeholder="e.g. runners">
     </div>
     <button type="submit" class="button">Search</button>
 </form>

@@ -264,3 +264,13 @@ The header and footer now always run across the whole screen: the logo at the fa
   - `store_chips()` and `store_name()` in `helpers.php` draw the boxes.
 - **Tests:** a new unit test (`StoreChipsTest`) and a new Playwright test for "Every store".
 
+### Group page, request outcomes and smaller remarks
+
+| Remark | Change |
+|---|---|
+| Landing: only "Porto" | The small label above the main heading says "Porto" |
+| Show who accepted or completed a request | Cards in My requests show "Accepted by Inês" while under way and "Completed by Inês" once closed |
+| After buying, show what was taken | From *bought* on, the requester's request page shows "What Inês bought": each item with a label *Bought*, *Other brand taken* or *Skipped* (skipped items are greyed out and struck through, and always labelled) |
+| No hint when searching public groups | "Part of the name is enough. Private groups are not listed." removed |
+| The group page was a mess | "Leave group" is a quiet button at the top right next to the title (you still confirm on the next page). "Open requests" and "Members" are two cards side by side; the requests are rows inside their card, the link to Bring along sits in the card header, and an empty group shows a small empty state inside the card |
+
