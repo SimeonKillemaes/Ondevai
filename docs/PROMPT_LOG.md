@@ -1536,6 +1536,15 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Prompt**
 > i have reseted the database, still things i need to adapt for the pdf or can I hand it in?
 
-**Result:** _(add a short note)_
+**Result:** PDF rebuilt with fresh live screenshots after the production reset (21 pages).
+
+---
+
+## 2026-11-20 17:57 · Claude Code
+
+**Prompt**
+> skip the except 10.12 it is tested and good
+
+**Result:** Manual check 10.12 marked "As expected" in TESTING.md; PDF rebuilt without "except 10.12".
 
 ---
