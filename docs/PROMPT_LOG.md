@@ -1530,3 +1530,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 12: submission PDF (21 pages) built from docs/submission/ (build.mjs, schema-tables.php, descriptions.json, submission.css): live screenshots, ER diagram, tables from the real schema (matches data-model.md), testing and LLM pages.
 
 ---
+
+## 2026-11-20 17:50 · Claude Code
+
+**Prompt**
+> i have reseted the database, still things i need to adapt for the pdf or can I hand it in?
+
+**Result:** _(add a short note)_
+
+---
