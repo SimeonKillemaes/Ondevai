@@ -1,0 +1,1010 @@
+[
+    {
+        "name": "stores",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('stores_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "name",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": true,
+                "checks": []
+            },
+            {
+                "name": "format",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(format = ANY (ARRAY['hipermercado'::text, 'modelo'::text, 'bom_dia'::text]))"
+                ]
+            },
+            {
+                "name": "address",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "postcode",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "latitude",
+                "type": "numeric(9,6)",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "longitude",
+                "type": "numeric(9,6)",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": []
+    },
+    {
+        "name": "users",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('users_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "name",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "email",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": true,
+                "checks": [
+                    "(email = lower(email))"
+                ]
+            },
+            {
+                "name": "password_hash",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "address",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "postcode",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "latitude",
+                "type": "numeric(9,6)",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "longitude",
+                "type": "numeric(9,6)",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "home_store_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "stores",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "card_number",
+                "type": "character(13)",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": true,
+                "checks": [
+                    "(card_number ~ '^[0-9]{13}$'::text)"
+                ]
+            },
+            {
+                "name": "phone",
+                "type": "text",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "CHECK (((card_number IS NULL) OR (phone IS NOT NULL)))"
+        ]
+    },
+    {
+        "name": "user_groups",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('user_groups_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "name",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "((char_length(name) >= 1) AND (char_length(name) <= 60))"
+                ]
+            },
+            {
+                "name": "type",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(type = ANY (ARRAY['private'::text, 'public'::text]))"
+                ]
+            },
+            {
+                "name": "invite_code",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": true,
+                "checks": []
+            },
+            {
+                "name": "created_by",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": []
+    },
+    {
+        "name": "group_members",
+        "columns": [
+            {
+                "name": "group_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": true,
+                "fk": {
+                    "table": "user_groups",
+                    "column": "id",
+                    "extra": "ON DELETE CASCADE"
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "user_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": true,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "role",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(role = ANY (ARRAY['admin'::text, 'member'::text]))"
+                ]
+            },
+            {
+                "name": "joined_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "PRIMARY KEY (group_id, user_id)",
+            "UNIQUE (group_id) WHERE (role = 'admin'::text)"
+        ]
+    },
+    {
+        "name": "requests",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('requests_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "requester_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "status",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(status = ANY (ARRAY['open'::text, 'accepted'::text, 'bought'::text, 'delivered'::text, 'closed'::text, 'expired'::text, 'cancelled'::text]))"
+                ]
+            },
+            {
+                "name": "visible_to_all",
+                "type": "boolean",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "deadline",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "estimated_total",
+                "type": "numeric(8,2)",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(estimated_total > (0)::numeric)"
+                ]
+            },
+            {
+                "name": "request_code",
+                "type": "character(8)",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": true,
+                "checks": []
+            },
+            {
+                "name": "cancel_reason",
+                "type": "text",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(cancel_reason = ANY (ARRAY['by_requester'::text, 'no_visibility_left'::text, 'nothing_available'::text]))"
+                ]
+            },
+            {
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "CHECK (((status = 'cancelled'::text) = (cancel_reason IS NOT NULL)))"
+        ]
+    },
+    {
+        "name": "request_items",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('request_items_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": "ON DELETE CASCADE"
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "position",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "product",
+                "type": "text",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "brand",
+                "type": "text",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "quantity",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(quantity >= 1)"
+                ]
+            },
+            {
+                "name": "rule",
+                "type": "text",
+                "notNull": true,
+                "default": "'other_brand_ok'::text",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(rule = ANY (ARRAY['other_brand_ok'::text, 'only_this_brand'::text]))"
+                ]
+            },
+            {
+                "name": "outcome",
+                "type": "text",
+                "notNull": true,
+                "default": "'pending'::text",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(outcome = ANY (ARRAY['pending'::text, 'bought'::text, 'alternative'::text, 'skipped'::text]))"
+                ]
+            }
+        ],
+        "constraints": [
+            "CHECK (((rule <> 'only_this_brand'::text) OR (brand IS NOT NULL)))"
+        ]
+    },
+    {
+        "name": "request_stores",
+        "columns": [
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": true,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": "ON DELETE CASCADE"
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "store_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": true,
+                "fk": {
+                    "table": "stores",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "PRIMARY KEY (request_id, store_id)"
+        ]
+    },
+    {
+        "name": "request_groups",
+        "columns": [
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": true,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": "ON DELETE CASCADE"
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "group_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": true,
+                "fk": {
+                    "table": "user_groups",
+                    "column": "id",
+                    "extra": "ON DELETE CASCADE"
+                },
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "PRIMARY KEY (request_id, group_id)"
+        ]
+    },
+    {
+        "name": "assignments",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('assignments_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": true,
+                "checks": []
+            },
+            {
+                "name": "helper_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "accepted_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "amount",
+                "type": "numeric(8,2)",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(amount > (0)::numeric)"
+                ]
+            },
+            {
+                "name": "amount_verified",
+                "type": "boolean",
+                "notNull": true,
+                "default": "false",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "delivered_at",
+                "type": "timestamp with time zone",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "requester_confirmed_at",
+                "type": "timestamp with time zone",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "helper_confirmed_at",
+                "type": "timestamp with time zone",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "points_result",
+                "type": "text",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(points_result = ANY (ARRAY['credited'::text, 'not_verified'::text, 'under_minimum'::text, 'pair_monthly_limit'::text, 'helper_weekly_limit'::text]))"
+                ]
+            }
+        ],
+        "constraints": []
+    },
+    {
+        "name": "till_transactions",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('till_transactions_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": true,
+                "checks": []
+            },
+            {
+                "name": "store_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "stores",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "card_number",
+                "type": "character(13)",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(card_number ~ '^[0-9]{13}$'::text)"
+                ]
+            },
+            {
+                "name": "amount",
+                "type": "numeric(8,2)",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(amount > (0)::numeric)"
+                ]
+            },
+            {
+                "name": "paid_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "FOREIGN KEY (request_id, store_id) REFERENCES request_stores(request_id, store_id)"
+        ]
+    },
+    {
+        "name": "ratings",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('ratings_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "from_user_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "to_user_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "stars",
+                "type": "smallint",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "((stars >= 1) AND (stars <= 5))"
+                ]
+            },
+            {
+                "name": "comment",
+                "type": "text",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "CHECK ((from_user_id <> to_user_id))",
+            "UNIQUE (request_id, from_user_id)"
+        ]
+    },
+    {
+        "name": "points_ledger",
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "notNull": true,
+                "default": "nextval('points_ledger_id_seq'::regclass)",
+                "pk": true,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "user_id",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "users",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "kind",
+                "type": "text",
+                "notNull": true,
+                "default": "'delivery'::text",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": [
+                    "(kind = ANY (ARRAY['delivery'::text, 'discount_used'::text]))"
+                ]
+            },
+            {
+                "name": "request_id",
+                "type": "integer",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "requests",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": true,
+                "checks": []
+            },
+            {
+                "name": "store_id",
+                "type": "integer",
+                "notNull": false,
+                "default": null,
+                "pk": false,
+                "fk": {
+                    "table": "stores",
+                    "column": "id",
+                    "extra": ""
+                },
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "points",
+                "type": "integer",
+                "notNull": true,
+                "default": null,
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            },
+            {
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "notNull": true,
+                "default": "now()",
+                "pk": false,
+                "fk": null,
+                "unique": false,
+                "checks": []
+            }
+        ],
+        "constraints": [
+            "CHECK ((((kind = 'delivery'::text) AND (request_id IS NOT NULL) AND (store_id IS NULL) AND (points > 0)) OR ((kind = 'discount_used'::text) AND (request_id IS NULL) AND (store_id IS NOT NULL) AND (points < 0))))"
+        ]
+    }
+]

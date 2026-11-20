@@ -1,0 +1,118 @@
+{
+  "stores": {
+    "_table": "Real Continente stores in Porto, Matosinhos and Gaia (seed data, coordinates from OpenStreetMap).",
+    "id": "Store number.",
+    "name": "Store name, e.g. Continente Bom Dia Foz.",
+    "format": "Store type: hipermercado, modelo or bom_dia.",
+    "address": "Street address of the store.",
+    "postcode": "Portuguese postcode (0000-000).",
+    "latitude": "Location, for the distance to the requester.",
+    "longitude": "Location, for the distance to the requester."
+  },
+  "users": {
+    "_table": "Accounts. Every account can be requester and helper.",
+    "id": "User number.",
+    "name": "Full name; only the first name is shown to other users.",
+    "email": "Log-in name, stored in lower case.",
+    "password_hash": "bcrypt hash; the password itself is never stored.",
+    "address": "Street address; only the accepted helper sees it.",
+    "postcode": "Portuguese postcode (0000-000).",
+    "latitude": "From Nominatim; empty when the address was not found.",
+    "longitude": "From Nominatim; empty when the address was not found.",
+    "home_store_id": "Usual Continente (default store in the feed, fallback location).",
+    "card_number": "Linked Cartão Continente (13 digits); one account per card.",
+    "phone": "Phone with country code; required with a card.",
+    "created_at": "Registration time."
+  },
+  "user_groups": {
+    "_table": "Trusted groups (\"groups\" is an SQL keyword, hence the name).",
+    "id": "Group number.",
+    "name": "Group name (1–60 characters).",
+    "type": "private (invite link only) or public (searchable).",
+    "invite_code": "Random code for the invite link /join/{code}.",
+    "created_by": "The user who created the group.",
+    "created_at": "Creation time."
+  },
+  "group_members": {
+    "_table": "Who is in which group, with the role.",
+    "group_id": "The group; deleted with the group.",
+    "user_id": "The member.",
+    "role": "admin or member; at most one admin per group.",
+    "joined_at": "Join time; the longest member becomes admin when the admin leaves."
+  },
+  "requests": {
+    "_table": "Shopping requests and their status.",
+    "id": "Request number.",
+    "requester_id": "The user who posted the request.",
+    "status": "open → accepted → bought → delivered → closed, or expired / cancelled.",
+    "visible_to_all": "Shared with everyone (besides any groups).",
+    "deadline": "Latest delivery time; at most 7 days ahead.",
+    "estimated_total": "Optional estimate in euros, so the helper knows what to advance.",
+    "request_code": "8-character reference for both people (e.g. MB Way description).",
+    "cancel_reason": "Why it was cancelled: by_requester, no_visibility_left or nothing_available.",
+    "created_at": "Posting time."
+  },
+  "request_items": {
+    "_table": "The items of a request, with the brand rule and what the helper did.",
+    "id": "Item number.",
+    "request_id": "The request; deleted with the request.",
+    "position": "Order on the list.",
+    "product": "What to buy (required).",
+    "brand": "Optional brand.",
+    "quantity": "How many (1–99).",
+    "rule": "other_brand_ok or only_this_brand (only with a brand).",
+    "outcome": "pending, bought, alternative (other brand taken) or skipped."
+  },
+  "request_stores": {
+    "_table": "The stores where a request may be bought (one or more).",
+    "request_id": "The request.",
+    "store_id": "An allowed store."
+  },
+  "request_groups": {
+    "_table": "The groups a request is shared with.",
+    "request_id": "The request.",
+    "group_id": "A group that may see it; the link disappears with the group."
+  },
+  "assignments": {
+    "_table": "The one helper who accepted a request, the payment and the two confirmations.",
+    "id": "Assignment number.",
+    "request_id": "The request; unique, so a request can only be accepted once.",
+    "helper_id": "The helper.",
+    "accepted_at": "Accept time.",
+    "amount": "Amount the helper paid at the till.",
+    "amount_verified": "true when Continente (simulated) confirmed the payment.",
+    "delivered_at": "Delivery time.",
+    "requester_confirmed_at": "Requester: \"I have paid and received my groceries\".",
+    "helper_confirmed_at": "Helper: \"Payment received\" (closes the request).",
+    "points_result": "Why points were or were not credited (e.g. credited, not_verified, under_minimum)."
+  },
+  "till_transactions": {
+    "_table": "The simulated Continente system: purchases it confirmed.",
+    "id": "Transaction number.",
+    "request_id": "The request; together with store_id it must be an allowed store.",
+    "store_id": "Store where the helper paid.",
+    "card_number": "The helper's Cartão Continente at the time.",
+    "amount": "Confirmed amount.",
+    "paid_at": "Payment time."
+  },
+  "ratings": {
+    "_table": "Mutual ratings after a closed request.",
+    "id": "Rating number.",
+    "request_id": "The closed request.",
+    "from_user_id": "Who rates.",
+    "to_user_id": "Who is rated; never the same person.",
+    "stars": "1–5.",
+    "comment": "Optional comment (up to 500 characters).",
+    "created_at": "Rating time."
+  },
+  "points_ledger": {
+    "_table": "Points: one row per credited delivery (+100) or discount used (simulated). Balance = sum.",
+    "id": "Row number.",
+    "user_id": "The helper.",
+    "kind": "delivery (+points, with a request) or discount_used (−points, with a store).",
+    "request_id": "The delivery; unique, so a request can never be credited twice.",
+    "store_id": "Store where a discount was used.",
+    "points": "Positive for a delivery, negative for a discount.",
+    "created_at": "Time of the credit or discount."
+  }
+}

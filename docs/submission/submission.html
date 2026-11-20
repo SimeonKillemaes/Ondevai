@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OndeVai – Assignment 2: MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap">
+<link rel="stylesheet" href="submission.css">
+</head>
+<body>
+
+<section class="cover">
+  <p class="eyebrow">Information Systems Architecture</p>
+  <h1>OndeVai</h1>
+  <p class="cover__subtitle">Assignment 2: MVP</p>
+  <p class="cover__lead">Neighbours shopping for neighbours, at Continente.</p>
+  <dl class="cover__meta">
+    <dt>Student</dt><dd>Simeon Killemaes</dd>
+    <dt>Date</dt><dd>23 November 2026</dd>
+    <dt>Live app</dt><dd><a href="https://ondevai.onrender.com">ondevai.onrender.com</a></dd>
+    <dt>Repository</dt><dd><a href="https://github.com/SimeonKillemaes/Ondevai">github.com/SimeonKillemaes/Ondevai</a></dd>
+  </dl>
+  <p class="cover__note">All names, addresses and accounts in this document and in the app are fictional demo data.</p>
+</section>
+
+<section class="page">
+  <h2>About the app</h2>
+  <p class="lead">OndeVai lets people post a Continente shopping list, and a neighbour who is going to the store anyway brings it along. The helper is paid back by the requester and earns points for every delivery that Continente confirms.</p>
+  <h3>The core flow, working end to end</h3>
+  <ol class="flow">
+    <li><b>Post</b> a list: items with an optional brand and a rule (other brand is fine / only this brand), one or more stores, a deadline, shared with everyone and/or trusted groups.</li>
+    <li><b>Bring along:</b> a helper picks the store they are going to, sees nearby requests and accepts a whole list.</li>
+    <li><b>Shop:</b> the checklist per item (bought, other brand taken, skipped), then the payment is reported and confirmed by Continente.</li>
+    <li><b>Deliver and repay:</b> both sides confirm; the request closes and the helper earns 100 points (with limits), then both rate each other.</li>
+  </ol>
+  <h3>Stack</h3>
+  <p>PHP 8.3 without a framework, PostgreSQL on <b>Neon</b> via PDO, server-rendered HTML with one stylesheet and a little vanilla JavaScript, hosted on <b>Render</b> (Docker). Tested with PHPUnit and Playwright.</p>
+  <p class="callout"><b>Simulation:</b> OndeVai has no access to Continente's systems. The till confirmation and the Cartão Continente points are simulated and always labelled <b>"Continente confirmation – simulation"</b> in the app.</p>
+
+  <h2 class="spaced">Demo accounts</h2>
+  <p>Every seed account uses the password <b class="mono">ondevai</b>. Live: <a href="https://ondevai.onrender.com">https://ondevai.onrender.com</a> (the free service may need about a minute to wake up).</p>
+  <table class="accounts">
+    <thead><tr><th>Name</th><th>Email</th><th>Role in the demo story</th></tr></thead>
+    <tbody><tr><td>Fernanda Costa</td><td class="mono">fernanda@example.com</td><td>Requester (Matosinhos, no card); admin of &quot;My building, Rua Brito Capelo&quot;; her FRN8D3LV is delivered and waits for her confirmation</td></tr><tr><td>Inês Almeida</td><td class="mono">ines@example.com</td><td>Helper with a Cartão Continente; 200 points; has accepted Rui's RUI9P5XC</td></tr><tr><td>Rui Teixeira</td><td class="mono">rui@example.com</td><td>Requester and helper (Foz, card); admin of &quot;Leça da Palmeira Parents&quot;</td></tr><tr><td>Marta Sousa</td><td class="mono">marta@example.com</td><td>Requester in no group: shows that group-only requests stay hidden</td></tr><tr><td>Tiago Ferreira</td><td class="mono">tiago@example.com</td><td>Antas, card; member of three groups</td></tr><tr><td>Sofia Martins</td><td class="mono">sofia@example.com</td><td>Gaia, no card: her delivery for João closed without points</td></tr><tr><td>Pedro Oliveira</td><td class="mono">pedro@example.com</td><td>Foz, card; admin of &quot;Foz do Douro Neighbours&quot;; has accepted Joana's request</td></tr><tr><td>Ana Rodrigues</td><td class="mono">ana@example.com</td><td>Bonfim, no card; admin of the private group &quot;Rua do Heroísmo 220&quot;</td></tr><tr><td>Carlos Mendes</td><td class="mono">carlos@example.com</td><td>Matosinhos, card; open requests for everyone and for his group</td></tr><tr><td>João Pereira</td><td class="mono">joao@example.com</td><td>Gaia, card; member of &quot;Gaia Families&quot;</td></tr><tr><td>Joana Lima</td><td class="mono">joana@example.com</td><td>Foz, no card; her request JNA2P7EF is accepted by Pedro</td></tr><tr><td>Miguel Santos</td><td class="mono">miguel@example.com</td><td>Antas, card; admin of &quot;Antas Football Friends&quot;</td></tr></tbody>
+  </table>
+</section>
+
+<section class="page er-page">
+  <h2>Data tables</h2>
+  <p>The ER diagram of the PostgreSQL database (from <span class="mono">docs/data-model.md</span>). The tables below are read from the real <span class="mono">database/schema.sql</span>.</p>
+  <figure class="er"><img src="img/er-diagram.svg" alt="ER diagram"></figure>
+</section>
+
+<section class="page tables">
+  
+    <section class="db-table">
+      <h3>stores</h3>
+      <p class="db-table__about">Real Continente stores in Porto, Matosinhos and Gaia (seed data, coordinates from OpenStreetMap).</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Store number.</td></tr><tr><td class="mono">name</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>UNIQUE</td><td>Store name, e.g. Continente Bom Dia Foz.</td></tr><tr><td class="mono">format</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>CHECK (format = ANY (ARRAY['hipermercado', 'modelo', 'bom_dia']))</td><td>Store type: hipermercado, modelo or bom_dia.</td></tr><tr><td class="mono">address</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>Street address of the store.</td></tr><tr><td class="mono">postcode</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>Portuguese postcode (0000-000).</td></tr><tr><td class="mono">latitude</td><td class="mono">numeric(9,6)</td><td></td><td class="small">NOT NULL</td><td>Location, for the distance to the requester.</td></tr><tr><td class="mono">longitude</td><td class="mono">numeric(9,6)</td><td></td><td class="small">NOT NULL</td><td>Location, for the distance to the requester.</td></tr>
+        </tbody>
+      </table>
+      
+    </section>
+    <section class="db-table">
+      <h3>users</h3>
+      <p class="db-table__about">Accounts. Every account can be requester and helper.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>User number.</td></tr><tr><td class="mono">name</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>Full name; only the first name is shown to other users.</td></tr><tr><td class="mono">email</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>UNIQUE<br>CHECK (email = lower(email))</td><td>Log-in name, stored in lower case.</td></tr><tr><td class="mono">password_hash</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>bcrypt hash; the password itself is never stored.</td></tr><tr><td class="mono">address</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>Street address; only the accepted helper sees it.</td></tr><tr><td class="mono">postcode</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>Portuguese postcode (0000-000).</td></tr><tr><td class="mono">latitude</td><td class="mono">numeric(9,6)</td><td></td><td class="small"></td><td>From Nominatim; empty when the address was not found.</td></tr><tr><td class="mono">longitude</td><td class="mono">numeric(9,6)</td><td></td><td class="small"></td><td>From Nominatim; empty when the address was not found.</td></tr><tr><td class="mono">home_store_id</td><td class="mono">integer</td><td>FK → stores(id)</td><td class="small">NOT NULL</td><td>Usual Continente (default store in the feed, fallback location).</td></tr><tr><td class="mono">card_number</td><td class="mono">char(13)</td><td></td><td class="small">UNIQUE<br>CHECK (card_number ~ '^[0-9]{13}$')</td><td>Linked Cartão Continente (13 digits); one account per card.</td></tr><tr><td class="mono">phone</td><td class="mono">text</td><td></td><td class="small"></td><td>Phone with country code; required with a card.</td></tr><tr><td class="mono">created_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Registration time.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">CHECK ((card_number IS NULL) OR (phone IS NOT NULL))</span></p>
+    </section>
+    <section class="db-table">
+      <h3>user_groups</h3>
+      <p class="db-table__about">Trusted groups (&quot;groups&quot; is an SQL keyword, hence the name).</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Group number.</td></tr><tr><td class="mono">name</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>CHECK (char_length(name) &gt;= 1) AND (char_length(name) &lt;= 60)</td><td>Group name (1–60 characters).</td></tr><tr><td class="mono">type</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>CHECK (type = ANY (ARRAY['private', 'public']))</td><td>private (invite link only) or public (searchable).</td></tr><tr><td class="mono">invite_code</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>UNIQUE</td><td>Random code for the invite link /join/{code}.</td></tr><tr><td class="mono">created_by</td><td class="mono">integer</td><td>FK → users(id)</td><td class="small">NOT NULL</td><td>The user who created the group.</td></tr><tr><td class="mono">created_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Creation time.</td></tr>
+        </tbody>
+      </table>
+      
+    </section>
+    <section class="db-table">
+      <h3>group_members</h3>
+      <p class="db-table__about">Who is in which group, with the role.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">group_id</td><td class="mono">integer</td><td><b>PK</b><br>FK → user_groups(id)</td><td class="small">ON DELETE CASCADE</td><td>The group; deleted with the group.</td></tr><tr><td class="mono">user_id</td><td class="mono">integer</td><td><b>PK</b><br>FK → users(id)</td><td class="small"></td><td>The member.</td></tr><tr><td class="mono">role</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>CHECK (role = ANY (ARRAY['admin', 'member']))</td><td>admin or member; at most one admin per group.</td></tr><tr><td class="mono">joined_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Join time; the longest member becomes admin when the admin leaves.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">PRIMARY KEY (group_id, user_id)</span> · <span class="mono">UNIQUE (group_id) WHERE (role = 'admin')</span></p>
+    </section>
+    <section class="db-table">
+      <h3>requests</h3>
+      <p class="db-table__about">Shopping requests and their status.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Request number.</td></tr><tr><td class="mono">requester_id</td><td class="mono">integer</td><td>FK → users(id)</td><td class="small">NOT NULL</td><td>The user who posted the request.</td></tr><tr><td class="mono">status</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>CHECK (status = ANY (ARRAY['open', 'accepted', 'bought', 'delivered', 'closed', 'expired', 'cancelled']))</td><td>open → accepted → bought → delivered → closed, or expired / cancelled.</td></tr><tr><td class="mono">visible_to_all</td><td class="mono">boolean</td><td></td><td class="small">NOT NULL</td><td>Shared with everyone (besides any groups).</td></tr><tr><td class="mono">deadline</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL</td><td>Latest delivery time; at most 7 days ahead.</td></tr><tr><td class="mono">estimated_total</td><td class="mono">numeric(8,2)</td><td></td><td class="small">CHECK (estimated_total &gt; (0))</td><td>Optional estimate in euros, so the helper knows what to advance.</td></tr><tr><td class="mono">request_code</td><td class="mono">character(8)</td><td></td><td class="small">NOT NULL<br>UNIQUE</td><td>8-character reference for both people (e.g. MB Way description).</td></tr><tr><td class="mono">cancel_reason</td><td class="mono">text</td><td></td><td class="small">CHECK (cancel_reason = ANY (ARRAY['by_requester', 'no_visibility_left', 'nothing_available']))</td><td>Why it was cancelled: by_requester, no_visibility_left or nothing_available.</td></tr><tr><td class="mono">created_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Posting time.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">CHECK ((status = 'cancelled') = (cancel_reason IS NOT NULL))</span></p>
+    </section>
+    <section class="db-table">
+      <h3>request_items</h3>
+      <p class="db-table__about">The items of a request, with the brand rule and what the helper did.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Item number.</td></tr><tr><td class="mono">request_id</td><td class="mono">integer</td><td>FK → requests(id)</td><td class="small">NOT NULL<br>ON DELETE CASCADE</td><td>The request; deleted with the request.</td></tr><tr><td class="mono">position</td><td class="mono">integer</td><td></td><td class="small">NOT NULL</td><td>Order on the list.</td></tr><tr><td class="mono">product</td><td class="mono">text</td><td></td><td class="small">NOT NULL</td><td>What to buy (required).</td></tr><tr><td class="mono">brand</td><td class="mono">text</td><td></td><td class="small"></td><td>Optional brand.</td></tr><tr><td class="mono">quantity</td><td class="mono">integer</td><td></td><td class="small">NOT NULL<br>CHECK (quantity &gt;= 1)</td><td>How many (1–99).</td></tr><tr><td class="mono">rule</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>DEFAULT 'other_brand_ok'<br>CHECK (rule = ANY (ARRAY['other_brand_ok', 'only_this_brand']))</td><td>other_brand_ok or only_this_brand (only with a brand).</td></tr><tr><td class="mono">outcome</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>DEFAULT 'pending'<br>CHECK (outcome = ANY (ARRAY['pending', 'bought', 'alternative', 'skipped']))</td><td>pending, bought, alternative (other brand taken) or skipped.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">CHECK ((rule &lt;&gt; 'only_this_brand') OR (brand IS NOT NULL))</span></p>
+    </section>
+    <section class="db-table">
+      <h3>request_stores</h3>
+      <p class="db-table__about">The stores where a request may be bought (one or more).</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">request_id</td><td class="mono">integer</td><td><b>PK</b><br>FK → requests(id)</td><td class="small">ON DELETE CASCADE</td><td>The request.</td></tr><tr><td class="mono">store_id</td><td class="mono">integer</td><td><b>PK</b><br>FK → stores(id)</td><td class="small"></td><td>An allowed store.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">PRIMARY KEY (request_id, store_id)</span></p>
+    </section>
+    <section class="db-table">
+      <h3>request_groups</h3>
+      <p class="db-table__about">The groups a request is shared with.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">request_id</td><td class="mono">integer</td><td><b>PK</b><br>FK → requests(id)</td><td class="small">ON DELETE CASCADE</td><td>The request.</td></tr><tr><td class="mono">group_id</td><td class="mono">integer</td><td><b>PK</b><br>FK → user_groups(id)</td><td class="small">ON DELETE CASCADE</td><td>A group that may see it; the link disappears with the group.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">PRIMARY KEY (request_id, group_id)</span></p>
+    </section>
+    <section class="db-table">
+      <h3>assignments</h3>
+      <p class="db-table__about">The one helper who accepted a request, the payment and the two confirmations.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Assignment number.</td></tr><tr><td class="mono">request_id</td><td class="mono">integer</td><td>FK → requests(id)</td><td class="small">NOT NULL<br>UNIQUE</td><td>The request; unique, so a request can only be accepted once.</td></tr><tr><td class="mono">helper_id</td><td class="mono">integer</td><td>FK → users(id)</td><td class="small">NOT NULL</td><td>The helper.</td></tr><tr><td class="mono">accepted_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Accept time.</td></tr><tr><td class="mono">amount</td><td class="mono">numeric(8,2)</td><td></td><td class="small">CHECK (amount &gt; (0))</td><td>Amount the helper paid at the till.</td></tr><tr><td class="mono">amount_verified</td><td class="mono">boolean</td><td></td><td class="small">NOT NULL<br>DEFAULT false</td><td>true when Continente (simulated) confirmed the payment.</td></tr><tr><td class="mono">delivered_at</td><td class="mono">timestamptz</td><td></td><td class="small"></td><td>Delivery time.</td></tr><tr><td class="mono">requester_confirmed_at</td><td class="mono">timestamptz</td><td></td><td class="small"></td><td>Requester: &quot;I have paid and received my groceries&quot;.</td></tr><tr><td class="mono">helper_confirmed_at</td><td class="mono">timestamptz</td><td></td><td class="small"></td><td>Helper: &quot;Payment received&quot; (closes the request).</td></tr><tr><td class="mono">points_result</td><td class="mono">text</td><td></td><td class="small">CHECK (points_result = ANY (ARRAY['credited', 'not_verified', 'under_minimum', 'pair_monthly_limit', 'helper_weekly_limit']))</td><td>Why points were or were not credited (e.g. credited, not_verified, under_minimum).</td></tr>
+        </tbody>
+      </table>
+      
+    </section>
+    <section class="db-table">
+      <h3>till_transactions</h3>
+      <p class="db-table__about">The simulated Continente system: purchases it confirmed.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Transaction number.</td></tr><tr><td class="mono">request_id</td><td class="mono">integer</td><td>FK → requests(id)</td><td class="small">NOT NULL<br>UNIQUE</td><td>The request; together with store_id it must be an allowed store.</td></tr><tr><td class="mono">store_id</td><td class="mono">integer</td><td>FK → stores(id)</td><td class="small">NOT NULL</td><td>Store where the helper paid.</td></tr><tr><td class="mono">card_number</td><td class="mono">char(13)</td><td></td><td class="small">NOT NULL<br>CHECK (card_number ~ '^[0-9]{13}$')</td><td>The helper's Cartão Continente at the time.</td></tr><tr><td class="mono">amount</td><td class="mono">numeric(8,2)</td><td></td><td class="small">NOT NULL<br>CHECK (amount &gt; (0))</td><td>Confirmed amount.</td></tr><tr><td class="mono">paid_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Payment time.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">FOREIGN KEY (request_id, store_id) REFERENCES request_stores(request_id, store_id)</span></p>
+    </section>
+    <section class="db-table">
+      <h3>ratings</h3>
+      <p class="db-table__about">Mutual ratings after a closed request.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Rating number.</td></tr><tr><td class="mono">request_id</td><td class="mono">integer</td><td>FK → requests(id)</td><td class="small">NOT NULL</td><td>The closed request.</td></tr><tr><td class="mono">from_user_id</td><td class="mono">integer</td><td>FK → users(id)</td><td class="small">NOT NULL</td><td>Who rates.</td></tr><tr><td class="mono">to_user_id</td><td class="mono">integer</td><td>FK → users(id)</td><td class="small">NOT NULL</td><td>Who is rated; never the same person.</td></tr><tr><td class="mono">stars</td><td class="mono">smallint</td><td></td><td class="small">NOT NULL<br>CHECK (stars &gt;= 1) AND (stars &lt;= 5)</td><td>1–5.</td></tr><tr><td class="mono">comment</td><td class="mono">text</td><td></td><td class="small"></td><td>Optional comment (up to 500 characters).</td></tr><tr><td class="mono">created_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Rating time.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">CHECK (from_user_id &lt;&gt; to_user_id)</span> · <span class="mono">UNIQUE (request_id, from_user_id)</span></p>
+    </section>
+    <section class="db-table">
+      <h3>points_ledger</h3>
+      <p class="db-table__about">Points: one row per credited delivery (+100) or discount used (simulated). Balance = sum.</p>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Constraints</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td class="mono">serial</td><td><b>PK</b></td><td class="small"></td><td>Row number.</td></tr><tr><td class="mono">user_id</td><td class="mono">integer</td><td>FK → users(id)</td><td class="small">NOT NULL</td><td>The helper.</td></tr><tr><td class="mono">kind</td><td class="mono">text</td><td></td><td class="small">NOT NULL<br>DEFAULT 'delivery'<br>CHECK (kind = ANY (ARRAY['delivery', 'discount_used']))</td><td>delivery (+points, with a request) or discount_used (−points, with a store).</td></tr><tr><td class="mono">request_id</td><td class="mono">integer</td><td>FK → requests(id)</td><td class="small">UNIQUE</td><td>The delivery; unique, so a request can never be credited twice.</td></tr><tr><td class="mono">store_id</td><td class="mono">integer</td><td>FK → stores(id)</td><td class="small"></td><td>Store where a discount was used.</td></tr><tr><td class="mono">points</td><td class="mono">integer</td><td></td><td class="small">NOT NULL</td><td>Positive for a delivery, negative for a discount.</td></tr><tr><td class="mono">created_at</td><td class="mono">timestamptz</td><td></td><td class="small">NOT NULL<br>DEFAULT now()</td><td>Time of the credit or discount.</td></tr>
+        </tbody>
+      </table>
+      <p class="db-table__extra"><b>Table rules:</b> <span class="mono">CHECK (((kind = 'delivery') AND (request_id IS NOT NULL) AND (store_id IS NULL) AND (points &gt; 0)) OR ((kind = 'discount_used') AND (request_id IS NULL) AND (store_id IS NOT NULL) AND (points &lt; 0)))</span></p>
+    </section>
+</section>
+
+<section class="page">
+  <h2>Key design choices</h2>
+  <ul class="choices">
+    <li><b><span class="mono">user_groups</span>, not <span class="mono">groups</span>:</b> GROUPS is a reserved word in SQL; the name avoids quoting it everywhere.</li>
+    <li><b>The admin is a role in <span class="mono">group_members</span></b>, not a column on the group: when the admin leaves, the role moves to the longest-standing member. A partial unique index allows at most one admin per group.</li>
+    <li><b>Unique <span class="mono">assignments.request_id</span>:</b> one helper per request. Accepting is an atomic <span class="mono">UPDATE … WHERE status = 'open'</span>; the unique key is the second safety net when two helpers accept at the same moment (tested with two real processes).</li>
+    <li><b><span class="mono">till_transactions</span> is the simulated Continente system:</b> it holds the purchases "Continente" confirmed. A composite foreign key to <span class="mono">request_stores</span> means a purchase can only be at a store the request allows.</li>
+    <li><b>Unique <span class="mono">points_ledger.request_id</span>:</b> a delivery can never be credited twice. Discounts used are negative rows; the balance is the sum, so points are never edited in place.</li>
+    <li><b>Rules in services, not in the database:</b> the 7-day deadline, the brand rule per item, visibility, the point limits (≥ €10, 5 per pair per month, 5 per helper per week, in Lisbon time) and the order of the confirmations live in small PHP rule classes with unit tests. The database guards the facts that must never break (keys, uniqueness, value lists, "cancelled needs a reason").</li>
+  </ul>
+</section>
+
+<section class="page screens">
+  <h2>Screenshots</h2>
+  <p>The live app after the UX redesign, with the demo data, in the order of the demo story. Desktop, with the phone version beside the most important screens.</p>
+  
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/landing-desktop.png" alt="">
+        <img class="shot__phone" src="img/landing-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">1</span> Landing page: what OndeVai is, with an example request and how it works. <span class="shot__story">—</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/register-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">2</span> Register: name, email, password, address and usual Continente. <span class="shot__story">US-01</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/dashboard-desktop.png" alt="">
+        <img class="shot__phone" src="img/dashboard-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">3</span> Dashboard after logging in: the two main actions, points, rating and shortcuts. <span class="shot__story">US-01</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/new-request-desktop.png" alt="">
+        <img class="shot__phone" src="img/new-request-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">4</span> New request: items with an optional brand and brand rule, stores as boxes (&quot;Every store&quot;), deadline, estimate and visibility. <span class="shot__story">US-02/03, US-04, US-05</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/my-requests-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">5</span> My requests: status badge, progress bar, helper (&quot;Accepted by Inês&quot;), deadline and stores. <span class="shot__story">US-14</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/request-delivered-desktop.png" alt="">
+        <img class="shot__phone" src="img/request-delivered-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">6</span> Request detail with timeline: delivered, amount confirmed by Continente (simulation) and the requester's confirmation. <span class="shot__story">US-14, US-16</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/feed-desktop.png" alt="">
+        <img class="shot__phone" src="img/feed-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">7</span> Bring along: the store you are going to, group and public tabs, distance from that store to the requester. <span class="shot__story">US-07/08</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/helper-detail-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">8</span> Request as a helper sees it before accepting: every item with its brand rule, no address. <span class="shot__story">US-08, US-09</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/checklist-desktop.png" alt="">
+        <img class="shot__phone" src="img/checklist-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">9</span> Delivery page after accepting: checklist per item (bought / other brand taken / skipped) and the address. <span class="shot__story">US-09, US-10</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/till-desktop.png" alt="">
+        <img class="shot__phone" src="img/till-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">10</span> After shopping: report the payment; Continente confirms it (clearly labelled &quot;Continente confirmation – simulation&quot;). <span class="shot__story">US-12</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/helper-delivered-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">11</span> Helper side after delivery: waiting for the requester, then &quot;Payment received&quot; closes the request. <span class="shot__story">US-16</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/rewards-desktop.png" alt="">
+        <img class="shot__phone" src="img/rewards-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">12</span> Rewards: balance in points and euros, history of credited deliveries and a discount used (simulation). <span class="shot__story">US-17, US-20</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/rating-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">13</span> Closed request: what the helper bought per item, and the rating form (1–5 stars, optional comment). <span class="shot__story">US-25</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/closed-rated-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">14</span> Closed request after both sides rated each other. <span class="shot__story">US-25</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/my-groups-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">15</span> My groups: type, members and how many requests you can bring along per group. <span class="shot__story">US-18, US-23</span></figcaption>
+    </figure>
+    <figure class="shot shot--with-phone">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/group-page-desktop.png" alt="">
+        <img class="shot__phone" src="img/group-page-phone.png" alt="">
+      </div>
+      <figcaption><span class="shot__number">16</span> Group page (admin): invite link with &quot;Copy link&quot;, open requests, members, and &quot;Leave group&quot;. <span class="shot__story">US-18, US-19, US-27</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/join-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">17</span> Invite link: join a private group (opened only, not joined). <span class="shot__story">US-19</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <div class="shot__images">
+        <img class="shot__desktop" src="img/profile-desktop.png" alt="">
+        
+      </div>
+      <figcaption><span class="shot__number">18</span> Profile: details, and the linked Cartão Continente with phone number. <span class="shot__story">US-01, US-11</span></figcaption>
+    </figure>
+</section>
+
+<section class="page">
+  <h2>Testing</h2>
+  <table class="totals">
+    <thead><tr><th>Suite</th><th>Tests</th><th>What it covers</th></tr></thead>
+    <tbody>
+      <tr><td>PHPUnit Unit</td><td>285</td><td>Every business rule without a database, including the failing cases</td></tr>
+      <tr><td>PHPUnit Integration</td><td>168</td><td>Services and database constraints on the Neon test branch, incl. real races (two processes) and leaving a group as all-or-nothing</td></tr>
+      <tr><td>PHPUnit HTTP</td><td>125</td><td>The real app on a test server: log-in and CSRF checks on every route, other users' data, error pages, production settings</td></tr>
+      <tr><td>Playwright</td><td>20 × 2 = 40 runs</td><td>Critical flows in a browser, each on desktop and at 360 px phone width, incl. a full regression and a read-only smoke test of the live site</td></tr>
+      <tr><td>Manual checks</td><td>109</td><td>Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 12. All &quot;As expected&quot; (18/11/2026) except 10.12 (new: nothing available)</td></tr>
+    </tbody>
+  </table>
+  <p>In total <b>578</b> PHPUnit tests and <b>40</b> Playwright runs, all passing. Tests must be able to fail: rules were broken on purpose to see the matching tests fail.</p>
+  <h3>How they are run</h3>
+  <ul>
+    <li><span class="mono">vendor/bin/phpunit</span>: Unit, Integration and HTTP (needs <span class="mono">TEST_DATABASE_URL</span>, a separate Neon branch).</li>
+    <li><span class="mono">npx playwright test</span>: starts the app against the test branch and runs every test on desktop and phone.</li>
+    <li>Live smoke test: <span class="mono">BASE_URL=https://ondevai.onrender.com npx playwright test --config playwright.smoke.config.ts</span></li>
+    <li>Manual checks with expected and actual results: <span class="mono">docs/TESTING.md</span>, which also maps every acceptance criterion to its tests.</li>
+  </ul>
+  <h3>Known limitations</h3>
+  <ul>
+    <li>Continente is simulated: no real card or till data, and points cannot really be redeemed.</li>
+    <li>Render's free plan sleeps after 15 minutes without visitors: the first page then takes about a minute, and everyone has to log in again.</li>
+    <li>Addresses are found with Nominatim (best effort); when an address is not found, the usual Continente is used as the location.</li>
+    <li>Without JavaScript a new request has one item row, and "Every store" is hidden.</li>
+    <li>Expiry is checked when pages are read (no background job).</li>
+    <li>No password reset, email confirmation or limit on log-in attempts.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h2>How I worked with the LLM</h2>
+  <ul class="method">
+    <li><b>Before the first prompt</b> I wrote the rules the LLM had to follow: <span class="mono">SPEC.md</span> (the MVP user stories with acceptance criteria), <span class="mono">ARCHITECTURE.md</span> (layers and folder structure: SQL only in repositories, rules in services, no queries in views), <span class="mono">CLAUDE.md</span> (stack, code, UI and test rules) and <span class="mono">docs/PLAN.md</span> (the steps).</li>
+    <li><b>One flow at a time:</b> for every step the LLM first gave a plan (files to create or change) and waited for my "go". Then code, tests (PHPUnit for every rule, Playwright for the critical flows), my manual checks in <span class="mono">docs/TESTING.md</span>, and a commit that I made myself after checking.</li>
+    <li><b>Spec changes only with approval:</b> SPEC.md, ARCHITECTURE.md and the data model were never changed without my explicit approval.</li>
+    <li><b>Prompt log:</b> every prompt and a one-line result are in <span class="mono">docs/PROMPT_LOG.md</span>.</li>
+    <li><b>UX review:</b> a screenshot-based review with measured contrast and touch targets, 35 findings, a design system in two variants, and a roll-out to every screen. See <span class="mono">docs/UX_REVIEW.md</span> and <span class="mono">docs/ux/</span>.</li>
+  </ul>
+  <figure class="before-after">
+    <div><img src="../ux/before/05-dashboard-1280.png" alt=""><p>Before: three equal panels with seven buttons.</p></div>
+    <div><img src="img/dashboard-desktop.png" alt=""><p>After: two main actions, stats and quiet shortcuts.</p></div>
+    <figcaption>The dashboard before and after the UX review (desktop).</figcaption>
+  </figure>
+</section>
+
+</body>
+</html>

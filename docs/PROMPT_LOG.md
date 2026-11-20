@@ -1488,3 +1488,45 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** "You can post the list again" removed from the nothing-available messages (reusing lists is not in the MVP).
 
 ---
+
+## 2026-11-20 17:27 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Read CLAUDE.md, SPEC.md, docs/data-model.md, docs/TESTING.md and docs/UX_REVIEW.md. Task: step 12 of docs/PLAN.md, the submission PDF for Assignment 2. Build it as an HTML page in docs/submission/ and export it to docs/submission/OndeVai_Assignment2.pdf with Playwright (A4, page numbers, printed backgrounds). Use the app’s own design (colours, fonts) so the PDF matches the product. English, concise: this is a document a grader scans, not an essay.
+>
+> Contents:
+>
+> Cover: “OndeVai – Assignment 2: MVP”, Information Systems Architecture, my name, the date, the live URL (clickable) and the GitHub repository URL.
+> About the app (half a page): what OndeVai does in two sentences; the core flow that works end to end; the stack (PHP 8.3, PostgreSQL on Neon, Render); and that the Continente till is a clearly labelled simulation.
+> Demo accounts: a table of the seed users a grader can log in with (name, email, password, role in the demo story, e.g. Fernanda = requester, Inês = helper with card). Only seed accounts, never real data.
+> Data tables:
+> The ER diagram, rendered as an image (from the Mermaid diagram in docs/data-model.md, or drawn cleanly), readable on one page.
+> Then one table per database table: column, type, PK/FK (with the referenced table), constraints (not null, unique, check, default) and a short description. Take this from the real database/schema.sql, not only the document, and tell me if they differ.
+> A short list of the key design choices: why user_groups, the admin role in group_members, unique assignments.request_id against double accepts, till_transactions as the simulated Continente system, points_ledger with a unique request against double credits, and the rules enforced in services instead of the database.
+> Screenshots of the live app, after the UX redesign, with seed data. Each screenshot gets a one-line caption saying what it shows and which user story it covers. Desktop as the main image, with a phone version beside it for the most important screens. Order them as the demo story:
+> landing → register → dashboard → new request → my requests / request detail with timeline → feed (store + distance) → request detail as helper → task page with checklist → simulated till → delivered / confirmations → rewards page → rating → my groups → group page with invite link → join page → profile with Cartão Continente.
+> Testing (one page): the totals from docs/TESTING.md (PHPUnit, Playwright desktop/phone, manual checks per flow), how they are run, and the known limitations.
+> How I worked with the LLM (one page): architecture and folder structure, SPEC.md and CLAUDE.md written before the first prompt; one flow at a time with a plan → approval → tests → manual check → commit; the prompt log in docs/PROMPT_LOG.md; and the UX review with before/after (one before/after pair as an example). Refer to the files in the repository instead of copying them.
+>
+> Rules:
+>
+> Take the screenshots with Playwright from the live URL, read from an environment variable BASE_URL; read-only where possible. If a screen needs a state change, use a separate seed user, and tell me so I can reset the production database afterwards.
+> No secrets, connection strings or real personal data anywhere in the PDF.
+> Keep the source (HTML, images, script) in docs/submission/, so it can be regenerated.
+>
+> First give me your plan and wait for my “go”. When it’s done, tell me the page count and anything I should check by hand.
+> </pasted_content id="ed92">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-20 17:30 · Claude Code
+
+**Prompt**
+> go, Simeon Killemaes, 23/11/2026
+
+**Result:** Step 12: submission PDF (21 pages) built from docs/submission/ (build.mjs, schema-tables.php, descriptions.json, submission.css): live screenshots, ER diagram, tables from the real schema (matches data-model.md), testing and LLM pages.
+
+---
