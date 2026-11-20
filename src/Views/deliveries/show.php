@@ -91,6 +91,14 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
             <?php if ($delivery['status'] === RequestStatus::ACCEPTED && !$delivery['checklist_complete']): ?>
                 <p>Mark every item, then pay at the till and report the payment here.</p>
 
+            <?php elseif ($delivery['status'] === RequestStatus::ACCEPTED && $delivery['nothing_available']): ?>
+                <p>Every item is skipped: the store had nothing from the list. There is nothing to pay or deliver.</p>
+                <form method="post" action="/deliveries/<?= e((string) $delivery['id']) ?>/nothing-available">
+                    <?= Csrf::field() ?>
+                    <button type="submit" class="button">Close: nothing was available</button>
+                </form>
+                <p class="hint">Bought something after all? Change the checklist above.</p>
+
             <?php elseif ($delivery['status'] === RequestStatus::ACCEPTED): ?>
                 <?php if ($hasCard): ?>
                     <p class="sim-label"><?= e(SimulatedContinenteGateway::LABEL) ?></p>
@@ -179,6 +187,9 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                     </p>
                 <?php endif; ?>
                 <a href="/rewards">See your rewards</a>
+
+            <?php elseif ($delivery['status'] === RequestStatus::CANCELLED && ($delivery['cancel_reason'] ?? null) === 'nothing_available'): ?>
+                <p>Closed: nothing was available. No payment and no points. <?= e($firstName) ?> can post the list again.</p>
 
             <?php else: ?>
                 <p>This delivery is finished.</p>

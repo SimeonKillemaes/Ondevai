@@ -105,6 +105,18 @@ final class SchemaConstraintsTest extends DatabaseTestCase
         $this->assertRejected(self::CHECK_VIOLATION, self::INSERT_REQUEST, ['status' => 'open', 'reason' => 'by_requester']);
     }
 
+    public function testCancelledBecauseNothingWasAvailableIsAccepted(): void
+    {
+        $this->execute(self::INSERT_REQUEST, ['status' => 'cancelled', 'reason' => 'nothing_available']);
+
+        $this->assertSame('nothing_available', $this->fetchValue("SELECT cancel_reason FROM requests WHERE request_code = 'TEST0001'"));
+    }
+
+    public function testUnknownCancelReasonIsRejected(): void
+    {
+        $this->assertRejected(self::CHECK_VIOLATION, self::INSERT_REQUEST, ['status' => 'cancelled', 'reason' => 'store_closed']);
+    }
+
     public function testCancelledRequestWithReasonIsAccepted(): void
     {
         $this->execute(self::INSERT_REQUEST, ['status' => 'cancelled', 'reason' => 'no_visibility_left']);

@@ -47,6 +47,7 @@ final class CrossUserAccessTest extends HttpTestCase
             'checklist' => ['marta', 'POST', '/deliveries/3/checklist'],
             'report payment' => ['marta', 'POST', '/deliveries/3/payment'],
             'mark delivered' => ['marta', 'POST', '/deliveries/3/delivered'],
+            'nothing available' => ['marta', 'POST', '/deliveries/3/nothing-available'],
             'payment received by requester' => ['fernanda', 'POST', '/deliveries/8/payment-received'],
             'rate as helper' => ['marta', 'POST', '/deliveries/4/rating'],
             // a group you are not in

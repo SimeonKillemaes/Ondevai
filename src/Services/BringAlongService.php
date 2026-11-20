@@ -180,6 +180,7 @@ final class BringAlongService
         $delivery['store_ids'] = array_map(fn (array $store): int => (int) $store['id'], $delivery['stores']);
         $delivery['all_stores'] = count($delivery['store_ids']) === count($this->stores->ids());
         $delivery['checklist_complete'] = ChecklistRules::isComplete($delivery['items']);
+        $delivery['nothing_available'] = ChecklistRules::nothingAvailable($delivery['items']);
 
         return $delivery;
     }
@@ -261,6 +262,28 @@ final class BringAlongService
     }
 
     /** First part of US-16: bought → delivered, only by the helper who accepted it. */
+    /**
+     * US-10: the store had none of the items. Only the accepted helper, only while accepted and only when
+     * every item is skipped; the request ends as cancelled ("nothing_available"): no payment, no points.
+     * Returns null when done, otherwise the reason it is not possible.
+     */
+    public function closeNothingAvailable(int $helperId, int $requestId): ?string
+    {
+        $delivery = $this->delivery($helperId, $requestId);
+        if ($delivery === null) {
+            return 'This delivery does not exist.';
+        }
+        if ($delivery['status'] !== RequestStatus::ACCEPTED) {
+            return 'This request can no longer be closed this way.';
+        }
+        if (!ChecklistRules::nothingAvailable($delivery['items'])) {
+            return 'Only possible when every item is skipped.';
+        }
+
+        // false when something changed at the same moment (e.g. an item saved as bought in another tab)
+        return $this->requests->cancelNothingAvailable($requestId, $helperId) ? null : 'This request can no longer be closed this way.';
+    }
+
     public function markDelivered(int $helperId, int $requestId): bool
     {
         return Transaction::run($this->db, function () use ($helperId, $requestId): bool {

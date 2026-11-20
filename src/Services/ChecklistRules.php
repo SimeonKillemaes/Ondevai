@@ -82,6 +82,21 @@ final class ChecklistRules
         return $items !== [];
     }
 
+    /**
+     * The store had none of the items: every item is skipped. Then there is nothing to pay or deliver,
+     * and the helper closes the request as "nothing available" instead of reporting a payment.
+     */
+    public static function nothingAvailable(array $items): bool
+    {
+        foreach ($items as $item) {
+            if ($item['outcome'] !== self::SKIPPED) {
+                return false;
+            }
+        }
+
+        return $items !== [];
+    }
+
     public static function handledCount(array $items): int
     {
         return count(array_filter($items, fn (array $item): bool => $item['outcome'] !== self::PENDING));

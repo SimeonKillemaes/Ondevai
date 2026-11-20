@@ -92,7 +92,7 @@ Admin is a role here (not a column on the group), so the admin role can move to 
 | deadline | timestamptz | not null |
 | estimated_total | numeric(8,2) | null (optional, typed by the requester); > 0 when given |
 | request_code | char(8) | not null, unique (random; short reference for both people, e.g. in the MB Way description) |
-| cancel_reason | text | null, one of `by_requester`, `no_visibility_left`; check: set exactly when `status = 'cancelled'` |
+| cancel_reason | text | null, one of `by_requester`, `no_visibility_left`, `nothing_available` (the helper found none of the items: every item skipped); check: set exactly when `status = 'cancelled'` |
 | created_at | timestamptz | not null, default now() |
 
 Rules checked in `RequestService` (not possible as a simple SQL constraint): at least one item, at least one store, and `visible_to_all` or at least one group.

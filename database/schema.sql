@@ -63,7 +63,7 @@ CREATE TABLE requests (
     deadline        timestamptz NOT NULL,
     estimated_total numeric(8,2) CHECK (estimated_total > 0),   -- optional
     request_code    char(8) NOT NULL UNIQUE,
-    cancel_reason   text CHECK (cancel_reason IN ('by_requester', 'no_visibility_left')),
+    cancel_reason   text CHECK (cancel_reason IN ('by_requester', 'no_visibility_left', 'nothing_available')),
     created_at      timestamptz NOT NULL DEFAULT now(),
     -- a reason is given exactly when the request is cancelled
     CONSTRAINT requests_cancel_reason_iff_cancelled

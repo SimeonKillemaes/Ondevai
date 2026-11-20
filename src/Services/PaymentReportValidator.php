@@ -39,6 +39,8 @@ final class PaymentReportValidator
                 : 'A payment can only be reported for an accepted request.';
         } elseif (!ChecklistRules::isComplete($task['items'])) {
             $errors['payment'] = 'Handle every item on the checklist first.';
+        } elseif (ChecklistRules::nothingAvailable($task['items'])) {
+            $errors['payment'] = 'Every item is skipped, so there is nothing to pay: close the request as "nothing available".';
         }
 
         $storeId = ctype_digit($input['store']) ? (int) $input['store'] : 0;

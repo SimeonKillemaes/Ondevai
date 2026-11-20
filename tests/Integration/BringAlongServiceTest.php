@@ -386,4 +386,70 @@ final class BringAlongServiceTest extends DatabaseTestCase
 
         return $ids;
     }
+
+    // --- nothing available (US-10): request 3, accepted by Inês, three items ---
+
+    public function testEverythingSkippedClosesTheRequestWithoutPayment(): void
+    {
+        $this->assertSame([], $this->help->saveChecklist(2, 3, ['skipped', 'skipped', 'skipped']));
+
+        $this->assertNull($this->help->closeNothingAvailable(2, 3));
+
+        $this->assertSame('cancelled', $this->statusOf(3));
+        $this->assertSame('nothing_available', $this->fetchValue('SELECT cancel_reason FROM requests WHERE id = 3'));
+        $this->assertSame(0, (int) $this->fetchValue('SELECT count(*) FROM till_transactions WHERE request_id = 3'));
+        $this->assertSame(0, (int) $this->fetchValue('SELECT count(*) FROM points_ledger WHERE request_id = 3'));
+    }
+
+    public function testNotPossibleWhenOneItemWasBought(): void
+    {
+        $this->help->saveChecklist(2, 3, ['skipped', 'bought', 'skipped']);
+
+        $this->assertSame('Only possible when every item is skipped.', $this->help->closeNothingAvailable(2, 3));
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
+
+    public function testNotPossibleBeforeTheChecklistIsDone(): void
+    {
+        $this->help->saveChecklist(2, 3, ['skipped', 'skipped', '']);
+
+        $this->assertNotNull($this->help->closeNothingAvailable(2, 3));
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
+
+    public function testOnlyTheAcceptedHelperCanCloseIt(): void
+    {
+        $this->help->saveChecklist(2, 3, ['skipped', 'skipped', 'skipped']);
+
+        $this->assertSame('This delivery does not exist.', $this->help->closeNothingAvailable(4, 3)); // Marta
+        $this->assertSame('This delivery does not exist.', $this->help->closeNothingAvailable(3, 3)); // Rui, the requester
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
+
+    public function testClosingTwiceDoesNothingTheSecondTime(): void
+    {
+        $this->help->saveChecklist(2, 3, ['skipped', 'skipped', 'skipped']);
+        $this->help->closeNothingAvailable(2, 3);
+
+        $this->assertSame('This request can no longer be closed this way.', $this->help->closeNothingAvailable(2, 3));
+    }
+
+    public function testTheRepositoryChecksEverythingSkippedItself(): void
+    {
+        // even if the service were bypassed: one bought item, and the UPDATE changes nothing
+        $this->help->saveChecklist(2, 3, ['skipped', 'bought', 'skipped']);
+
+        $this->assertFalse((new RequestRepository($this->db))->cancelNothingAvailable(3, 2));
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
+
+    public function testNoPaymentCanBeReportedWhenEverythingIsSkipped(): void
+    {
+        $this->help->saveChecklist(2, 3, ['skipped', 'skipped', 'skipped']);
+
+        $result = $this->help->reportPayment(2, 3, ['store' => '1', 'amount' => '5,00', 'card_scanned' => 'yes']);
+
+        $this->assertArrayHasKey('payment', $result['errors']);
+        $this->assertSame('accepted', $this->statusOf(3));
+    }
 }

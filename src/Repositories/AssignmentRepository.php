@@ -50,7 +50,7 @@ final class AssignmentRepository
     public function findTask(int $requestId, int $helperId): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT r.id, r.status, r.deadline, r.request_code, r.estimated_total, r.requester_id, a.helper_id,
+            'SELECT r.id, r.status, r.cancel_reason, r.deadline, r.request_code, r.estimated_total, r.requester_id, a.helper_id,
                     a.accepted_at, a.amount, a.amount_verified, a.delivered_at,
                     a.requester_confirmed_at, a.helper_confirmed_at, a.points_result,
                     u.name AS requester_name, u.address AS requester_address, u.postcode AS requester_postcode,

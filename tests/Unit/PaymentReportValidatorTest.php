@@ -148,4 +148,11 @@ final class PaymentReportValidatorTest extends TestCase
         $this->assertNull($result['amount']);
         $this->assertFalse($result['cardScanned']);
     }
+
+    public function testNoPaymentWhenEveryItemIsSkipped(): void
+    {
+        $errors = $this->errors([], ['items' => [['outcome' => 'skipped'], ['outcome' => 'skipped']]]);
+
+        $this->assertStringContainsString('nothing to pay', $errors['payment']);
+    }
 }

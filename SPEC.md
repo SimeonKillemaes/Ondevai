@@ -85,6 +85,7 @@ As a helper, I want to browse requests and see the full list before accepting.
 **US-10 In-store checklist**
 - Each item can be marked *bought*, *other brand taken* (only if the rule is *Other brand is fine* and a brand was given) or *skipped*.
 - Every item must be handled before checkout.
+- If every item is skipped, the helper closes the request as "nothing available": no payment, no delivery, no points; the requester sees a message.
 
 **US-12 Purchase confirmed by Continente (simulated)** *(changed in Assignment 2: the helper reports the payment and Continente confirms it, simulated, instead of a till where the request code is typed in)*
 As a helper with a linked card, I want my purchase verified by Continente.

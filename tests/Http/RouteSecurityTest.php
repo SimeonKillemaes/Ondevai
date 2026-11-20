@@ -49,6 +49,7 @@ final class RouteSecurityTest extends HttpTestCase
         'POST /deliveries/{id}/checklist' => ['/deliveries/3/checklist', 'login'],
         'POST /deliveries/{id}/payment' => ['/deliveries/3/payment', 'login'],
         'POST /deliveries/{id}/delivered' => ['/deliveries/3/delivered', 'login'],
+        'POST /deliveries/{id}/nothing-available' => ['/deliveries/3/nothing-available', 'login'],
         'POST /deliveries/{id}/payment-received' => ['/deliveries/8/payment-received', 'login'],
         'POST /deliveries/{id}/rating' => ['/deliveries/9/rating', 'login'],
         'GET /rewards' => ['/rewards', 'login'],

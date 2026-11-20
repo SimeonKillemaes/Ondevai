@@ -88,4 +88,27 @@ final class ChecklistRulesTest extends TestCase
             ['outcome' => 'skipped'],
         ]));
     }
+
+    // --- nothing available (every item skipped) ---
+
+    public function testNothingAvailableWhenEveryItemIsSkipped(): void
+    {
+        $this->assertTrue(ChecklistRules::nothingAvailable([['outcome' => 'skipped'], ['outcome' => 'skipped']]));
+    }
+
+    public function testOneItemBoughtOrReplacedMeansSomethingWasAvailable(): void
+    {
+        $this->assertFalse(ChecklistRules::nothingAvailable([['outcome' => 'skipped'], ['outcome' => 'bought']]));
+        $this->assertFalse(ChecklistRules::nothingAvailable([['outcome' => 'alternative'], ['outcome' => 'skipped']]));
+    }
+
+    public function testAnItemNotHandledYetIsNotNothingAvailable(): void
+    {
+        $this->assertFalse(ChecklistRules::nothingAvailable([['outcome' => 'skipped'], ['outcome' => 'pending']]));
+    }
+
+    public function testAnEmptyListIsNotNothingAvailable(): void
+    {
+        $this->assertFalse(ChecklistRules::nothingAvailable([]));
+    }
 }

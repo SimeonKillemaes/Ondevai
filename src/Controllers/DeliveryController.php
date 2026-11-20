@@ -102,6 +102,23 @@ final class DeliveryController extends Controller
         Response::redirect('/deliveries/' . (int) $id);
     }
 
+    /** POST /deliveries/{id}/nothing-available – every item skipped: close without payment (US-10) */
+    public function nothingAvailable(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $delivery = $this->findDelivery($userId, (int) $id);
+
+        $reason = $this->bringAlong->closeNothingAvailable($userId, (int) $id);
+        if ($reason === null) {
+            $firstName = explode(' ', $delivery['requester_name'])[0];
+            Session::flash('success', 'Request closed: nothing was available. ' . $firstName . ' sees a message.');
+        } else {
+            Session::flash('error', $reason);
+        }
+        Response::redirect('/deliveries/' . (int) $id);
+    }
+
     /** POST /deliveries/{id}/payment-received – closes the request and decides the points (US-16, US-17) */
     public function paymentReceived(string $id): void
     {

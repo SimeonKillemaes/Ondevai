@@ -6,15 +6,15 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 
 | Suite | Command | Tests | What it covers |
 |---|---|---|---|
-| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | 280 | Rules without a database: validation, router, CSRF, codes, status and expiry, feed, distance, checklist, payment reports, simulated Continente, points (Lisbon weeks and months), closing order, ratings, group rules |
+| Unit (PHPUnit) | `vendor/bin/phpunit --testsuite Unit` | 285 | Rules without a database: validation, router, CSRF, codes, status and expiry, feed, distance, checklist, payment reports, simulated Continente, points (Lisbon weeks and months), closing order, ratings, group rules |
 | Integration (PHPUnit) | `vendor/bin/phpunit --testsuite Integration` | 159 | Services and database constraints against the Neon **test** branch, incl. real races (two processes) for accepting and closing, and leaving a group as all-or-nothing |
 | HTTP (PHPUnit) | `vendor/bin/phpunit --testsuite Http` | 121 | The real app on a test server (`php -S`, ports 8010–8012): log-in and CSRF checks for **every route**, other users' data, changed form values, error pages, production without database |
 | End-to-end (Playwright) | `npx playwright test` | 20 tests × 2 = 40 runs (20 desktop, 20 phone), incl. the smoke test | Critical flows in a real browser, each test on **desktop** and at **360 px phone** width, incl. the full regression test (`regression.spec.ts`) |
 | Smoke (Playwright, by hand) | `BASE_URL=https://ondevai.onrender.com npx playwright test --config playwright.smoke.config.ts` | 1 × 2 | Read-only check of the live site: landing, log in as Inês, Bring along, Rewards. Passed against https://ondevai.onrender.com on 18/11/2026 (desktop and phone). Also runs in the normal Playwright run, locally |
 | External (PHPUnit, by hand) | `vendor/bin/phpunit --group external` | 1 | Calls the **real** Nominatim service with a known Porto address (Avenida da Boavista 2528) and checks the coordinates are within about 1 km. Not in the normal run: it needs internet, and Nominatim allows one request per second |
-| Manual checks | this file, below | 108 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 11. All "As expected" (last run 18/11/2026) |
+| Manual checks | this file, below | 109 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 12. All "As expected" (18/11/2026) except 10.12 (new: nothing available) |
 
-- `vendor/bin/phpunit` runs Unit, Integration and HTTP together (560 tests); the external test is excluded in `phpunit.xml`.
+- `vendor/bin/phpunit` runs Unit, Integration and HTTP together (578 tests); the external test is excluded in `phpunit.xml`.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
@@ -262,4 +262,5 @@ Start with fresh demo data: `php bin/db.php reset`.
 | 10.9 | As Fernanda, open My requests | FRN8D3LV says "Accepted by Inês", FRN2M8WD (closed) "Completed by Inês"; FRN4K2QA (open) has no helper line | As expected | 18/11/2026 |
 | 10.10 | As Fernanda, open the closed request FRN2M8WD (and FRN8D3LV) | Heading "What Inês bought"; every item has a label: Bought, Other brand taken (Batatas fritas) or Skipped (Laranjas, greyed out and struck through) | As expected | 18/11/2026 |
 | 10.11 | Open a group page (e.g. "My building" as Fernanda, "Leça da Palmeira Parents" as Rui) | "Leave group" at the top right next to the title; "Open requests" and "Members" as two cards side by side (stacked on a phone); an empty group shows a small "No open requests" inside the card | As expected | 18/11/2026 |
+| 10.12 | As Inês, open delivery RUI9P5XC, mark all three items "Skipped" and save | No payment form; instead "Every item is skipped…" and the button "Close: nothing was available". After pressing it: "Request closed: nothing was available"; as Rui, the request shows "Inês went to the store, but none of the items were available" and every item labelled Skipped under "What Inês looked for" | | |
 

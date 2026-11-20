@@ -353,6 +353,25 @@ final class RequestRepository
         return $statement->rowCount() === 1;
     }
 
+    /**
+     * accepted → cancelled ("nothing_available"), only by the helper who accepted it and only when every
+     * item is skipped. Like the other status changes one atomic UPDATE: if anything changed in the
+     * meantime (payment reported, an item not skipped), nothing happens and it returns false.
+     */
+    public function cancelNothingAvailable(int $requestId, int $helperId): bool
+    {
+        $statement = $this->db->prepare(
+            "UPDATE requests SET status = 'cancelled', cancel_reason = 'nothing_available'
+              WHERE id = :id AND status = 'accepted'
+                AND EXISTS (SELECT 1 FROM assignments a WHERE a.request_id = requests.id AND a.helper_id = :helper_id)
+                AND EXISTS (SELECT 1 FROM request_items i WHERE i.request_id = requests.id)
+                AND NOT EXISTS (SELECT 1 FROM request_items i WHERE i.request_id = requests.id AND i.outcome <> 'skipped')"
+        );
+        $statement->execute(['id' => $requestId, 'helper_id' => $helperId]);
+
+        return $statement->rowCount() === 1;
+    }
+
     /** bought → delivered, only by the helper who accepted it. */
     public function markDelivered(int $requestId, int $helperId): bool
     {

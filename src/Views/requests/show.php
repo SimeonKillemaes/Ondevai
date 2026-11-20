@@ -16,6 +16,7 @@ $helperFirstName = $request['helper_name'] !== null ? explode(' ', $request['hel
 $cancelReasons = [
     'by_requester' => 'You cancelled this request.',
     'no_visibility_left' => 'This request was cancelled because you left the only group it was shared with.',
+    'nothing_available' => $helperFirstName . ' went to the store, but none of the items were available. You can post the list again.',
 ];
 ?>
 <p class="back-link"><a href="/requests">← My requests</a></p>
@@ -82,11 +83,13 @@ $cancelReasons = [
 <div class="detail-grid">
     <?php
     // once bought, the requester sees what the helper did with each item instead of the wish list
-    $bought = in_array($request['status'], [RequestStatus::BOUGHT, RequestStatus::DELIVERED, RequestStatus::CLOSED], true);
+    $bought = in_array($request['status'], [RequestStatus::BOUGHT, RequestStatus::DELIVERED, RequestStatus::CLOSED], true)
+        || $request['cancel_reason'] === 'nothing_available';
     $outcomeClass = [ChecklistRules::BOUGHT => 'closed', ChecklistRules::OTHER_BRAND => 'accepted', ChecklistRules::SKIPPED => 'neutral'];
     ?>
     <section class="panel" aria-labelledby="items-heading">
-        <h2 id="items-heading"><?= $bought ? 'What ' . e($helperFirstName) . ' bought' : 'Items' ?></h2>
+        <?php $heading = $request['cancel_reason'] === 'nothing_available' ? 'What ' . $helperFirstName . ' looked for' : ($bought ? 'What ' . $helperFirstName . ' bought' : 'Items'); ?>
+        <h2 id="items-heading"><?= e($heading) ?></h2>
         <ul class="item-list-view">
             <?php foreach ($request['items'] as $item): ?>
                 <?php $skipped = $bought && $item['outcome'] === ChecklistRules::SKIPPED; ?>

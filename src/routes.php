@@ -49,6 +49,7 @@ return function (Router $router): void {
     $router->post('/deliveries/{id}/checklist', fn (string $id) => deliveryController()->checklist($id));
     $router->post('/deliveries/{id}/payment', fn (string $id) => deliveryController()->payment($id));
     $router->post('/deliveries/{id}/delivered', fn (string $id) => deliveryController()->delivered($id));
+    $router->post('/deliveries/{id}/nothing-available', fn (string $id) => deliveryController()->nothingAvailable($id));
     $router->post('/deliveries/{id}/payment-received', fn (string $id) => deliveryController()->paymentReceived($id));
     $router->post('/deliveries/{id}/rating', fn (string $id) => deliveryController()->rate($id));
 
