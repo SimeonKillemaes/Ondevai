@@ -1479,3 +1479,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-11-20 10:33 · Claude Code
+
+**Prompt**
+> "You can post the list again.", that's not an option now, or we skip this sentence for helper and requester or we make it avalaible to post again...
+
+**Result:** "You can post the list again" removed from the nothing-available messages (reusing lists is not in the MVP).
+
+---

@@ -189,7 +189,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                 <a href="/rewards">See your rewards</a>
 
             <?php elseif ($delivery['status'] === RequestStatus::CANCELLED && ($delivery['cancel_reason'] ?? null) === 'nothing_available'): ?>
-                <p>Closed: nothing was available. No payment and no points. <?= e($firstName) ?> can post the list again.</p>
+                <p>Closed: nothing was available. No payment and no points.</p>
 
             <?php else: ?>
                 <p>This delivery is finished.</p>
