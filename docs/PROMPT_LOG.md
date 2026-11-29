@@ -1548,3 +1548,21 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Manual check 10.12 marked "As expected" in TESTING.md; PDF rebuilt without "except 10.12".
 
 ---
+
+## 2026-11-29 11:12 · Claude Code
+
+**Prompt**
+> Now I will prepare the demo. I want briefly show everything we have built with a clear script
+
+**Result:** Step 13: 5-minute demo script in docs/DEMO.md (preparation, timed click-by-click script with what to say, fallbacks, likely questions).
+
+---
+
+## 2026-11-29 11:18 · Claude Code
+
+**Prompt**
+> no need to show the vscode, only the website
+
+**Result:** Demo script: website only (VS Code part removed; profile and phone view added; stack and LLM method in the closing sentence).
+
+---
