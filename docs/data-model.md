@@ -1,6 +1,6 @@
 # OndeVai – Data model
 
-Designed before any screens are built (step 3 of `docs/PLAN.md`). `database/schema.sql` must match this document; change this document first, then the schema.
+Designed before any screens are built (step 3 of `docs/PLAN.md`). `database/schema.sql` must match this document; change this document first, then the schema. Section 5 adds the tables and columns for the integration with Distill (Assignment 3).
 
 ## 1. Overview (ER diagram)
 
@@ -110,7 +110,7 @@ Rules checked in `RequestService` (not possible as a simple SQL constraint): at 
 | rule | text | not null, default `other_brand_ok`; one of `other_brand_ok`, `only_this_brand`; check: `only_this_brand` only when a brand is set |
 | outcome | text | not null, default `pending`; one of `pending`, `bought`, `alternative`, `skipped` |
 
-Rule checked in the service: `alternative` (other brand taken) is only allowed when a brand is set and `rule = other_brand_ok`.
+Rule checked in the service: `alternative` (other brand taken) is only allowed when a brand is set and `rule = other_brand_ok`. *(Assignment 3: this stays the rule for the in-app checklist. For a receipt check only `rule = other_brand_ok` is required, as in the contract's example, where an item without a brand is `alternative`. See section 5.)*
 
 ### request_stores
 
@@ -205,3 +205,170 @@ Real Continente stores (addresses and coordinates looked up once in OpenStreetMa
 | Continente Bom Dia Campo 24 de Agosto | bom_dia | Rua de Fernandes Tomás, 4000-208 Porto |
 
 Users, groups and requests as described in `SPEC.md` §5, so every screen has content. A second public group, "Leça da Palmeira Parents" (Rui admin, Inês member), gives the public-group search something to find. Five more neighbours (Tiago, Sofia, Pedro, Ana, Carlos; users 5–9) have eight open requests for everyone at the other stores (requests 15–22) and two closed, Continente-confirmed deliveries with points and ratings (23–24); the first four users, their groups and requests 1–14 are unchanged. Three more neighbours (João, Joana, Miguel; users 10–12) and four more groups (Foz do Douro Neighbours, Rua do Heroísmo 220 (private), Gaia Families, Antas Football Friends; groups 4–7) have requests 25–33 shared with those groups: open ones, one accepted and one closed without points (the helper has no card). None of the first four users is in groups 4–7.
+
+## 5. New in Assignment 3: integration with Distill
+
+**Status: proposal.** Not yet in `database/schema.sql`; added there (and to the `DROP`/`TRUNCATE` lists) in the step that builds the first endpoint. All existing tables stay; three get one new column each.
+
+### 5.1 Overview
+
+```mermaid
+erDiagram
+    users ||--o| distill_connections : "connects"
+    users ||--o{ distill_connect_codes : "asks for"
+    requests ||--o| receipt_matches : "is checked by"
+    stores ||--o{ receipt_matches : "bought at"
+    receipt_matches ||--|{ receipt_match_lines : "has"
+    request_items ||--o{ receipt_match_lines : "is covered by"
+    users ||--o{ guest_sessions : "starts"
+    guest_sessions ||--|{ guest_session_requests : "covers"
+    requests ||--o{ guest_session_requests : ""
+```
+
+`api_calls` has no foreign keys on purpose: it must also log calls with an unknown email or an unknown request code.
+
+### 5.2 New columns on existing tables
+
+**requests.updated_at**
+
+| Column | Type | Rules |
+|---|---|---|
+| updated_at | timestamptz | not null, default now(); set again by every status change (in the same atomic `UPDATE` in `RequestRepository`) |
+
+*Why:* 3.3 returns `updatedAt`. Working it out from five other timestamps would be fragile; one column changed in the one place where status changes is simple.
+
+**request_items.receipt_price**
+
+| Column | Type | Rules |
+|---|---|---|
+| receipt_price | numeric(8,2) | null; the item's price from the receipt (sum of its lines' `priceCents`, stored in euros); ≥ 0; check: only set when `outcome` is `bought` or `alternative` |
+
+*Why:* the requester sees each item with its real price (US-36). The item's **outcome** is stored in the existing `outcome` column: a receipt check overwrites it with `bought`, `alternative` or `skipped`, so the rest of the app reads outcomes in one place. The price is also derivable from the lines, but storing it on the item keeps the request page a simple query and makes the "sum of lines" rule checked once, when the match is saved.
+
+**assignments.verified_by**
+
+| Column | Type | Rules |
+|---|---|---|
+| verified_by | text | null; one of `continente_simulation`, `distill_receipt`; check: set exactly when `amount_verified` is true |
+
+*Why:* today `amount_verified = true` is always shown as "confirmed by Continente (simulation)". A receipt check also verifies the amount, but must show "Receipt checked" instead. `PointsService` keeps reading only `amount_verified`, so the points rules do not change. Seed data: the verified seed assignments get `continente_simulation`.
+
+### 5.3 New tables
+
+#### distill_connections
+One row per OndeVai account connected to Distill (use case 1).
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| connection_id | text | not null, unique; random public id sent to Distill, e.g. `con_4e8a9c21` |
+| user_id | integer | not null, unique, **FK → users.id**, on delete cascade |
+| created_at | timestamptz | not null, default now() |
+
+*Why:* `user_id` unique gives "one OndeVai account connects to one Distill account". Connecting again deletes the old row and inserts a new one in one transaction, so the old `connectionId` stops working. Disconnecting (profile or `DELETE`) deletes the row; the history stays in `api_calls`. The public id is separate from `id` so Distill never sees or guesses our row numbers. Distill does not send its own account id, so OndeVai cannot check the other half of "one to one"; Distill does.
+
+#### distill_connect_codes
+One-time codes from the connect page.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| user_id | integer | not null, **FK → users.id**, on delete cascade |
+| code_hash | char(64) | not null, unique; SHA-256 (hex) of the code. The code itself is never stored |
+| expires_at | timestamptz | not null; `created_at` + 5 minutes |
+| used_at | timestamptz | null until exchanged; set once |
+| created_at | timestamptz | not null, default now() |
+
+*Why:* the code works like a password for five minutes, so only its hash is stored: someone who reads the database cannot exchange a live code. A fast hash (SHA-256) is enough because the code is long, random and short-lived, and the lookup must find the row by its hash. Single use and expiry are enforced in one atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now()`.
+
+#### receipt_matches
+The receipt lines Distill matched to one request: one row per request (the current match).
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| request_id | integer | not null, unique, **FK → requests.id** |
+| receipt_reference | text | not null; Distill's id for the receipt, e.g. `rcp_3f2a9c1e5b7d4e8a` |
+| send_id | text | not null; Distill's id for the send, e.g. `snd_5b7d4e8a` |
+| source | text | not null, one of `distill_member`, `distill_guest` |
+| store_id | integer | not null, **FK → stores.id** |
+| store_name_read | text | not null; `storeName` as Distill read it |
+| purchased_at | timestamptz | not null; `purchaseDate` + `purchaseTime` read as Europe/Lisbon time |
+| receipt_total | numeric(8,2) | null; `receiptTotalCents`, for information only; ≥ 0 |
+| total | numeric(8,2) | not null, ≥ 0; `totalCents`, the amount the requester repays (copied to `assignments.amount`) |
+| received_at | timestamptz | not null, default now(); set again when a retry replaces the match |
+| | | **FK (request_id, store_id) → request_stores**: the store must be one of the request's stores (as in `till_transactions`) |
+
+Index: `receipt_matches (receipt_reference)`.
+
+*Why:* `request_id` unique means one current match per request; a retry replaces it (update this row, delete and insert the lines, in one transaction). A receipt that covers several requests gives several rows with the same `receipt_reference` and `send_id`. The rule "the same `receipt_reference` always has the same `send_id`" (`receipt_already_used`) spans rows, so `ReceiptMatchService` checks it inside the transaction, using the index. Only matches that passed every check are stored; a refused send leaves no row.
+
+#### receipt_match_lines
+The receipt lines of a match, each assigned to one request item.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| receipt_match_id | integer | not null, **FK → receipt_matches.id**, on delete cascade |
+| request_item_id | integer | not null, **FK → request_items.id** |
+| line_id | text | not null, **unique**; Distill's `lineId`, e.g. `ln_9c217d4e` |
+| name | text | not null; as printed, e.g. `LEITE MG MIMOSA 1L` |
+| brand | text | null |
+| quantity | numeric(8,3) | not null, > 0 (may be a decimal for `kg`) |
+| unit | text | not null, one of `each`, `kg` |
+| unit_price | numeric(8,2) | not null, ≥ 0 (per unit or per kg) |
+| price | numeric(8,2) | not null, ≥ 0 |
+
+*Why:* `line_id` is unique across **all** requests, so the database itself guarantees "each receipt line, or part of a split line, goes to at most one request" (`line_already_used`). On a retry for the same request, the old lines are deleted first in the same transaction, so they do not block themselves. That the item belongs to the match's request is checked in the service.
+
+#### guest_sessions
+Guest sessions OndeVai asked Distill for (use case 2).
+
+| Column | Type | Rules |
+|---|---|---|
+| id | serial | **PK** |
+| session_id | text | not null, unique; Distill's `sessionId`, e.g. `gs_7d4e5f6a` |
+| helper_id | integer | not null, **FK → users.id** |
+| link_expires_at | timestamptz | not null; `linkExpiresAt` |
+| session_minutes | smallint | not null, > 0; `sessionMinutes` |
+| last_result | text | null; one of `sent`, `expired`, `cancelled`, `not_accepted`; the last `result` on the return page (shown only, never trusted for status) |
+| created_at | timestamptz | not null, default now() |
+
+#### guest_session_requests
+
+| Column | Type | Rules |
+|---|---|---|
+| guest_session_id | integer | **PK (part)**, **FK → guest_sessions.id**, on delete cascade |
+| request_id | integer | **PK (part)**, **FK → requests.id** |
+
+Index: `guest_session_requests (request_id)`.
+
+*Why:* one session can cover several requests (contract 4.1), hence the link table. The sessions give the waiting state (US-35): a request is "waiting for the receipt" while it is *accepted*, has a session and has no `receipt_matches` row. The newest session of a helper is the current one; Distill closes the older ones. `return` parameters are checked against `session_id` and `helper_id`, so a made-up link cannot change anything.
+
+#### api_calls
+A log of every API call, in both directions.
+
+| Column | Type | Rules |
+|---|---|---|
+| id | bigserial | **PK** |
+| direction | text | not null, one of `inbound`, `outbound` |
+| key_label | text | not null; the label of the key used (`distill`, `distill-previous`), or `invalid` when the key was missing or wrong. Never the key |
+| acting_user | text | null; `X-Acting-User` as sent (lower case); null for `POST /connections/exchange` |
+| method | text | not null |
+| path | text | not null; path and query string (no secrets travel in URLs) |
+| status | smallint | not null; the HTTP status, or 0 when an outbound call got no answer |
+| error_code | text | null; the contract's error code when status ≥ 400 |
+| request_code | char(8) | null; the request code when the path has one |
+| duration_ms | integer | null |
+| created_at | timestamptz | not null, default now() |
+
+Indexes: `api_calls (request_code, created_at)`, `api_calls (created_at)`.
+
+*Why:* the contract accepts the risk that a key holder can name any email, on condition that every call is logged with the key and the acting user. The key itself is never stored, nor are bodies (receipt lines, one-time codes). `acting_user` is text, not a foreign key, so calls with unknown emails are logged too. `error_code` and `request_code` let the task page explain a refused receipt after `result=not_accepted`.
+
+### 5.4 Indexes added (besides PKs and unique constraints)
+
+- `receipt_matches (receipt_reference)`: the `receipt_already_used` check
+- `guest_session_requests (request_id)`: the waiting state on a request page
+- `api_calls (request_code, created_at)`: last refusal for a request
+- `api_calls (created_at)`: reading the log

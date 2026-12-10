@@ -1,0 +1,43 @@
+# Contract examples (API contract v1, draft 0.1)
+
+The example files of section 7 of `docs/API_CONTRACT.md`. Both sides test that they send and accept exactly these shapes.
+
+| File | Shows | Taken from |
+|---|---|---|
+| `accepted-requests.json` | Response of 3.1 with two requests | First request: contract 3.1. Second (`PDR7K4MW`): added, because the contract shows one |
+| `receipt-match-member.json` | Body of 3.2, use case 1: bought, alternative, skipped | Contract 3.2, unchanged |
+| `receipt-match-guest.json` | Body of 3.2, use case 2 | Added; matches the request in 4.1 (`FRN8D3LV`, item 210) |
+| `receipt-match-two-lines.json` | One item covered by two receipt lines | Added; request `JNA2P7EF` of 3.1 |
+| `receipt-match-weighed.json` | A line in kg | Added; request `PDR7K4MW` of `accepted-requests.json` |
+| `receipt-match-response.json` | Response 200 of 3.2 | Contract 3.2, unchanged |
+| `request-status.json` | Response of 3.3 | Contract 3.3, unchanged |
+| `guest-session-request.json` | Body of 4.1 with two requests | First request: contract 4.1. Second (`SFA3N6WT`): added |
+| `guest-session-response.json` | Response 201 of 4.1 | Contract 4.1, unchanged |
+| `request-lines-sent.json` | Response of 4.2, `status: "sent"` | Contract 4.2; `match` is the body of `receipt-match-guest.json` |
+| `request-lines-none.json` | Response of 4.2, `status: "none"` | Added; `sessionId` and `sentAt` are `null`, `match` is left out |
+
+## Error files
+
+One file per error code in sections 2, 3 and 4. Only the message of `request_not_accepted` comes from the contract; the other messages are OndeVai's proposal. The HTTP status is not part of the body:
+
+| File | Status | Sent by |
+|---|---|---|
+| `error-invalid_body.json` | 400 | both |
+| `error-items_incomplete.json` | 400 | OndeVai |
+| `error-invalid_key.json` | 401 | both |
+| `error-not_connected.json` | 403 | OndeVai |
+| `error-not_the_helper.json` | 403 | both |
+| `error-request_not_found.json` | 404 | OndeVai |
+| `error-request_not_accepted.json` | 409 | OndeVai |
+| `error-already_matched.json` | 409 | OndeVai |
+| `error-receipt_already_used.json` | 409 | OndeVai |
+| `error-line_already_used.json` | 409 | OndeVai |
+| `error-code_invalid.json` | 422 | OndeVai |
+| `error-store_unknown.json` | 422 | OndeVai |
+| `error-store_not_allowed.json` | 422 | OndeVai |
+| `error-purchased_before_acceptance.json` | 422 | OndeVai |
+| `error-purchase_time_missing.json` | 422 | OndeVai |
+| `error-brand_rule_broken.json` | 422 | OndeVai |
+| `error-reading_limit_reached.json` | 429 | Distill |
+| `error-partner_limit_reached.json` | 429 | Distill |
+| `error-unavailable.json` | 503 | both |

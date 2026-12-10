@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "store_unknown",
+    "message": "OndeVai does not know this store. Check the store name on the receipt."
+  }
+}

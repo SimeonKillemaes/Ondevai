@@ -20,6 +20,12 @@ Read `ARCHITECTURE.md` and `SPEC.md` before every task. They are the source of t
 - Schema changes go in `database/schema.sql` (and seed data in `database/seed.sql`); keep `docs/data-model.md` in sync.
 - Never put secrets in code, prompts, commits or logs. Use `DATABASE_URL` from the environment.
 
+## Integration with Distill (Assignment 3)
+- `docs/API_CONTRACT.md` is shared with my partner (Distill). Read it before every integration task and never change it yourself. If the code needs something the contract does not allow, stop and tell me.
+- Build only what the contract asks; no other Distill features.
+- Partner keys only in environment variables, never in code, prompts, logs, tests or commits.
+- Automated tests never call the real Distill; use `FakeDistillClient`.
+
 ## UI rules
 - Mobile-first, works from 360 px wide up to desktop.
 - Every screen built in a step must also look designed on desktop, not only work: header and footer full width (logo far left, menu far right), content centred at most `--max-width` wide, no large empty half of the screen, forms in a centred card, footer at the bottom. Check each new screen at 360 px and 1280 px wide before the step is done.

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "store_not_allowed",
+    "message": "This store is not one of the stores the requester chose."
+  }
+}

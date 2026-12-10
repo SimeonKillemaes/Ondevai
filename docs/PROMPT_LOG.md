@@ -1566,3 +1566,112 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Demo script: website only (VS Code part removed; profile and phone view added; stack and LLM method in the closing sentence).
 
 ---
+
+## 2026-11-29 11:56 · Claude Code
+
+**Prompt**
+> can you give me a small text here with the explanation of the code, like very short
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-29 11:58 · Claude Code
+
+**Prompt**
+> <pasted_content id="ed92">
+> Open 2 browsers.
+>
+> 1.	Register / Login
+> 2.	Login with Fernanda
+> 3.	Make list with Fernanda: Milk (Mimosa), apples (1kg), Vanilla Yoghurt (Danone)
+> 4.	Edit request
+> 5.	Login With Ines
+> 6.	Choose list Fernanda + buy milk and apples and skip Yoghurt + pay more than 10 euros.
+> 7.	Show points for Ines
+> 8.	Copy group link with Fernanda
+> 9.	Log in with Marta, join group
+> 10.	Find Matosinhos runners
+> 11.	Show phone size
+> </pasted_content id="ed92">
+>
+> I now has this as script because I now what to show but before I want just a small text indeed  about PHP, html... and something about the tests
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-29 11:59 · Claude Code
+
+**Prompt**
+> tests less detailed just like the layors
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-11-29 12:07 · Claude Code
+
+**Prompt**
+> OndeVai is built with plain PHP 8.3 and a PostgreSQL database on Neon. It runs online on Render. The server builds every page as plain HTML, with one stylesheet and only a little JavaScript, so it works on a phone and on a desktop. The code has three layers: controllers handle the page request, services hold the rules, and repositories contain all the database queries. There are three kinds of tests: PHPUnit tests for the rules, Playwright tests that click through the main flows in a browser, and manual checks of every screen.
+>
+> less focus on the layers, more on for example claude.md
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 09:10 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> Read CLAUDE.md, ARCHITECTURE.md, SPEC.md, docs/data-model.md and the new docs/API_CONTRACT.md (the API contract with Distill, draft 0.1, agreed with my partner Maduabuchi). Assignment 3: OndeVai integrates with Distill through REST APIs. Task: step 1, documents only, no code.
+>
+> CLAUDE.md: add integration rules:
+> docs/API_CONTRACT.md is shared with my partner. Read it before every integration task and never change it yourself; if the code needs something the contract doesn't allow, stop and tell me.
+> Build only what the contract asks; no other Distill features.
+> Partner keys only in environment variables, never in code, prompts, logs, tests or commits.
+> Automated tests never call the real Distill; use a fake Distill client.
+> SPEC.md: add a section "New in Assignment 3", with user stories numbered after the last existing one, each with acceptance criteria taken from the contract:
+> connect a Distill account (connect page, sign in if needed, Confirm/Cancel, one-time code, exchange);
+> disconnect (from the OndeVai profile and through DELETE);
+> Distill fetches the helper's accepted requests (3.1);
+> Distill sends a receipt match (3.2), with all checks, errors, the status rules, and points on a passed receipt check;
+> Distill reads the request status (3.3);
+> "Upload receipt" through a guest session (4.1) and the return page with each result value;
+> the waiting state, "Check again" and the lookup by request code (4.2);
+> the requester sees each item with its real price and a "receipt checked" badge;
+> the helper sees the result of the receipt check.
+>
+> Mark the simulated till as a labelled fallback. Remove nothing from earlier assignments.
+>
+> ARCHITECTURE.md: add the API layer:
+> routes under /api/v1 in the same front controller, with JSON responses and one error helper in the contract's shape;
+> partner key check and acting-user resolution;
+> a log of every API call (direction, key label, acting user, method, path, status; never the key itself);
+> an outbound DistillClient interface with HttpDistillClient and FakeDistillClient;
+> money converted between cents and the database at the boundary;
+> receipt purchase date and time handled as Europe/Lisbon local time.
+> docs/data-model.md: propose the new tables and columns for connections, one-time connect codes (stored as a hash, single use, expiry), receipt matches and their lines (with line IDs unique across requests), guest sessions, and the API call log, plus where a request item stores its outcome and price from the receipt. Explain each change. Keep all existing tables.
+> docs/contract-examples/: create the example JSON files listed in section 7 of the contract, matching the contract's examples exactly, plus one error file per error code. I will send them to Distill to compare.
+> docs/integration-open-items.md: for my partner, list:
+> our Render base URL;
+> the exact path of the helper's task page (for returnUrl) and of the connect page (/connect/distill);
+> the store names in our store table;
+> a real example response of 3.1 based on our seed data.
+>
+> Show me the diff and wait for my approval before saving. If anything in the contract is unclear or clashes with our current code, tell me.
+> </pasted_content id="7975">
+
+**Result:** Assignment 3 step 1 proposed as a diff (docs only): integration rules, US-29–37, API layer, data-model §5, contract examples, open items; listed 7 clashes and the unclear points of contract draft 0.1.
+
+---
+
+## 2026-12-10 09:22 · Claude Code
+
+**Prompt**
+> go, when you change the contract, always  clearly say it to me
+
+**Result:** Step 1 saved after approval: CLAUDE.md, SPEC.md §7, ARCHITECTURE.md §8, data-model.md §5, docs/contract-examples/ (30 JSON + README), docs/integration-open-items.md. API_CONTRACT.md not changed.
+
+---
