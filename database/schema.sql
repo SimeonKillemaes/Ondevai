@@ -2,7 +2,7 @@
 -- Re-runnable: drops all tables and creates them again (all data is lost).
 -- Run with: php bin/db.php reset
 
-DROP TABLE IF EXISTS points_ledger, ratings, till_transactions, assignments,
+DROP TABLE IF EXISTS api_calls, distill_connections, points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores CASCADE;
 
@@ -154,7 +154,35 @@ CREATE TABLE points_ledger (
     )
 );
 
+-- Assignment 3 (integration with Distill, docs/data-model.md §5) --------------------------
+
+-- One row per OndeVai account connected to Distill; connecting again replaces the row
+CREATE TABLE distill_connections (
+    id            serial PRIMARY KEY,
+    connection_id text NOT NULL UNIQUE,          -- random public id sent to Distill, e.g. con_4e8a9c21
+    user_id       integer NOT NULL UNIQUE REFERENCES users (id) ON DELETE CASCADE,
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- Log of every API call, in both directions. Never the partner key, never bodies.
+-- No foreign keys on purpose: calls with an unknown email or request code are logged too.
+CREATE TABLE api_calls (
+    id           bigserial PRIMARY KEY,
+    direction    text NOT NULL CHECK (direction IN ('inbound', 'outbound')),
+    key_label    text NOT NULL,                  -- 'distill', 'distill-previous' or 'invalid'
+    acting_user  text,                           -- X-Acting-User as sent (lower case)
+    method       text NOT NULL,
+    path         text NOT NULL,                  -- path and query string
+    status       smallint NOT NULL,              -- 0 when an outbound call got no answer
+    error_code   text,                           -- the contract's error code when status >= 400
+    request_code char(8),
+    duration_ms  integer,
+    created_at   timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE INDEX requests_status_deadline ON requests (status, deadline);
 CREATE INDEX request_stores_store ON request_stores (store_id);
 CREATE INDEX group_members_user ON group_members (user_id);
 CREATE INDEX points_ledger_user_created ON points_ledger (user_id, created_at);
+CREATE INDEX api_calls_request_created ON api_calls (request_code, created_at);
+CREATE INDEX api_calls_created ON api_calls (created_at);

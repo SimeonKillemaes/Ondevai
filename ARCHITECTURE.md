@@ -76,6 +76,8 @@ OndeVai/
 │   └── js/app.js
 ├── src/
 │   ├── Core/             Router, Database (PDO), Session, Csrf, View, helpers
+│   ├── Api/              API foundation (Assignment 3): ApiKernel, ApiError, ApiResponse,
+│   │                     PartnerAuth, ActingUser, JsonBody, ApiCallLog, routes.php (API routes)
 │   ├── Controllers/
 │   │   └── Api/          JSON endpoints for Distill (Assignment 3)
 │   ├── Services/         also DistillClient, HttpDistillClient, FakeDistillClient
@@ -135,13 +137,16 @@ Assignment 3: in local development and in all automated tests Distill is replace
 The contract with Distill is `docs/API_CONTRACT.md`. This section says how OndeVai implements its side.
 
 ### Routes and responses
-- All API routes start with `/api/v1` and are registered in `src/routes.php`, next to the web routes, and served by the same front controller `public/index.php`.
+- All API routes start with `/api/v1`. They are registered in their own file `src/Api/routes.php` (not in `src/routes.php`) and served by the same front controller `public/index.php`, which sends every path under `/api/` to `ApiKernel` before a session is started.
 - The `Router` gets `put()` and `delete()` next to `get()` and `post()`, and a `{connectionId}` part that matches ids such as `con_4e8a9c21`.
 - For paths under `/api/` the front controller does not start a session and does not check CSRF: the caller is a server, identified by its partner key, and sends no cookies.
 - Every answer is JSON (`Content-Type: application/json; charset=utf-8`), UTF-8, field names in camelCase. 204 has no body.
+- The error codes are defined once, in the enum `ApiError` (spelled as in the contract, each with its status and default message).
 - One helper writes every error, in the contract's shape:
-  `ApiResponse::error(int $status, string $code, string $message)` → `{"error": {"code": "…", "message": "…"}}`.
-  It is also used for the API's own errors (404 `not_found`, 405 `method_not_allowed`, 500 `internal_error`), so a partner never sees an HTML page.
+  `ApiResponse::error(ApiError $error, ?string $message = null)` → `{"error": {"code": "…", "message": "…"}}`.
+  It is also used for the API's own errors (404 `not_found`, 405 `method_not_allowed`), so a partner never sees an HTML page.
+- An uncaught exception answers 503 `unavailable` when the database is unreachable (Distill retries), otherwise 500 `internal_error`; always a neutral message, never a stack trace, and logged (type and place only).
+- `GET /api/v1/ping` is ours only, **not part of the contract**: it lets both sides check the partner key and wake Render. Remove it before the final submission.
 - A body that is not valid JSON, or not an object, is answered with 400 `invalid_body`.
 
 ### Partner key and acting user

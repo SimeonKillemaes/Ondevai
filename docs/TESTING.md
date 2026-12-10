@@ -15,6 +15,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 | Manual checks | this file, below | 109 | Flow 1: 14 · Flow 2: 19 · Flow 3: 23 · Flow 4: 16 · Flow 5: 25 · Step 10: 12. All "As expected" (18–20/11/2026) |
 
 - `vendor/bin/phpunit` runs Unit, Integration and HTTP together (578 tests); the external test is excluded in `phpunit.xml`.
+- Integration step 2 (API foundation, 10/12/2026): Unit 325 and HTTP 131 tests, all pass. New: `tests/Unit/Api/` (partner key, JSON body, every contract error code against `docs/contract-examples/error-*.json`) and `tests/Http/ApiFoundationTest.php` (its own test server on port **8013**).
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
@@ -264,3 +265,18 @@ Start with fresh demo data: `php bin/db.php reset`.
 | 10.11 | Open a group page (e.g. "My building" as Fernanda, "Leça da Palmeira Parents" as Rui) | "Leave group" at the top right next to the title; "Open requests" and "Members" as two cards side by side (stacked on a phone); an empty group shows a small "No open requests" inside the card | As expected | 18/11/2026 |
 | 10.12 | As Inês, open delivery RUI9P5XC, mark all three items "Skipped" and save | No payment form; instead "Every item is skipped…" and the button "Close: nothing was available". After pressing it: "Request closed: nothing was available"; as Rui, the request shows "Inês went to the store, but none of the items were available" and every item labelled Skipped under "What Inês looked for" | As expected | 20/11/2026 |
 
+### Integration step 2 – API foundation (Assignment 3)
+
+First `php bin/db.php reset` (the dev branch needs the new tables `api_calls` and `distill_connections`). Put a made-up local key in `.env` (`ONDEVAI_INBOUND_KEY=local-test-key`), start the app (`php -S localhost:8000 -t public`) and run these in Git Bash with `KEY=local-test-key`.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A2.1 | `curl -i localhost:8000/api/v1/ping` (no key) | `401`, `Content-Type: application/json; charset=utf-8`, body `{"error":{"code":"invalid_key","message":"The partner key is missing or wrong."}}`, no `Set-Cookie` | | |
+| A2.2 | `curl -i -H "Authorization: Bearer wrong" localhost:8000/api/v1/ping` | `401 invalid_key`; the key is not in the answer | | |
+| A2.3 | `curl -i -H "Authorization: Bearer $KEY" -H "X-Acting-User: Ines@Example.com" localhost:8000/api/v1/ping` | `200`, `{"status":"ok","actingUser":"ines@example.com"}` | | |
+| A2.4 | Same as A2.3 with `X-Acting-User: nobody@example.com`, and once without the header | `200`, `"actingUser":null` both times | | |
+| A2.5 | `curl -i -H "Authorization: Bearer $KEY" localhost:8000/api/v1/nope` and `curl -i -X POST -H "Authorization: Bearer $KEY" localhost:8000/api/v1/ping` | `404 not_found`, then `405 method_not_allowed`, both in the contract's error shape | | |
+| A2.6 | In the Neon SQL editor (dev branch): `SELECT * FROM api_calls ORDER BY id DESC LIMIT 6;` | One row per call above: `inbound`, key label `distill` or `invalid`, acting user, method, path, status, error code, duration. No key anywhere | | |
+| A2.7 | Overlap: add `ONDEVAI_INBOUND_KEY_PREVIOUS=old-key` to `.env`, restart, call ping with `Bearer old-key`; then remove the line, restart, call again | First `200` with key label `distill-previous` in the log; then `401` | | |
+| A2.8 | Web pages still work: log in as Inês, open Dashboard and My deliveries | As before; the session cookie is still set on web pages | | |
+| A2.9 | After the deploy: set `ONDEVAI_INBOUND_KEY` on Render, then call ping on `https://ondevai.onrender.com/api/v1/ping` with the key | `200` (this also checks that Apache passes the `Authorization` header to PHP) | | |

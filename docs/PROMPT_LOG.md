@@ -1684,3 +1684,142 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Answered all open questions with the simplest option; API_CONTRACT.md changed to draft 0.2 (changelog in its section 9); SPEC, ARCHITECTURE, data-model, contract examples (+4 error files) and open items aligned.
 
 ---
+
+## 2026-12-10 09:35 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> Read CLAUDE.md, ARCHITECTURE.md, docs/data-model.md and docs/API_CONTRACT.md (renewed; read it again in full). Task: step 2 of the integration, the API foundation. No integration endpoints from the contract yet, except one test route.
+>
+> Routing:
+> All paths under /api/v1 go through the existing front controller to a separate API part (for example src/Api/).
+> API routes never use sessions, cookies, CSRF or HTML layouts, and always answer JSON (UTF-8).
+> An unknown /api/v1 path answers 404 in the contract's error shape.
+> Errors:
+> One helper that produces {"error": {"code", "message"}} with the right status code.
+> The codes are defined once (for example as constants or an enum), exactly as spelled in the contract.
+> Uncaught exceptions in the API answer 503 unavailable with a neutral message, never a stack trace, and are logged.
+> Partner key check:
+> Read the inbound key from an environment variable (name as agreed in the contract, or propose one and tell me).
+> Accept a second, optional key variable so a key can be replaced with an overlap, as the contract describes.
+> Compare keys with hash_equals.
+> Missing or wrong key: 401 invalid_key. Never log or echo the key.
+> Acting user:
+> Read X-Acting-User and resolve it to an OndeVai user (case-insensitive email).
+> Make it available to later endpoints, together with whether that user has a Distill connection (the connection tables come from step 1's data model).
+> Do not decide not_connected or not_the_helper here yet. Each endpoint applies its own rule in later steps.
+> Call log:
+> Log every API call, inbound now and outbound later: direction, key label (never the key), acting user, method, path, status and duration.
+> Use the table from docs/data-model.md, and add it to database/schema.sql if step 1 hasn't yet.
+> Request body handling: parse JSON safely. Invalid JSON, a wrong content type or a body that's too large gives 400 invalid_body.
+> Test route:
+> Add GET /api/v1/ping, which needs a valid key and answers {"status": "ok", "actingUser": <email or null>}.
+> Mark it as ours only, not part of the contract, and tell me whether to keep or remove it before the deploy.
+> Tests:
+> PHPUnit tests for: no key, wrong key, the old and new key during an overlap, an unknown path, invalid JSON, an unknown acting user, a known acting user, and that a log row is written without the key.
+> Tests that every error code in the contract can be produced in the right shape. Compare against the error-*.json files in docs/contract-examples/.
+> Update .env.example with the new variable names (no values), and add the manual checks for this step to docs/TESTING.md.
+>
+> First give me your plan (files and what each does) and wait for my "go".
+> </pasted_content id="7975">
+>
+> Will the tests take a lot of time, because I don't have much time, so  do only the priority tests
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 09:37 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Integration step 2 (API foundation): src/Api (kernel, ApiError enum, ApiResponse, PartnerAuth with key overlap, ActingUser, JsonBody, call log), GET /api/v1/ping (ours only), api_calls + distill_connections in schema; 46 new tests; Unit 325 and HTTP 131 pass.
+
+---
+
+## 2026-12-10 09:51 · Claude Code
+
+**Prompt**
+> Production database: don't reset main, because that wipes live data. Instead, run only the two CREATE TABLE statements and the two api_calls indexes from schema.sql in the Neon SQL editor.
+> Render: set ONDEVAI_INBOUND_KEY before you deploy. Check A2.9 confirms that Apache passes the Authorization header to PHP. I handled the usual cases, but it can only be checked on Render.
+>
+> help me with this
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 09:54 · Claude Code
+
+**Prompt**
+> 1 is done, explain now 2
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 09:55 · Claude Code
+
+**Prompt**
+> wtf is git bash
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:03 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> $KEY = Read-Host "Key" -MaskInput    # paste the key; it shows as ***
+> >> 
+> >> curl.exe -i -H "Authorization: Bearer $KEY" -H "X-Acting-User: ines@example.com" https://ondevai.onrender.com/api/v1/ping
+> >> 
+> >> curl.exe -i https://ondevai.onrender.com/api/v1/ping
+> Key -MaskInput:
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:09 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -H "Authorization: Bearer $KEY" -H "X-Acting-User: ines@example.com" https://ondevai.onrender.com/api/v1/ping
+> HTTP/1.1 400 Bad Request
+> Date: Thu, 10 Dec 2026 10:09:12 GMT
+> Content-Length: 0
+> Connection: keep-alive
+> CF-RAY: a67b73e5ab874895-LIS
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:09 · Claude Code
+
+**Prompt**
+> it is 1 if I paste it
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:11 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

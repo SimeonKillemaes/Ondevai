@@ -208,7 +208,7 @@ Users, groups and requests as described in `SPEC.md` §5, so every screen has co
 
 ## 5. New in Assignment 3: integration with Distill
 
-**Status: proposal.** Not yet in `database/schema.sql`; added there (and to the `DROP`/`TRUNCATE` lists) in the step that builds the first endpoint. All existing tables stay; three get one new column each.
+**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation). The other tables and the three new columns are still a proposal; each is added in the step that first needs it. All existing tables stay.
 
 ### 5.1 Overview
 

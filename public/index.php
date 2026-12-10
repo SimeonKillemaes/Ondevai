@@ -7,6 +7,12 @@ declare(strict_types=1);
  * It loads the configuration, starts the session, registers the routes and dispatches the request.
  */
 
+use OndeVai\Api\ActingUser;
+use OndeVai\Api\ActingUserResolver;
+use OndeVai\Api\ApiCallLog;
+use OndeVai\Api\ApiKernel;
+use OndeVai\Api\JsonBody;
+use OndeVai\Api\PartnerAuth;
 use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\BringAlongController;
 use OndeVai\Controllers\DashboardController;
@@ -22,9 +28,11 @@ use OndeVai\Core\Router;
 use OndeVai\Core\Session;
 use OndeVai\Core\SystemClock;
 use OndeVai\Core\View;
+use OndeVai\Repositories\ApiCallRepository;
 use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\PointsRepository;
+use OndeVai\Repositories\ConnectionRepository;
 use OndeVai\Repositories\RatingRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
@@ -50,8 +58,6 @@ ini_set('display_errors', $isLocal ? '1' : '0'); // visitors never see PHP error
 ini_set('log_errors', '1');                      // always logged instead (on Render: the Logs tab)
 error_reporting(E_ALL);
 date_default_timezone_set('Europe/Lisbon');      // PHP's own date functions use Portuguese time too
-
-Session::start(secureCookie: $appEnv === 'production');
 
 function renderError(int $status, string $message): void
 {
@@ -149,7 +155,40 @@ function groupController(): GroupController
     return new GroupController(new GroupService($db, new GroupRepository($db), new RequestRepository($db), new SystemClock()));
 }
 
-// --- Routes (src/routes.php) ---
+function apiKernel(): ApiKernel
+{
+    $kernel = new ApiKernel(
+        PartnerAuth::fromEnvironment(),
+        function (?string $header): ActingUser {
+            $db = Database::connection();
+
+            return (new ActingUserResolver(new UserRepository($db), new ConnectionRepository($db)))->resolve($header);
+        },
+        new ApiCallLog(fn () => new ApiCallRepository(Database::connection())),
+        fn () => Database::isReachable(),
+    );
+    (require __DIR__ . '/../src/Api/routes.php')($kernel);
+
+    return $kernel;
+}
+
+// --- API (src/Api/): every path under /api/ answers JSON, without session, cookies or CSRF ---
+
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if ($requestPath === '/api' || str_starts_with($requestPath, '/api/')) {
+    apiKernel()->handle(
+        $_SERVER['REQUEST_METHOD'] ?? 'GET',
+        $_SERVER['REQUEST_URI'] ?? '/',
+        ApiKernel::headersFrom($_SERVER, function_exists('getallheaders') ? getallheaders() : []),
+        fn () => JsonBody::readInput(),
+    )->send();
+
+    return;
+}
+
+// --- Web pages: session first, then the routes (src/routes.php) ---
+
+Session::start(secureCookie: $appEnv === 'production');
 
 $router = new Router();
 (require __DIR__ . '/../src/routes.php')($router);
