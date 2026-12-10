@@ -141,13 +141,13 @@ The contract with Distill is `docs/API_CONTRACT.md`. This section says how OndeV
 - Every answer is JSON (`Content-Type: application/json; charset=utf-8`), UTF-8, field names in camelCase. 204 has no body.
 - One helper writes every error, in the contract's shape:
   `ApiResponse::error(int $status, string $code, string $message)` → `{"error": {"code": "…", "message": "…"}}`.
-  It is also used for the API's own 404/405/500, so a partner never sees an HTML page.
+  It is also used for the API's own errors (404 `not_found`, 405 `method_not_allowed`, 500 `internal_error`), so a partner never sees an HTML page.
 - A body that is not valid JSON, or not an object, is answered with 400 `invalid_body`.
 
 ### Partner key and acting user
 - `PartnerAuth` reads `Authorization: Bearer <key>` and compares it with `ONDEVAI_INBOUND_KEY` using `hash_equals()` (constant time). During a key change `ONDEVAI_INBOUND_KEY_PREVIOUS` is accepted too. A missing or wrong key gives 401 `invalid_key`.
 - Each accepted key has a **label** (`distill`, or `distill-previous` during a key change). The label is what gets logged, never the key.
-- `X-Acting-User` is trimmed, lower-cased and looked up in `users.email`. An unknown email is treated like a user without access (403 `not_connected` or `not_the_helper`), so the answer does not reveal which emails have an account.
+- `X-Acting-User` is trimmed, lower-cased and looked up in `users.email`. Missing where it is required: 400 `invalid_body`. An unknown email is treated like a user without access (403 `not_connected` or `not_the_helper`), so the answer does not reveal which emails have an account.
 - Use case 1 (3.1, 3.3, and 3.2 with `source` `distill_member`): the acting user must also have a row in `distill_connections`, otherwise 403 `not_connected`.
 - Every API action then checks authorization itself, as web controllers do: only the accepted helper of a request may read it or send lines for it.
 

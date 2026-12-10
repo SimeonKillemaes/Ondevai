@@ -110,7 +110,7 @@ Rules checked in `RequestService` (not possible as a simple SQL constraint): at 
 | rule | text | not null, default `other_brand_ok`; one of `other_brand_ok`, `only_this_brand`; check: `only_this_brand` only when a brand is set |
 | outcome | text | not null, default `pending`; one of `pending`, `bought`, `alternative`, `skipped` |
 
-Rule checked in the service: `alternative` (other brand taken) is only allowed when a brand is set and `rule = other_brand_ok`. *(Assignment 3: this stays the rule for the in-app checklist. For a receipt check only `rule = other_brand_ok` is required, as in the contract's example, where an item without a brand is `alternative`. See section 5.)*
+Rule checked in the service: `alternative` (other brand taken) is only allowed when a brand is set and `rule = other_brand_ok`. *(Assignment 3: this stays the rule for the in-app checklist. For a receipt check only `rule = other_brand_ok` is required (contract 3.2), so an item without a brand may be `alternative`. See section 5.)*
 
 ### request_stores
 

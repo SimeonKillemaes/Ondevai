@@ -1,5 +1,5 @@
 {
-  "returnUrl": "https://ondevai.onrender.com/helper/requests/FRN8D3LV",
+  "returnUrl": "https://ondevai.onrender.com/deliveries/8",
   "requests": [
     {
       "code": "FRN8D3LV",
@@ -7,7 +7,7 @@
       "acceptedAt": "2026-12-12T16:40:00+00:00",
       "allowedStores": [
         {
-          "id": 7,
+          "id": 1,
           "name": "Continente Matosinhos"
         }
       ],
@@ -28,7 +28,7 @@
       "acceptedAt": "2026-12-12T16:55:00+00:00",
       "allowedStores": [
         {
-          "id": 7,
+          "id": 1,
           "name": "Continente Matosinhos"
         }
       ],

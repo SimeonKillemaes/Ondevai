@@ -1,6 +1,6 @@
 # OndeVai × Distill: open items from OndeVai
 
-For Maduabuchi (Distill). Answers to the OndeVai items in section 8 of `API_CONTRACT.md` (draft 0.1). Nothing here changes the contract.
+For Maduabuchi (Distill). Answers to the OndeVai items in section 8 of `API_CONTRACT.md`. The contract changes these answers need are in draft 0.2 (section 9 of the contract).
 
 ## 1. Base URL
 
@@ -26,12 +26,11 @@ https://ondevai.onrender.com/deliveries/{id}
 ```
 
 - `{id}` is OndeVai's numeric request id, not the request code. Example: `https://ondevai.onrender.com/deliveries/32` for request `JNA2P7EF`.
-- The example in contract 4.1 (`/helper/requests/FRN8D3LV`) is not a real OndeVai page. It is on the agreed origin, so your origin check works the same.
 - Our `returnUrl` has no query string of its own. Please add `?sessionId=…&result=…` to it.
 
 ## 3. Store names in OndeVai's store table
 
-`storeName` from the receipt is compared with these names. Our proposal: equal when they are the same after ignoring capitals, accents and extra spaces (so `CONTINENTE BOM DIA FOZ` matches `Continente Bom Dia Foz`).
+`storeName` from the receipt is compared with these names: equal when they are the same after ignoring capitals, accents, extra spaces and any part in brackets (contract 3.2). So `CONTINENTE BOM DIA FOZ` matches `Continente Bom Dia Foz`, and `CONTINENTE GAIA JARDIM` matches `Continente Gaia Jardim (Arrábida)`.
 
 | id | name |
 |---|---|
@@ -44,8 +43,7 @@ https://ondevai.onrender.com/deliveries/{id}
 | 7 | Continente Bom Dia Foz |
 | 8 | Continente Bom Dia Campo 24 de Agosto |
 
-- Ids 2, 3 and 6 contain words a receipt probably does not print. Could you tell us how these stores' names appear on a real receipt, as Distill reads them?
-- The contract examples use id 3 for "Continente Bom Dia Foz" and id 7 for "Continente Matosinhos". In our table those are id 7 and id 1. The examples are only examples, but for tests against our demo data please use the ids above.
+- Store 2 ("Porto Mota Pinto") may be printed differently on a receipt. Could you tell us how each store's name appears on a real receipt, as Distill reads it?
 
 ## 4. Real example of 3.1 from our demo data
 
@@ -107,6 +105,6 @@ X-Acting-User: pedro@example.com
 ```
 
 Notes:
-- The contract's examples use the code `JNA2P7EF` and item ids 101–103 too, but with other products. The products above are the real ones.
+- The contract's examples also use the code `JNA2P7EF` and item ids 101–103, but with other products; those examples are illustrative. The products above are the real ones.
 - OndeVai stores one name field per user; `requesterFirstName` is its first word.
 - Any other demo user, for example `ana@example.com`, gets `{ "requests": [] }` (after connecting).

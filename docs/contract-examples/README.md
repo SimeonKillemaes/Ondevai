@@ -1,6 +1,6 @@
-# Contract examples (API contract v1, draft 0.1)
+# Contract examples (API contract v1, draft 0.2)
 
-The example files of section 7 of `docs/API_CONTRACT.md`. Both sides test that they send and accept exactly these shapes.
+The example files of section 7 of `docs/API_CONTRACT.md`. Both sides test that they send and accept exactly these shapes. Store ids and names are OndeVai's real ones; codes, items and emails are illustrative (contract, section 1).
 
 | File | Shows | Taken from |
 |---|---|---|
@@ -18,7 +18,7 @@ The example files of section 7 of `docs/API_CONTRACT.md`. Both sides test that t
 
 ## Error files
 
-One file per error code in sections 2, 3 and 4. Only the message of `request_not_accepted` comes from the contract; the other messages are OndeVai's proposal. The HTTP status is not part of the body:
+One file per error code in sections 1 to 4. Only the message of `request_not_accepted` comes from the contract; the other messages are OndeVai's proposal. The HTTP status is not part of the body:
 
 | File | Status | Sent by |
 |---|---|---|
@@ -28,11 +28,14 @@ One file per error code in sections 2, 3 and 4. Only the message of `request_not
 | `error-not_connected.json` | 403 | OndeVai |
 | `error-not_the_helper.json` | 403 | both |
 | `error-request_not_found.json` | 404 | OndeVai |
+| `error-not_found.json` | 404 | both |
+| `error-method_not_allowed.json` | 405 | both |
 | `error-request_not_accepted.json` | 409 | OndeVai |
 | `error-already_matched.json` | 409 | OndeVai |
 | `error-receipt_already_used.json` | 409 | OndeVai |
 | `error-line_already_used.json` | 409 | OndeVai |
 | `error-code_invalid.json` | 422 | OndeVai |
+| `error-nothing_bought.json` | 422 | OndeVai |
 | `error-store_unknown.json` | 422 | OndeVai |
 | `error-store_not_allowed.json` | 422 | OndeVai |
 | `error-purchased_before_acceptance.json` | 422 | OndeVai |
@@ -40,4 +43,5 @@ One file per error code in sections 2, 3 and 4. Only the message of `request_not
 | `error-brand_rule_broken.json` | 422 | OndeVai |
 | `error-reading_limit_reached.json` | 429 | Distill |
 | `error-partner_limit_reached.json` | 429 | Distill |
+| `error-internal_error.json` | 500 | both |
 | `error-unavailable.json` | 503 | both |

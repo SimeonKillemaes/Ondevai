@@ -1675,3 +1675,12 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** Step 1 saved after approval: CLAUDE.md, SPEC.md §7, ARCHITECTURE.md §8, data-model.md §5, docs/contract-examples/ (30 JSON + README), docs/integration-open-items.md. API_CONTRACT.md not changed.
 
 ---
+
+## 2026-12-10 09:28 · Claude Code
+
+**Prompt**
+> every question you had, answer it by what you think is the best and simpelst and change contract if needed
+
+**Result:** Answered all open questions with the simplest option; API_CONTRACT.md changed to draft 0.2 (changelog in its section 9); SPEC, ARCHITECTURE, data-model, contract examples (+4 error files) and open items aligned.
+
+---

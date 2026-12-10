@@ -179,7 +179,7 @@ As a helper who uses Distill, I want to connect my Distill account to my OndeVai
 **US-30 Disconnect Distill** *(new in Assignment 3)*
 As a helper, I want to disconnect Distill so that it can no longer act for me.
 - From the OndeVai profile: a **Disconnect** button (`.button--danger`, POST with CSRF) removes the connection.
-- From Distill: `DELETE /api/v1/connections/{connectionId}` with the partner key answers 204 and removes the connection.
+- From Distill: `DELETE /api/v1/connections/{connectionId}` with only the partner key answers 204 and removes the connection. An unknown or already removed connection also gets 204, so Distill can safely repeat the call.
 - After a disconnect, 3.1, 3.2 with `source` `distill_member`, and 3.3 answer 403 `not_connected` for that user.
 
 ### Calls from Distill (use case 1)
@@ -189,13 +189,14 @@ As a helper using Distill, I want Distill to know which requests I have accepted
 - Returns every request in status *accepted* whose accepted helper is the acting user, each with: `code`, `status`, `requesterFirstName`, `acceptedAt`, `deadline`, `allowedStores` (`id`, `name`) and `items` (`itemId`, `position`, `product`, `brand`, `rule`, `quantity`) in list order.
 - No other data about the requester: no address, email or surname.
 - No accepted requests: 200 with `{"requests": []}`.
+- `status` missing or not `accepted`: 400 `invalid_body`.
 - The acting user has no connection: 403 `not_connected`.
-- Errors: 401 `invalid_key` · 403 `not_connected` · 503 `unavailable`.
+- Errors: 400 `invalid_body` · 401 `invalid_key` · 403 `not_connected` · 503 `unavailable`.
 
 **US-32 Distill sends a receipt match** *(new in Assignment 3, contract 3.2)*
 As a helper, I want the lines from my receipt to be checked by OndeVai so that the requester repays the real amount and I can earn points.
 - `PUT /api/v1/requests/{code}/receipt-match` with the partner key, `X-Acting-User` and the body of contract 3.2. Used in both use cases (`source` `distill_member` or `distill_guest`).
-- Checks, in this order; the first one that fails gives the answer and nothing is stored:
+- Checks, in this order (the order of the contract's error table); the first one that fails gives the answer and nothing is stored:
   1. Partner key: 401 `invalid_key`.
   2. Body: every field present with the right type; `outcome` is `bought`, `alternative` or `skipped`; `bought` and `alternative` have at least one line, `skipped` has none; `unit` is `each` or `kg`; `totalCents` is the sum of every `priceCents`. Otherwise 400 `invalid_body`.
   3. `source` `distill_member` and the acting user has no connection: 403 `not_connected`.
@@ -203,27 +204,30 @@ As a helper, I want the lines from my receipt to be checked by OndeVai so that t
   5. The acting user is not the accepted helper: 403 `not_the_helper`.
   6. Status and repeats (see below): 409 `request_not_accepted`, `already_matched` or `receipt_already_used`.
   7. Every item of the request appears exactly once, and no other item: 400 `items_incomplete`.
-  8. `alternative` on an `only_this_brand` item: 422 `brand_rule_broken`.
-  9. A `lineId` already assigned to another request: 409 `line_already_used`.
-  10. `purchaseDate` or `purchaseTime` is null: 422 `purchase_time_missing`.
-  11. `storeName` is null or matches no OndeVai store: 422 `store_unknown`. The store is not one of the request's stores: 422 `store_not_allowed`.
-  12. The purchase, read as Europe/Lisbon local time, is before `acceptedAt`: 422 `purchased_before_acceptance`.
+  8. Every item is skipped, or `totalCents` is 0: 422 `nothing_bought`. The helper closes the request as "nothing available" (US-10) instead.
+  9. `alternative` on an `only_this_brand` item: 422 `brand_rule_broken`. `alternative` on an item without a brand is allowed.
+  10. A `lineId` already assigned to another request: 409 `line_already_used`.
+  11. `purchaseDate` or `purchaseTime` is null: 422 `purchase_time_missing`.
+  12. `storeName` is null or matches no OndeVai store: 422 `store_unknown`. Names match when they are the same after ignoring capitals, accents, extra spaces and any part in brackets. The store is not one of the request's stores: 422 `store_not_allowed`.
+  13. The purchase, read as Europe/Lisbon local time, is in an earlier minute than `acceptedAt`: 422 `purchased_before_acceptance`. The same minute is allowed (a receipt has no seconds).
 - **Status rules:**
   - Request *accepted* and the receipt is new: the match is stored and the request becomes *bought*.
   - Same `code`, `receiptReference` and `sendId` again: a retry. While *accepted* it is handled as the first send; while *bought* it replaces the earlier match (lines, outcomes, prices, amount). Both answer 200.
-  - Request *bought* with a different `receiptReference`: 409 `already_matched`.
+  - Request *bought* with a different `receiptReference`, or without a receipt (payment reported with the simulated till, US-12): 409 `already_matched`.
+  - A corrected resend in a guest session keeps the same `sendId`, so a request already accepted from the first send is replaced with the corrected data.
   - This `receiptReference` was used before with a different `sendId` (on any request): 409 `receipt_already_used`.
   - Request *open*, *delivered*, *closed*, *expired* or *cancelled*: 409 `request_not_accepted`.
 - On success: each item gets its outcome and its price (the sum of its lines); the amount to repay becomes `totalCents`; the amount counts as verified ("receipt checked"). Answer 200 with `code`, `status` `bought`, `amountCents`, `amountVerified` `true` and `receivedAt`.
 - **Points:** a passed receipt check counts as a verified amount for US-17. The other rules stay: at least €10, the pair and weekly caps, credited when the request closes.
 - A send that fails any check changes nothing: no lines, no status change, no points.
 - `receiptTotalCents` is stored for information only and is not compared with `totalCents`.
-- Errors not listed above: 503 `unavailable` when OndeVai cannot take the call (for example, the database is unreachable).
+- Errors not listed above: 503 `unavailable` when OndeVai cannot take the call (for example, the database is unreachable); 500 `internal_error` for an unexpected error.
+- On every API endpoint: a missing `X-Acting-User` where it is required gives 400 `invalid_body`; an unknown path 404 `not_found`; a wrong method 405 `method_not_allowed`.
 
 **US-33 Distill reads the request status** *(new in Assignment 3, contract 3.3)*
 As a helper using Distill, I want to see in Distill what happened to a request I sent lines for.
 - `GET /api/v1/requests/{code}` with the partner key and `X-Acting-User` (the connected helper).
-- Answer 200 with `code`, `status` (`open`, `accepted`, `bought`, `delivered`, `closed`, `expired` or `cancelled`), `requesterFirstName`, `amountCents`, `repaid` (true once the requester confirmed "paid and received") and `updatedAt` (the last status change).
+- Answer 200 with `code`, `status` (`open`, `accepted`, `bought`, `delivered`, `closed`, `expired` or `cancelled`), `requesterFirstName`, `amountCents` (`null` until bought), `repaid` (true once the requester confirmed "paid and received") and `updatedAt` (the last status change).
 - Errors: 401 `invalid_key` · 403 `not_connected` · 403 `not_the_helper` · 404 `request_not_found` · 503 `unavailable`.
 
 ### Upload receipt as a guest (use case 2)
