@@ -17,7 +17,8 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 - `vendor/bin/phpunit` runs Unit, Integration and HTTP together (578 tests); the external test is excluded in `phpunit.xml`.
 - Integration step 2 (API foundation, 10/12/2026): Unit 325 and HTTP 131 tests, all pass. New: `tests/Unit/Api/` (partner key, JSON body, every contract error code against `docs/contract-examples/error-*.json`) and `tests/Http/ApiFoundationTest.php` (its own test server on port **8013**).
 - Integration step 3 (connecting accounts, 10/12/2026): Unit 345, Integration 177 and HTTP 149 tests, all pass, plus `tests/e2e/connect.spec.ts` (desktop and phone). New: `ConnectRulesTest`, `ConnectionServiceTest`, `tests/Http/ConnectFlowTest.php` (own test server on port **8014**). The Playwright test never reaches Distill: it reads OndeVai's redirect without following it.
-- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
+- Integration step 4 (3.1 and 3.3, 10/12/2026): new `MoneyTest`, `tests/Unit/Api/ApiKernelTest.php` (500 without details, 503 when the database is down), `tests/Integration/RequestUpdatedAtTest.php` (every status change sets `requests.updated_at`) and `tests/Http/HelperRequestsApiTest.php` (own test server on port **8015**).
+- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8015 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
 ### Known limitations
@@ -301,3 +302,19 @@ First `php bin/db.php reset` (new table `distill_connect_codes`). Start the app 
 | A3.10 | Change `returnUrl` in the connect URL to `https%3A%2F%2Fevil.example.com%2F`, and once remove `state` | Error page "This link to connect Distill is not valid…"; no redirect | | |
 | A3.11 | Wait more than 5 minutes after Confirm, then exchange that code | `422` `code_invalid` | | |
 | A3.12 | Connect page and Profile at 360 px and 1280 px; Tab through Confirm / Cancel / Disconnect | Centred card, no sideways scrolling, focus always visible | | |
+
+### Integration step 4 – Helper's accepted requests and request status (US-31, US-33; contract 3.1, 3.3)
+
+First `php bin/db.php reset` (new column `requests.updated_at`). Start the app (`php -S localhost:8000 -t public`) with a made-up local key in `.env`. In the commands, replace `<ONDEVAI_INBOUND_KEY>` with that local key; never paste a real key into this file. PowerShell, with `curl.exe`. Connect Pedro first (A3.4 + A3.5), so `pedro@example.com` has a connection.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A4.1 | `curl.exe -i -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" "http://localhost:8000/api/v1/helpers/me/requests?status=accepted"` | `200`, one request `JNA2P7EF`, `requesterFirstName` `Joana`, `acceptedAt` and `deadline` ending in `+00:00`, store(s) with id and name, 3 items with `itemId`, `position` 1–3, `brand`, `rule`, `quantity` | | |
+| A4.2 | Same as A4.1 with `?status=bought`, once without `?status=…`, once without the `X-Acting-User` header | `400` `invalid_body` all three times | | |
+| A4.3 | Same as A4.1 with `X-Acting-User: ana@example.com` (not connected) and with `nobody@example.com` | `403` `not_connected` both times | | |
+| A4.4 | Same as A4.1 without the `Authorization` header | `401` `invalid_key` | | |
+| A4.5 | `curl.exe -i -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" http://localhost:8000/api/v1/requests/JNA2P7EF` | `200`: `status` `accepted`, `requesterFirstName` `Joana`, `amountCents` `null`, `repaid` `false`, `updatedAt` ending in `+00:00` | | |
+| A4.6 | In the app as Pedro: open My deliveries → JNA2P7EF, report the payment (e.g. 5,07 €); then repeat A4.5 and A4.1 | A4.5: `status` `bought`, `amountCents` `507`, a later `updatedAt`. A4.1: `{"requests":[]}` | | |
+| A4.7 | A4.5 with code `ZZZZ9999`; then with `X-Acting-User: joana@example.com` after connecting Joana (she is the requester) | `404` `request_not_found`; then `403` `not_the_helper` | | |
+| A4.8 | `curl.exe -i -X POST -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" "http://localhost:8000/api/v1/helpers/me/requests?status=accepted"` | `405` `method_not_allowed` | | |
+| A4.9 | After the deploy: run the migration (below) on Neon main, then A4.1 against `https://ondevai.onrender.com` with the production key, typed into the terminal only | `200` in the shape of A4.1 (for a connected helper) | | |

@@ -335,6 +335,14 @@ INSERT INTO ratings (id, request_id, from_user_id, to_user_id, stars, comment, c
     (7, 33, 10, 6, 5, 'Trouxe tudo, muito obrigado!', now() - interval '7 days'),
     (8, 33, 6, 10, 4, NULL, now() - interval '7 days');
 
+-- requests.updated_at: the latest moment known for each demo request (same rule as the migration
+-- database/migrations/2026-12-10_requests_updated_at.sql)
+UPDATE requests r SET updated_at = greatest(
+        r.created_at,
+        (SELECT greatest(a.accepted_at, a.delivered_at, a.requester_confirmed_at, a.helper_confirmed_at)
+           FROM assignments a WHERE a.request_id = r.id),
+        (SELECT t.paid_at FROM till_transactions t WHERE t.request_id = r.id));
+
 -- Explicit ids were used above, so move each id counter past them.
 SELECT setval(pg_get_serial_sequence('stores', 'id'), (SELECT max(id) FROM stores));
 SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT max(id) FROM users));

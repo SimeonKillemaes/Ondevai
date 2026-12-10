@@ -65,6 +65,8 @@ CREATE TABLE requests (
     request_code    char(8) NOT NULL UNIQUE,
     cancel_reason   text CHECK (cancel_reason IN ('by_requester', 'no_visibility_left', 'nothing_available')),
     created_at      timestamptz NOT NULL DEFAULT now(),
+    -- set again by every status change in RequestRepository (API 3.3 updatedAt)
+    updated_at      timestamptz NOT NULL DEFAULT now(),
     -- a reason is given exactly when the request is cancelled
     CONSTRAINT requests_cancel_reason_iff_cancelled
         CHECK ((status = 'cancelled') = (cancel_reason IS NOT NULL))

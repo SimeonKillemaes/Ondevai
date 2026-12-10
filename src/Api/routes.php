@@ -19,4 +19,8 @@ return function (ApiKernel $api): void {
     // Connecting accounts (contract section 2)
     $api->post('/api/v1/connections/exchange', fn (ApiRequest $request) => (new ConnectionController(connectionService()))->exchange($request));
     $api->delete('/api/v1/connections/{connectionId}', fn (ApiRequest $request, string $connectionId) => (new ConnectionController(connectionService()))->delete($request, $connectionId));
+
+    // Use case 1: the helper's accepted requests and one request's status (contract 3.1 and 3.3)
+    $api->get('/api/v1/helpers/me/requests', fn (ApiRequest $request) => helperRequestsController()->accepted($request));
+    $api->get('/api/v1/requests/{code}', fn (ApiRequest $request, string $code) => helperRequestsController()->status($request, $code));
 };

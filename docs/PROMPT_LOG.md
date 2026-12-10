@@ -2056,3 +2056,192 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-10 11:05 · Claude Code
+
+**Prompt**
+> push it.
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 11:09 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> ead CLAUDE.md, ARCHITECTURE.md, docs/data-model.md and docs/API_CONTRACT.md (draft 0.3: sections 1, 2, 3.1 and 3.3, and the changes in sections 9 and 10). Task: step 4 of the integration, the endpoints 3.1 and 3.3, plus the general errors from section 1. Build exactly what the contract describes, nothing more. Never change docs/API_CONTRACT.md.
+>
+> General errors (section 1, "Errors on every endpoint"). Check the API layer from step 2 and adjust it where it differs:
+> A required X-Acting-User header that is missing gives 400 invalid_body.
+> An unknown path under /api/v1 gives 404 not_found.
+> A known path with the wrong method gives 405 method_not_allowed.
+> An unexpected exception gives 500 internal_error (step 2 used 503). Keep 503 unavailable only for "temporarily unavailable", for example when the database can't be reached.
+> Tell me what you changed.
+> GET /api/v1/helpers/me/requests?status=accepted (3.1):
+> Partner key and X-Acting-User are required.
+> status must be exactly accepted. A missing or other value gives 400 invalid_body.
+> When the acting user's email has no active connection, answer 403 not_connected. An email that doesn't exist in OndeVai is also not_connected, so the answer doesn't reveal whether the account exists.
+> Return only requests with status accepted where the acting user is the accepted helper. Use the exact shape from the contract: code, status, requesterFirstName (first name only, nothing else about the requester), acceptedAt, deadline, allowedStores (id and name), and items (itemId, position, product, brand or null, rule, quantity).
+> Timestamps are ISO 8601 with offset. An empty list is {"requests": []}.
+> Avoid one query per request (no N+1).
+> GET /api/v1/requests/{code} (3.3):
+> Partner key and X-Acting-User are required.
+> Make the checks in this order: 401 invalid_key, 400 (header missing), 403 not_connected, 404 request_not_found, 403 not_the_helper. The acting user must be the request's accepted helper, whatever the status (also bought, delivered, closed). The requester is not allowed here.
+> Response: code, status, requesterFirstName, amountCents (null until the request is bought), repaid (true once the requester has confirmed payment), and updatedAt, exactly as in the contract.
+> Data check. If any field the contract needs doesn't exist in our data model (for example acceptedAt, deadline, position, or something that tells us repaid), don't invent it. Tell me in the plan what is missing and propose the smallest change (a migration in database/), and wait for my choice.
+> Contract examples:
+> Check that docs/contract-examples/ contains accepted-requests.json (two requests), request-status.json, connection-exchange-response.json (new in 0.3) and the error files for every error code in sections 1 and 3.1/3.3, including not_found, method_not_allowed and internal_error. Add what is missing, copied from the contract.
+> If the step 3 tests don't check the exchange response against connection-exchange-response.json yet, add that.
+> Tests (PHPUnit, test database):
+> 3.1: a connected helper with two accepted requests (right shape, compared with accepted-requests.json for fields and types), an empty list, requests that are bought/closed/open not shown, another helper's request not shown, no connection → 403, an unknown email → 403, a disconnected account → 403, status missing or bought → 400, no key → 401, no acting user → 400.
+> 3.3: the helper in each status, amountCents null before bought, repaid true after confirmed payment, the requester as acting user → not_the_helper, an unknown code → 404, no connection → 403, and the check order (for example an unknown code with no connection gives not_connected).
+> General: an unknown path → 404 not_found, POST on 3.1 → 405, a forced exception → 500 internal_error without stack traces or SQL in the answer.
+> Add the manual checks for this step to docs/TESTING.md: curl examples with placeholder keys (<ONDEVAI_INBOUND_KEY>), never a real key.
+>
+> First give me your plan and wait for my "go".
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 11:11 · Claude Code
+
+**Prompt**
+> go A
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 11:22 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\docs\API_CONTRACT.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> go further where ir ended
+
+**Result:** Integration step 4: endpoints 3.1 (helper's accepted requests) and 3.3 (request status) built; new column requests.updated_at (option A, set by the 8 status changes) with a migration for Neon main; Unit 352, Integration 179, HTTP 157 pass.
+
+---
+
+## 2026-12-10 12:10 · Claude Code
+
+**Prompt**
+> explain clearly what i need to do
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:16 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\docs\TESTING.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> Okay I am lost, I didn't do any of the manual tests and don't now what to do. help me
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:21 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -X POST -H "Authorization: Bearer local-test-key" -H "Content-Type: application/json" -d '{\"code\":\"dcM9nLgav2QuVC4G\"}' http://localhost:8000/api/v1/connections/exchange                                                                          HTTP/1.1 401 Unauthorized                                                                                                                                                 
+> Host: localhost:8000
+> Date: Thu, 10 Dec 2026 12:21:07 GMT
+> Connection: close
+> X-Powered-By: PHP/8.3.36
+> Content-Type: application/json; charset=utf-8
+> Cache-Control: no-store
+>
+> {"error":{"code":"invalid_key","message":"The partner key is missing or wrong."}}
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:22 · Claude Code
+
+**Prompt**
+> I dont have something in a pasword manager dont know what it means
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:24 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -X POST -H "Authorization: Bearer local-test-key" -H "Content-Type: application/json" -d '{\"code\":\"dcM9nLgav2QuVC4G\"}' http://localhost:8000/api/v1/connections/exchange                                                                          
+> Host: localhost:8000
+> Date: Thu, 10 Dec 2026 12:21:07 GMT
+> Connection: close
+> X-Powered-By: PHP/8.3.36
+> Content-Type: application/json; charset=utf-8
+> Cache-Control: no-store
+>
+> {"error":{"code":"invalid_key","message":"The partner key is missing or wrong."}}
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -X POST -H "Authorization: Bearer local-test-key" -H "Content-Type: application/json" -d '{\"code\":\"CtHWXeM6pQdBJSvW\"}' http://localhost:8000/api/v1/connections/exchange
+> HTTP/1.1 201 Created
+> Host: localhost:8000
+> Date: Thu, 10 Dec 2026 12:24:23 GMT
+> Connection: close
+> X-Powered-By: PHP/8.3.36
+> Content-Type: application/json; charset=utf-8
+> Cache-Control: no-store
+>
+> {"connectionId":"con_42ac45963eebec83","ondevaiEmail":"pedro@example.com","firstName":"Pedro"}
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:25 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -H "Authorization: Bearer local-test-key" -H "X-Acting-User: pedro@example.com" "http://localhost:8000/api/v1/helpers/me/requests?status=accepted"
+> HTTP/1.1 200 OK
+> Host: localhost:8000
+> Date: Thu, 10 Dec 2026 12:25:02 GMT
+> X-Powered-By: PHP/8.3.36
+> Content-Type: application/json; charset=utf-8
+> Cache-Control: no-store
+>
+> {"requests":[{"code":"JNA2P7EF","status":"accepted","requesterFirstName":"Joana","acceptedAt":"2026-12-10T11:18:11+00:00","deadline":"2026-12-11T10:18:11+00:00","allowedStores":[{"id":7,"name":"Continente Bom Dia Foz"}],"items":[{"itemId":101,"position":1,"product":"Café moído 250 g","brand":"Delta","rule":"only_this_brand","quantity":1},{"itemId":102,"position":2,"product":"Açúcar branco 1 kg","brand":null,"rule":"other_brand_ok","quantity":1},{"itemId":103,"position":3,"product":"Queijo flamengo fatiado","brand":"Limiano","rule":"other_brand_ok","quantity":1}]}]}
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -H "Authorization: Bearer local-test-key" -H "X-Acting-User: pedro@example.com" http://localhost:8000/api/v1/requests/JNA2P7EF
+> HTTP/1.1 200 OK
+> Host: localhost:8000
+> Date: Thu, 10 Dec 2026 12:25:27 GMT
+> Connection: close
+> X-Powered-By: PHP/8.3.36
+> Content-Type: application/json; charset=utf-8
+> Cache-Control: no-store
+>
+> {"code":"JNA2P7EF","status":"accepted","requesterFirstName":"Joana","amountCents":null,"repaid":false,"updatedAt":"2026-12-10T11:18:11+00:00"}
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai>
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:26 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

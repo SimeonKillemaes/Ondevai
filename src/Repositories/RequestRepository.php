@@ -115,7 +115,7 @@ final class RequestRepository
     /** US-06: open requests whose deadline has passed become expired. Returns how many changed. */
     public function expireOpenBefore(DateTimeImmutable $now): int
     {
-        $statement = $this->db->prepare("UPDATE requests SET status = 'expired' WHERE status = 'open' AND deadline < :now");
+        $statement = $this->db->prepare("UPDATE requests SET status = 'expired', updated_at = now() WHERE status = 'open' AND deadline < :now");
         $statement->execute(['now' => $now->format(DATE_ATOM)]);
 
         return $statement->rowCount();
@@ -297,7 +297,7 @@ final class RequestRepository
     {
         return Transaction::run($this->db, function () use ($requestId, $helperId, $now): bool {
             $statement = $this->db->prepare(
-                "UPDATE requests r SET status = 'accepted'
+                "UPDATE requests r SET status = 'accepted', updated_at = now()
                   WHERE r.id = :id AND r.status = 'open' AND r.requester_id <> :helper_id AND r.deadline > :now
                     AND (r.visible_to_all OR EXISTS (
                         SELECT 1 FROM request_groups rg JOIN group_members gm ON gm.group_id = rg.group_id
@@ -347,7 +347,7 @@ final class RequestRepository
     /** accepted → bought (when the payment is reported). */
     public function markBought(int $requestId): bool
     {
-        $statement = $this->db->prepare("UPDATE requests SET status = 'bought' WHERE id = :id AND status = 'accepted'");
+        $statement = $this->db->prepare("UPDATE requests SET status = 'bought', updated_at = now() WHERE id = :id AND status = 'accepted'");
         $statement->execute(['id' => $requestId]);
 
         return $statement->rowCount() === 1;
@@ -361,7 +361,7 @@ final class RequestRepository
     public function cancelNothingAvailable(int $requestId, int $helperId): bool
     {
         $statement = $this->db->prepare(
-            "UPDATE requests SET status = 'cancelled', cancel_reason = 'nothing_available'
+            "UPDATE requests SET status = 'cancelled', cancel_reason = 'nothing_available', updated_at = now()
               WHERE id = :id AND status = 'accepted'
                 AND EXISTS (SELECT 1 FROM assignments a WHERE a.request_id = requests.id AND a.helper_id = :helper_id)
                 AND EXISTS (SELECT 1 FROM request_items i WHERE i.request_id = requests.id)
@@ -376,7 +376,7 @@ final class RequestRepository
     public function markDelivered(int $requestId, int $helperId): bool
     {
         $statement = $this->db->prepare(
-            "UPDATE requests SET status = 'delivered'
+            "UPDATE requests SET status = 'delivered', updated_at = now()
               WHERE id = :id AND status = 'bought'
                 AND EXISTS (SELECT 1 FROM assignments a WHERE a.request_id = requests.id AND a.helper_id = :helper_id)"
         );
@@ -393,7 +393,7 @@ final class RequestRepository
     public function markClosed(int $requestId, int $helperId): bool
     {
         $statement = $this->db->prepare(
-            "UPDATE requests SET status = 'closed'
+            "UPDATE requests SET status = 'closed', updated_at = now()
               WHERE id = :id AND status = 'delivered'
                 AND EXISTS (SELECT 1 FROM assignments a
                              WHERE a.request_id = requests.id AND a.helper_id = :helper_id
@@ -419,7 +419,7 @@ final class RequestRepository
     public function cancelOpenByRequester(int $requestId, int $requesterId): bool
     {
         $statement = $this->db->prepare(
-            "UPDATE requests SET status = 'cancelled', cancel_reason = 'by_requester'
+            "UPDATE requests SET status = 'cancelled', cancel_reason = 'by_requester', updated_at = now()
               WHERE id = :id AND requester_id = :requester_id AND status = 'open'"
         );
         $statement->execute(['id' => $requestId, 'requester_id' => $requesterId]);
@@ -468,7 +468,7 @@ final class RequestRepository
     public function cancelWithNoVisibilityLeft(int $requestId): bool
     {
         $statement = $this->db->prepare(
-            "UPDATE requests SET status = 'cancelled', cancel_reason = 'no_visibility_left'
+            "UPDATE requests SET status = 'cancelled', cancel_reason = 'no_visibility_left', updated_at = now()
               WHERE id = :id AND status = 'open' AND NOT visible_to_all
                 AND NOT EXISTS (SELECT 1 FROM request_groups rg WHERE rg.request_id = requests.id)"
         );

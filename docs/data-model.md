@@ -94,6 +94,7 @@ Admin is a role here (not a column on the group), so the admin role can move to 
 | request_code | char(8) | not null, unique (random; short reference for both people, e.g. in the MB Way description) |
 | cancel_reason | text | null, one of `by_requester`, `no_visibility_left`, `nothing_available` (the helper found none of the items: every item skipped); check: set exactly when `status = 'cancelled'` |
 | created_at | timestamptz | not null, default now() |
+| updated_at | timestamptz | not null, default now(); set again by every status change (Assignment 3, see §5.2) |
 
 Rules checked in `RequestService` (not possible as a simple SQL constraint): at least one item, at least one store, and `visible_to_all` or at least one group.
 
@@ -208,7 +209,7 @@ Users, groups and requests as described in `SPEC.md` §5, so every screen has co
 
 ## 5. New in Assignment 3: integration with Distill
 
-**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts). The other tables and the three new columns are still a proposal; each is added in the step that first needs it. All existing tables stay.
+**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data). The other tables and the two other new columns are still a proposal; each is added in the step that first needs it. All existing tables stay.
 
 ### 5.1 Overview
 

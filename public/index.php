@@ -13,6 +13,7 @@ use OndeVai\Api\ApiCallLog;
 use OndeVai\Api\ApiKernel;
 use OndeVai\Api\JsonBody;
 use OndeVai\Api\PartnerAuth;
+use OndeVai\Controllers\Api\HelperRequestsController;
 use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\BringAlongController;
 use OndeVai\Controllers\ConnectController;
@@ -33,6 +34,7 @@ use OndeVai\Repositories\ApiCallRepository;
 use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\ConnectCodeRepository;
 use OndeVai\Repositories\GroupRepository;
+use OndeVai\Repositories\HelperRequestRepository;
 use OndeVai\Repositories\PointsRepository;
 use OndeVai\Repositories\ConnectionRepository;
 use OndeVai\Repositories\RatingRepository;
@@ -101,6 +103,11 @@ function connectionService(): ConnectionService
     $db = Database::connection();
 
     return new ConnectionService($db, new ConnectCodeRepository($db), new ConnectionRepository($db), new UserRepository($db), new SystemClock());
+}
+
+function helperRequestsController(): HelperRequestsController
+{
+    return new HelperRequestsController(new HelperRequestRepository(Database::connection()));
 }
 
 function connectController(): ConnectController
