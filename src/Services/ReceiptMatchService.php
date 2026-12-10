@@ -11,6 +11,7 @@ use OndeVai\Api\ApiException;
 use OndeVai\Api\ApiFormat;
 use OndeVai\Core\Transaction;
 use OndeVai\Repositories\AssignmentRepository;
+use OndeVai\Repositories\ReceiptCheckRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
@@ -35,6 +36,7 @@ final class ReceiptMatchService
         private readonly RequestRepository $requests,
         private readonly AssignmentRepository $assignments,
         private readonly StoreRepository $stores,
+        private readonly ?ReceiptCheckRepository $checks = null,   // to remember refusals (step 6)
     ) {
     }
 
@@ -51,13 +53,29 @@ final class ReceiptMatchService
         }
 
         try {
-            return Transaction::run($this->db, fn (): array => $this->checkAndSave($actingUser, $code, $body));
-        } catch (PDOException $exception) {
-            // Two sends for different requests with the same lineId at the same moment: the unique index decides
-            if ($exception->getCode() === self::UNIQUE_VIOLATION && str_contains($exception->getMessage(), 'line_id')) {
-                throw new ApiException(ApiError::LineAlreadyUsed);
+            try {
+                return Transaction::run($this->db, fn (): array => $this->checkAndSave($actingUser, $code, $body));
+            } catch (PDOException $exception) {
+                // Two sends for different requests with the same lineId at the same moment: the unique index decides
+                if ($exception->getCode() === self::UNIQUE_VIOLATION && str_contains($exception->getMessage(), 'line_id')) {
+                    throw new ApiException(ApiError::LineAlreadyUsed);
+                }
+                throw $exception;
             }
-            throw $exception;
+        } catch (ApiException $refused) {
+            $this->rememberRefusal($code, $refused->error);
+            throw $refused;
+        }
+    }
+
+    /**
+     * After the rollback: save why a receipt was refused, so the helper sees the reason on the task page
+     * (US-37). Only for refusals about the receipt itself (ReceiptRefusalText::RECORDED_CODES).
+     */
+    private function rememberRefusal(string $code, ApiError $error): void
+    {
+        if ($this->checks !== null && in_array($error->value, ReceiptRefusalText::RECORDED_CODES, true)) {
+            $this->checks->recordRefusal($code, $error->value);
         }
     }
 

@@ -20,6 +20,7 @@ use OndeVai\Controllers\BringAlongController;
 use OndeVai\Controllers\ConnectController;
 use OndeVai\Controllers\DashboardController;
 use OndeVai\Controllers\DeliveryController;
+use OndeVai\Controllers\FakeDistillController;
 use OndeVai\Controllers\GroupController;
 use OndeVai\Controllers\ProfileController;
 use OndeVai\Controllers\RequestController;
@@ -35,24 +36,32 @@ use OndeVai\Repositories\ApiCallRepository;
 use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\ConnectCodeRepository;
 use OndeVai\Repositories\GroupRepository;
+use OndeVai\Repositories\GuestSessionRepository;
 use OndeVai\Repositories\HelperRequestRepository;
 use OndeVai\Repositories\PointsRepository;
 use OndeVai\Repositories\ConnectionRepository;
 use OndeVai\Repositories\RatingRepository;
+use OndeVai\Repositories\ReceiptCheckRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\TillTransactionRepository;
 use OndeVai\Repositories\UserRepository;
+use OndeVai\Services\AcceptedRequestList;
 use OndeVai\Services\AccountService;
 use OndeVai\Services\BringAlongService;
 use OndeVai\Services\ClosingService;
 use OndeVai\Services\ConnectionService;
+use OndeVai\Services\DistillClient;
 use OndeVai\Services\DistillConfig;
+use OndeVai\Services\FakeDistillClient;
 use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
 use OndeVai\Services\GroupService;
+use OndeVai\Services\GuestSessionService;
+use OndeVai\Services\HttpDistillClient;
 use OndeVai\Services\NominatimGeocoder;
+use OndeVai\Services\ReceiptLookupService;
 use OndeVai\Services\ReceiptMatchService;
 use OndeVai\Services\RequestService;
 use OndeVai\Services\SimulatedContinenteGateway;
@@ -110,20 +119,102 @@ function connectionService(): ConnectionService
 
 function helperRequestsController(): HelperRequestsController
 {
-    return new HelperRequestsController(new HelperRequestRepository(Database::connection()));
+    $repository = new HelperRequestRepository(Database::connection());
+
+    return new HelperRequestsController($repository, new AcceptedRequestList($repository));
 }
 
-function receiptMatchController(): ReceiptMatchController
+function receiptMatchService(): ReceiptMatchService
 {
     $db = Database::connection();
 
-    return new ReceiptMatchController(new ReceiptMatchService(
+    return new ReceiptMatchService(
         $db,
         new ReceiptMatchRepository($db),
         new RequestRepository($db),
         new AssignmentRepository($db),
         new StoreRepository($db),
-    ));
+        new ReceiptCheckRepository($db),   // remembers why a receipt was refused (US-37)
+    );
+}
+
+function receiptMatchController(): ReceiptMatchController
+{
+    return new ReceiptMatchController(receiptMatchService());
+}
+
+function apiCallLog(): ApiCallLog
+{
+    return new ApiCallLog(fn () => new ApiCallRepository(Database::connection()));
+}
+
+/**
+ * The client for calls to Distill: the fake one with DISTILL_CLIENT=fake (never in production), the real
+ * one when DISTILL_BASE_URL and DISTILL_PARTNER_KEY are set, otherwise none ("Upload receipt" is hidden).
+ */
+function distillClient(): ?DistillClient
+{
+    if (DistillConfig::isFakeMode()) {
+        return new FakeDistillClient(FakeDistillClient::defaultDirectory(Env::get('DISTILL_FAKE_DIR')), DistillConfig::appBaseUrl());
+    }
+    if (DistillConfig::hasRealClient()) {
+        return new HttpDistillClient((string) Env::get('DISTILL_BASE_URL'), (string) Env::get('DISTILL_PARTNER_KEY'), apiCallLog());
+    }
+
+    return null;
+}
+
+function actingUserResolver(): ActingUserResolver
+{
+    $db = Database::connection();
+
+    return new ActingUserResolver(new UserRepository($db), new ConnectionRepository($db));
+}
+
+function receiptLookupService(?DistillClient $client): ReceiptLookupService
+{
+    $db = Database::connection();
+
+    return new ReceiptLookupService(
+        $client,
+        new ReceiptCheckRepository($db),
+        new GuestSessionRepository($db),
+        new ReceiptMatchRepository($db),
+        receiptMatchService(),
+        actingUserResolver(),
+        new SystemClock(),
+    );
+}
+
+function guestSessionService(?DistillClient $client, ReceiptLookupService $lookups): ?GuestSessionService
+{
+    if ($client === null) {
+        return null;
+    }
+    $db = Database::connection();
+
+    return new GuestSessionService(
+        $db,
+        $client,
+        new AcceptedRequestList(new HelperRequestRepository($db)),
+        new GuestSessionRepository($db),
+        new ReceiptCheckRepository($db),
+        $lookups,
+        DistillConfig::appBaseUrl(),
+        DistillConfig::guestOrigin(),
+    );
+}
+
+function fakeDistillController(): FakeDistillController
+{
+    $db = Database::connection();
+
+    return new FakeDistillController(
+        new GuestSessionRepository($db),
+        new AcceptedRequestList(new HelperRequestRepository($db)),
+        receiptMatchService(),
+        actingUserResolver(),
+    );
 }
 
 function connectController(): ConnectController
@@ -157,7 +248,7 @@ function requestController(): RequestController
     $db = Database::connection();
     $service = new RequestService(new RequestRepository($db), new StoreRepository($db), new GroupRepository($db), new SystemClock());
 
-    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db), closingService());
+    return new RequestController($service, new UserRepository($db), new StoreRepository($db), new GroupRepository($db), closingService(), receiptLookupService(distillClient()));
 }
 
 function bringAlongService(): BringAlongService
@@ -184,7 +275,10 @@ function bringAlongController(): BringAlongController
 
 function deliveryController(): DeliveryController
 {
-    return new DeliveryController(bringAlongService(), closingService());
+    $client = distillClient();
+    $lookups = receiptLookupService($client);
+
+    return new DeliveryController(bringAlongService(), closingService(), $lookups, guestSessionService($client, $lookups));
 }
 
 function groupController(): GroupController
@@ -203,7 +297,7 @@ function apiKernel(): ApiKernel
 
             return (new ActingUserResolver(new UserRepository($db), new ConnectionRepository($db)))->resolve($header);
         },
-        new ApiCallLog(fn () => new ApiCallRepository(Database::connection())),
+        apiCallLog(),
         fn () => Database::isReachable(),
     );
     (require __DIR__ . '/../src/Api/routes.php')($kernel);

@@ -13,7 +13,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * without a line here, so no route can be forgotten.
  *
  * Kinds: public = anyone may open it; guest = log-in/register pages; login = needs a logged-in user;
- * invite = the invite link (valid link while logged out → log in first); any = log out.
+ * invite = the invite link (valid link while logged out → log in first); any = log out;
+ * dev = the fake Distill page, which only exists with DISTILL_CLIENT=fake (a 404 on this server).
  */
 final class RouteSecurityTest extends HttpTestCase
 {
@@ -45,6 +46,7 @@ final class RouteSecurityTest extends HttpTestCase
         'POST /requests/{id}/cancel' => ['/requests/1/cancel', 'login'],
         'POST /requests/{id}/paid' => ['/requests/8/paid', 'login'],
         'POST /requests/{id}/rating' => ['/requests/9/rating', 'login'],
+        'POST /requests/{id}/receipt-check' => ['/requests/3/receipt-check', 'login'],
         'GET /bring-along' => ['/bring-along', 'login'],
         'GET /bring-along/requests/{id}' => ['/bring-along/requests/5', 'login'],
         'POST /bring-along/requests/{id}/accept' => ['/bring-along/requests/5/accept', 'login'],
@@ -56,6 +58,10 @@ final class RouteSecurityTest extends HttpTestCase
         'POST /deliveries/{id}/nothing-available' => ['/deliveries/3/nothing-available', 'login'],
         'POST /deliveries/{id}/payment-received' => ['/deliveries/8/payment-received', 'login'],
         'POST /deliveries/{id}/rating' => ['/deliveries/9/rating', 'login'],
+        'POST /deliveries/{id}/receipt-upload' => ['/deliveries/3/receipt-upload', 'login'],
+        'POST /deliveries/{id}/receipt-check' => ['/deliveries/3/receipt-check', 'login'],
+        'GET /dev/fake-distill/guest/{sessionId}' => ['/dev/fake-distill/guest/gs_route_test', 'dev'],
+        'POST /dev/fake-distill/guest/{sessionId}' => ['/dev/fake-distill/guest/gs_route_test', 'dev'],
         'GET /rewards' => ['/rewards', 'login'],
         'GET /groups' => ['/groups', 'login'],
         'GET /groups/new' => ['/groups/new', 'login'],
@@ -138,6 +144,14 @@ final class RouteSecurityTest extends HttpTestCase
     {
         foreach (['/', '/health', '/register', '/login'] as $url) {
             $this->assertSame(200, $this->guest()->get($url)->status, $url);
+        }
+    }
+
+    public function testTheFakeDistillPageDoesNotExistWithoutTheFakeClient(): void
+    {
+        foreach (self::routes('GET', 'dev') + self::routes('POST', 'dev') as [$route, $url]) {
+            $response = str_starts_with($route, 'GET ') ? $this->guest()->get($url) : $this->guest()->post($url, ['action' => 'send']);
+            $this->assertSame(404, $response->status, $route);
         }
     }
 

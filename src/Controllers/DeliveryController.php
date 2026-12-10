@@ -11,7 +11,10 @@ use OndeVai\Core\Response;
 use OndeVai\Core\Session;
 use OndeVai\Services\BringAlongService;
 use OndeVai\Services\ClosingService;
+use OndeVai\Services\GuestSessionService;
 use OndeVai\Services\PointsService;
+use OndeVai\Services\ReceiptLookupService;
+use OndeVai\Services\RequestStatus;
 
 /** My deliveries: the requests a helper accepted. Only the accepted helper can open one. */
 final class DeliveryController extends Controller
@@ -25,6 +28,8 @@ final class DeliveryController extends Controller
     public function __construct(
         private readonly BringAlongService $bringAlong,
         private readonly ClosingService $closing,
+        private readonly ReceiptLookupService $receipts,
+        private readonly ?GuestSessionService $guestSessions,   // null while Distill is not configured
     ) {
     }
 
@@ -36,12 +41,73 @@ final class DeliveryController extends Controller
         $this->render('deliveries/index', ['title' => 'My deliveries'] + $this->bringAlong->deliveries($userId));
     }
 
-    /** GET /deliveries/{id} */
+    /**
+     * GET /deliveries/{id}. Also the return page after Distill (?sessionId=…&result=…, US-34): the
+     * parameters only choose a message, then the browser goes to the clean address.
+     */
     public function show(string $id): void
     {
         $userId = Auth::requireLogin();
+        $delivery = $this->findDelivery($userId, (int) $id);
+
+        if (isset($_GET['sessionId']) || isset($_GET['result'])) {
+            $message = $this->guestSessions?->handleReturn(
+                $userId,
+                (int) $id,
+                $delivery['status'],
+                self::firstName($delivery),
+                Request::query('sessionId'),
+                Request::query('result'),
+            );
+            if ($message !== null) {
+                Session::flash($message[0], $message[1]);
+            }
+            Response::redirect('/deliveries/' . (int) $id);
+        }
+
+        // An accepted request: ask Distill whether a receipt got lost (at most every 30 s, never blocks the page)
+        if ($delivery['status'] === RequestStatus::ACCEPTED) {
+            $this->receipts->lookupQuietly((int) $id, ReceiptLookupService::PAGE_LOAD_TIMEOUT);
+        }
 
         $this->renderDelivery($userId, (int) $id, []);
+    }
+
+    /** POST /deliveries/{id}/receipt-upload – start a Distill guest session and go there (US-34) */
+    public function receiptUpload(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $delivery = $this->findDelivery($userId, (int) $id);
+
+        if ($this->guestSessions === null) {
+            Session::flash('error', 'Receipt upload is not available. Report the payment instead.');
+            Response::redirect('/deliveries/' . (int) $id);
+        }
+        if ($delivery['status'] !== RequestStatus::ACCEPTED) {
+            Session::flash('notice', 'This request is no longer waiting for a receipt.');
+            Response::redirect('/deliveries/' . (int) $id);
+        }
+
+        $result = $this->guestSessions->start($userId, (int) $id);
+        if ($result['url'] !== null) {
+            Response::redirect($result['url']);
+        }
+
+        $this->renderDelivery($userId, (int) $id, [], 200, [], $result['error']);
+    }
+
+    /** POST /deliveries/{id}/receipt-check – "Check again" by the helper (US-35) */
+    public function receiptCheck(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $delivery = $this->findDelivery($userId, (int) $id);   // only the accepted helper; anyone else: 404, no call
+
+        $result = $this->receipts->lookupQuietly((int) $id, ReceiptLookupService::CHECK_AGAIN_TIMEOUT);
+        [$type, $message] = ReceiptLookupService::message($result, true, self::firstName($delivery));
+        Session::flash($type, $message);
+        Response::redirect('/deliveries/' . (int) $id);
     }
 
     /** POST /deliveries/{id}/checklist */
@@ -155,6 +221,12 @@ final class DeliveryController extends Controller
         Response::redirect('/deliveries/' . (int) $id);
     }
 
+    /** @param array<string, mixed> $delivery */
+    private static function firstName(array $delivery): string
+    {
+        return explode(' ', (string) $delivery['requester_name'])[0];
+    }
+
     /** @return array<string, mixed> */
     private function findDelivery(int $userId, int $requestId): array
     {
@@ -170,7 +242,7 @@ final class DeliveryController extends Controller
      * @param array<string, string> $errors
      * @param array<string, string> $old
      */
-    private function renderDelivery(int $userId, int $requestId, array $errors, int $status = 200, array $old = []): void
+    private function renderDelivery(int $userId, int $requestId, array $errors, int $status = 200, array $old = [], ?string $receiptError = null): void
     {
         $delivery = $this->findDelivery($userId, $requestId);
 
@@ -180,6 +252,8 @@ final class DeliveryController extends Controller
             'ratings' => $this->closing->ratingsFor($requestId),
             'errors' => $errors,
             'old' => $old,
+            'receipt' => $this->receipts->panel($requestId, $delivery['status'], self::firstName($delivery)),
+            'receiptError' => $receiptError,
         ], $status);
     }
 }

@@ -2520,3 +2520,252 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-10 15:15 · Claude Code
+
+**Prompt**
+> its done
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:19 · Claude Code
+
+**Prompt**
+> should i already see something on the live site or not?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:19 · Claude Code
+
+**Prompt**
+> ✓ receipt checked by Distill so this isnt visible yet
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:21 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> Re-read docs/API_CONTRACT.md (draft 0.4), especially sections 1, 2, 4.1, 4.2, 5 and 6, plus CLAUDE.md and ARCHITECTURE.md. Task: step 6 of the integration, use case 2 in OndeVai: Upload receipt, the guest session, the return page and recovery with 4.2. Build exactly what the contract describes, nothing more. Never change docs/API_CONTRACT.md.
+>
+> Distill client.
+> An interface DistillClient with two methods, createGuestSession (4.1) and getRequestLines (4.2).
+> A real implementation over HTTPS:
+> Base URL from the env var DISTILL_BASE_URL, key from DISTILL_PARTNER_KEY.
+> Authorization: Bearer and X-Acting-User on every call.
+> Timeout 30 seconds for 4.1. For 4.2 during a page load, a short timeout (about 5 seconds) so the page never hangs.
+> Parse the error shape {"error":{"code","message"}}.
+> Log every outbound call in the existing API call log (method, path, status, acting user, duration), never the key.
+> A FakeDistillClient for tests and local development, chosen by an env var (for example DISTILL_CLIENT=fake). Its answers come from the files in docs/contract-examples/, and it can be told to return each error.
+> Add the new env vars to .env.example with empty values.
+> Upload receipt button on the helper's task page /deliveries/{id}:
+> Only for the accepted helper, and only while the request is accepted.
+> A POST form with CSRF.
+> The existing way of reporting the purchase without a receipt stays as it is.
+> Creating the guest session (4.1):
+> The body contains every request the helper has currently accepted, in the 3.1 shape (reuse the code from step 4). X-Acting-User is the helper's email.
+> returnUrl is our own base URL from config plus /deliveries/{id}, with no query string.
+> On 201: check that url starts with Distill's origin (never redirect elsewhere), save the session (sessionId, helper, the requests in it, created at, linkExpiresAt), then redirect the helper to url.
+> On errors, stay on the page with a clear message and don't redirect:
+> 429 reading_limit_reached: "You've used today's 20 receipt readings."
+> 429 partner_limit_reached
+> 503: "Distill is unavailable, try again later or report the purchase manually."
+> 400 or 401: a general error, and log it.
+> Return page. /deliveries/{id}?sessionId=…&result=sent|expired|cancelled|not_accepted:
+> Check that the sessionId is one of ours and belongs to the logged-in helper. If not, ignore the parameters and show the normal page.
+> Never trust result=sent on its own. The truth is the request status in our database; if it isn't bought yet, do the lookup (point 6).
+> Messages:
+> sent and bought: "Receipt received, X EUR for Joana".
+> sent but still not bought after the lookup: "Waiting for Distill…", with a Check again button.
+> expired: the session ran out, nothing was sent, you can start again.
+> cancelled: you left Distill, nothing was sent.
+> not_accepted: OndeVai didn't accept the receipt, and why if it's known.
+> Remove the query parameters after showing the message (redirect to the clean URL with a flash message) so refreshing doesn't show it again.
+> Waiting state. While a saved session can still be running (link not expired and not opened, or within 2 + 10 minutes of creation) and the request isn't bought, show "Receipt being checked in Distill" on the helper's task page and on the request page, with Check again.
+> Recovery with 4.2. As in the contract, no background job. Call the lookup only:
+> when the helper returns from Distill;
+> when the task page or request page of an accepted request is opened;
+> with Check again.
+>
+> Rules:
+>
+> Only for requests with an accepted helper. First check that the viewer is the requester or the helper. X-Acting-User is always the accepted helper's email, also when the requester views.
+> At most one lookup per request every 30 seconds (store when it was last checked), so pages stay fast.
+> If Distill fails or times out, the page still loads normally, with no error shown to the requester.
+> Results:
+> status: "sent" while our request is still accepted: apply match through the same service as the 3.2 endpoint from step 5, with all the same checks, as if Distill had sent the PUT. If a check fails, store the reason and show it to the helper.
+> in_progress: the waiting state.
+> expired: back to normal, Upload receipt is shown again.
+> none: nothing.
+> Fake guest page for development and the demo backup. A route only active when DISTILL_CLIENT=fake and never in production (check this in code and in a test), for example /dev/fake-distill/guest/{sessionId}. It shows the session's requests, lets me choose "send" (it calls our own receipt-match service with the example lines as distill_guest), "expire", "cancel" or "not accepted", and redirects back to returnUrl with the right parameters. The FakeDistillClient's url points here.
+> Contract examples:
+> The body we send to 4.1 matches the shape of guest-session-request.json.
+> We read guest-session-response.json, request-lines-sent.json, request-lines-none.json and the 4.1/4.2 error files correctly. Add missing files from the contract.
+> Tests:
+> PHPUnit with the fake client:
+> the button only for the accepted helper in accepted;
+> the 4.1 body (every accepted request, returnUrl without a query string, the helper as acting user);
+> a url from another origin is not followed;
+> each 4.1 error gives the right message and no redirect;
+> the return page with each result, and a foreign sessionId;
+> result=sent without bought triggers the lookup;
+> a lookup with sent moves the request to bought through the same checks;
+> a lookup with a match that fails a check stores the reason;
+> the 30-second throttle;
+> Distill down: the page still loads;
+> the requester viewing calls 4.2 with the helper's email;
+> someone else viewing makes no call;
+> the fake route is unreachable when not in fake mode.
+> Playwright with the fake Distill: the helper taps Upload receipt, sends on the fake guest page, comes back, and sees "Receipt received"; the requester sees the request as bought. Plus one test for expired.
+> Add the manual checks for this step to docs/TESTING.md.
+>
+> First give me your plan and wait for my "go".
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:25 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Integration step 6: "Upload receipt" through a Distill guest session (4.1), the return page, the waiting state and "Check again" (4.2, at most every 30 s), refusal reasons for the helper, the real HTTPS client plus a fake client and fake guest page (never in production), tests on every level and manual checks A6.1–A6.12.
+
+---
+
+## 2026-12-10 15:47 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>b1y9t9e3f</task-id>
+> <tool-use-id>toolu_01PfhtZprxDp3nPYbHrVD1Eh</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\b1y9t9e3f.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Fix expected escaping, rerun HTTP tests" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:48 · Claude Code
+
+**Prompt**
+> how long still?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:57 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bek5y06ti</task-id>
+> <tool-use-id>toolu_01ApXerjM5QVdcxqKgHm3mjy</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\bek5y06ti.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full PHPUnit suite" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:05 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>blpft19j0</task-id>
+> <tool-use-id>toolu_017TK6yXvt45cKDzBgPb2rrm</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\blpft19j0.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run all Playwright end-to-end tests" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:09 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> help me with the checks
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:11 · Claude Code
+
+**Prompt**
+> page looks the same
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:13 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> i see all of this
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:15 · Claude Code
+
+**Prompt**
+> both worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:16 · Claude Code
+
+**Prompt**
+> worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:17 · Claude Code
+
+**Prompt**
+> all worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:19 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> both worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:22 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

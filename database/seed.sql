@@ -4,7 +4,7 @@
 -- All demo users log in with the password: ondevai
 -- Dates are relative to the moment of seeding, so open requests are never already expired.
 
-TRUNCATE receipt_match_lines, receipt_matches, api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
+TRUNCATE request_receipt_checks, guest_session_requests, guest_sessions, receipt_match_lines, receipt_matches, api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores RESTART IDENTITY CASCADE;
 

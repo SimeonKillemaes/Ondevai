@@ -262,7 +262,8 @@ final class ReceiptMatchApiTest extends HttpTestCase
     {
         [$code, $itemIds] = $this->acceptedRequest('pedro@example.com', [self::FOZ], self::MEMBER_ITEMS);
         $good = $this->body('receipt-match-member.json', $itemIds);
-        $before = $this->fingerprint();
+        // a refusal about the receipt is remembered for the helper (US-37); that table is checked below
+        $before = $this->fingerprint(['request_receipt_checks']);
 
         foreach ([
             ['storeName' => 'CONTINENTE ANTAS'] + $good,
@@ -273,7 +274,12 @@ final class ReceiptMatchApiTest extends HttpTestCase
             $this->assertGreaterThanOrEqual(400, $this->send($code, $refused, 'pedro@example.com')->status);
         }
 
-        $this->assertSame($before, $this->fingerprint());
+        $this->assertSame($before, $this->fingerprint(['request_receipt_checks']));
+        // the last refusal about the receipt (nothing_bought); the invalid body after it is not saved
+        $this->assertSame('nothing_bought', $this->fetchValue(
+            'SELECT c.refusal_code FROM request_receipt_checks c JOIN requests r ON r.id = c.request_id WHERE r.request_code = :code',
+            ['code' => $code]
+        ));
     }
 
     // --- helpers ---

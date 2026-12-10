@@ -11,6 +11,8 @@ use OndeVai\Services\SimulatedContinenteGateway;
 /** @var array<string, string> $errors */
 /** @var array<string, string> $old */
 /** @var list<array<string, mixed>> $ratings */
+/** @var array<string, mixed> $receipt see partials/receipt-check */
+/** @var string|null $receiptError */
 
 $editable = $delivery['status'] === RequestStatus::ACCEPTED;
 $handled = ChecklistRules::handledCount($delivery['items']);
@@ -85,6 +87,14 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
             || $delivery['status'] === RequestStatus::BOUGHT
             || ($delivery['status'] === RequestStatus::DELIVERED && $delivery['requester_confirmed_at'] !== null);
         ?>
+        <?= View::render('partials/receipt-check', [
+            'receipt' => $receipt,
+            'forHelper' => true,
+            'checkAction' => '/deliveries/' . $delivery['id'] . '/receipt-check',
+            'uploadAction' => '/deliveries/' . $delivery['id'] . '/receipt-upload',
+            'uploadError' => $receiptError,
+        ], null) ?>
+
         <section class="panel<?= $actionNeeded ? ' panel--highlight' : '' ?>" aria-labelledby="next-heading">
             <h2 id="next-heading">Next step</h2>
 

@@ -22,7 +22,7 @@ abstract class HttpTestCase extends TestCase
     private const WATCHED_TABLES = [
         'users', 'user_groups', 'group_members', 'requests', 'request_items', 'request_stores',
         'request_groups', 'assignments', 'till_transactions', 'points_ledger', 'ratings',
-        'distill_connections', 'distill_connect_codes', 'receipt_matches', 'receipt_match_lines',
+        'distill_connections', 'distill_connect_codes', 'receipt_matches', 'receipt_match_lines', 'guest_sessions', 'guest_session_requests', 'request_receipt_checks',
     ];
 
     private static ?PDO $pdo = null;
@@ -75,11 +75,13 @@ abstract class HttpTestCase extends TestCase
     /**
      * One fingerprint of all watched tables: if any row in them changes, the fingerprint changes.
      * Each row is turned into text (t::text), sorted, joined and hashed.
+     *
+     * @param list<string> $except watched tables a test checks itself
      */
-    protected function fingerprint(): string
+    protected function fingerprint(array $except = []): string
     {
         $parts = [];
-        foreach (self::WATCHED_TABLES as $table) {
+        foreach (array_diff(self::WATCHED_TABLES, $except) as $table) {
             // table names are fixed in the code above, never user input
             $parts[] = (string) self::$pdo->query("SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) FROM $table t")->fetchColumn();
         }

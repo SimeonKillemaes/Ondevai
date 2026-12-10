@@ -2,7 +2,7 @@
 -- Re-runnable: drops all tables and creates them again (all data is lost).
 -- Run with: php bin/db.php reset
 
-DROP TABLE IF EXISTS receipt_match_lines, receipt_matches, api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
+DROP TABLE IF EXISTS request_receipt_checks, guest_session_requests, guest_sessions, receipt_match_lines, receipt_matches, api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores CASCADE;
 
@@ -233,6 +233,36 @@ CREATE TABLE receipt_match_lines (
     price            numeric(8,2) NOT NULL CHECK (price >= 0)
 );
 
+-- Guest sessions OndeVai asked Distill for (API 4.1, use case 2). One session can cover several requests.
+CREATE TABLE guest_sessions (
+    id              serial PRIMARY KEY,
+    session_id      text NOT NULL UNIQUE,                 -- Distill's sessionId
+    helper_id       integer NOT NULL REFERENCES users (id),
+    return_url      text NOT NULL,                        -- the task page Distill sends the helper back to
+    link_expires_at timestamptz NOT NULL,
+    session_minutes smallint NOT NULL CHECK (session_minutes > 0),
+    -- the last result on the return page (shown only, never trusted for the request's status)
+    last_result     text CHECK (last_result IN ('sent', 'expired', 'cancelled', 'not_accepted')),
+    created_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE guest_session_requests (
+    guest_session_id integer NOT NULL REFERENCES guest_sessions (id) ON DELETE CASCADE,
+    request_id       integer NOT NULL REFERENCES requests (id),
+    PRIMARY KEY (guest_session_id, request_id)
+);
+
+-- Per request: when Distill was last asked for its lines (API 4.2, at most every 30 seconds) and
+-- what it answered, and why the last receipt was refused (from a PUT 3.2 or from a lookup)
+CREATE TABLE request_receipt_checks (
+    request_id     integer PRIMARY KEY REFERENCES requests (id),
+    last_lookup_at timestamptz,
+    lookup_status  text CHECK (lookup_status IN ('none', 'in_progress', 'expired', 'sent')),
+    refusal_code   text,
+    refused_at     timestamptz
+);
+
+CREATE INDEX guest_session_requests_request ON guest_session_requests (request_id);
 CREATE INDEX receipt_matches_reference ON receipt_matches (receipt_reference);
 CREATE INDEX receipt_match_lines_match ON receipt_match_lines (receipt_match_id);
 CREATE INDEX requests_status_deadline ON requests (status, deadline);

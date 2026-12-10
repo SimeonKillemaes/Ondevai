@@ -10,6 +10,7 @@ use OndeVai\Services\RequestValidator;
 /** @var list<array<string, mixed>> $ratings */
 /** @var array<string, string> $errors rating errors */
 /** @var array<string, string> $old */
+/** @var array<string, mixed> $receipt see partials/receipt-check */
 
 $helperFirstName = $request['helper_name'] !== null ? explode(' ', $request['helper_name'])[0] : '';
 
@@ -44,6 +45,17 @@ $cancelReasons = [
     <p class="alert alert--notice"><?= e($cancelReasons[$request['cancel_reason']]) ?></p>
 <?php elseif ($request['status'] === RequestStatus::EXPIRED): ?>
     <p class="alert alert--notice">Nobody accepted this request before the deadline.</p>
+<?php endif; ?>
+
+<?php if ($request['status'] === RequestStatus::ACCEPTED && $receipt['configured'] && $receipt['waiting']): ?>
+    <div class="section-gap">
+    <?= View::render('partials/receipt-check', [
+        'receipt' => $receipt,
+        'forHelper' => false,
+        'checkAction' => '/requests/' . $request['id'] . '/receipt-check',
+        'uploadAction' => null,
+    ], null) ?>
+    </div>
 <?php endif; ?>
 
 <?php if ($request['status'] === RequestStatus::DELIVERED): ?>

@@ -45,6 +45,7 @@ return function (Router $router): void {
     $router->post('/requests/{id}/cancel', fn (string $id) => requestController()->cancel($id));
     $router->post('/requests/{id}/paid', fn (string $id) => requestController()->confirmPaid($id));
     $router->post('/requests/{id}/rating', fn (string $id) => requestController()->rate($id));
+    $router->post('/requests/{id}/receipt-check', fn (string $id) => requestController()->receiptCheck($id));
 
     $router->get('/bring-along', fn () => bringAlongController()->index());
     $router->get('/bring-along/requests/{id}', fn (string $id) => bringAlongController()->show($id));
@@ -58,6 +59,12 @@ return function (Router $router): void {
     $router->post('/deliveries/{id}/nothing-available', fn (string $id) => deliveryController()->nothingAvailable($id));
     $router->post('/deliveries/{id}/payment-received', fn (string $id) => deliveryController()->paymentReceived($id));
     $router->post('/deliveries/{id}/rating', fn (string $id) => deliveryController()->rate($id));
+    $router->post('/deliveries/{id}/receipt-upload', fn (string $id) => deliveryController()->receiptUpload($id));
+    $router->post('/deliveries/{id}/receipt-check', fn (string $id) => deliveryController()->receiptCheck($id));
+
+    // Fake Distill guest page: only with DISTILL_CLIENT=fake, never in production (404 otherwise)
+    $router->get('/dev/fake-distill/guest/{sessionId}', fn (string $sessionId) => fakeDistillController()->show($sessionId));
+    $router->post('/dev/fake-distill/guest/{sessionId}', fn (string $sessionId) => fakeDistillController()->act($sessionId));
 
     $router->get('/rewards', fn () => rewardsController()->index());
 

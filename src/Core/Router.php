@@ -121,7 +121,7 @@ final class Router
             '#\{[A-Za-z_]+\}|[^{]+#',
             fn (array $part): string => match (true) {
                 $part[0] === '{code}' => '([A-Za-z0-9]+)',
-                $part[0] === '{connectionId}' => '([A-Za-z0-9_-]+)',
+                $part[0] === '{connectionId}', $part[0] === '{sessionId}' => '([A-Za-z0-9_-]+)',
                 $part[0][0] === '{' => '(\d+)',
                 default => preg_quote($part[0], '#'),
             },

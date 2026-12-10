@@ -19,7 +19,8 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 - Integration step 3 (connecting accounts, 10/12/2026): Unit 345, Integration 177 and HTTP 149 tests, all pass, plus `tests/e2e/connect.spec.ts` (desktop and phone). New: `ConnectRulesTest`, `ConnectionServiceTest`, `tests/Http/ConnectFlowTest.php` (own test server on port **8014**). The Playwright test never reaches Distill: it reads OndeVai's redirect without following it.
 - Integration step 4 (3.1 and 3.3, 10/12/2026): new `MoneyTest`, `tests/Unit/Api/ApiKernelTest.php` (500 without details, 503 when the database is down), `tests/Integration/RequestUpdatedAtTest.php` (every status change sets `requests.updated_at`) and `tests/Http/HelperRequestsApiTest.php` (own test server on port **8015**).
 - Integration step 5 (3.2 receipt match, 10/12/2026): new `ReceiptMatchValidatorTest`, `ReceiptMatchRulesTest` (incl. every store name and the October time change), `ConcurrentReceiptMatchTest` (two processes), `ReceiptMatchPointsTest` and `tests/Http/ReceiptMatchApiTest.php` (own test server on port **8016**).
-- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8016 free, so stop your own `php -S` first.
+- Integration step 6 (Upload receipt, 4.1 and 4.2, 10/12/2026): new `HttpDistillClientTest`, `FakeDistillClientTest`, `ReceiptCheckStateTest`, `ReceiptRefusalTextTest`, `DistillConfigTest`, `GuestSessionServiceTest`, `ReceiptLookupTest`, `DistillCallLogTest`, `tests/Http/GuestSessionFlowTest.php` (own test servers on ports **8017** and **8018**, with the fake Distill) and `tests/e2e/receipt.spec.ts`. No automated test calls the real Distill: with `APP_ENV=test` the real client is never used.
+- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8018 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
 ### Known limitations
@@ -350,3 +351,22 @@ The command used below (called **PUT** in the table):
 | A5.6 | Change `"sendId"` to `snd_manual_2`; run PUT | `409` `receipt_already_used` | As expected | 10/12/2026 |
 | A5.7 | In the app as Pedro: open My deliveries → JNA2P7EF. As Joana (`joana@example.com`): open the request | Both show €5.18 with "✓ receipt checked by Distill" (not "confirmed by Continente") | As expected | 10/12/2026 |
 | A5.8 | After the deploy: run the migration `database/migrations/2026-12-10_receipt_matches.sql` on Neon main, then PUT against `https://ondevai.onrender.com` with the production key and `X-Acting-User: ana@example.com` (not connected) | `403` `not_connected`: key and endpoint work | | |
+
+### Integration step 6 – Upload receipt as a guest (US-34, US-35, US-37; contract 4.1, 4.2)
+
+First `php bin/db.php reset` (new tables `guest_sessions`, `guest_session_requests`, `request_receipt_checks`). These checks use the **fake** Distill: nothing goes to the real Distill, and no key is needed. Pedro (`pedro@example.com`) is the helper of `JNA2P7EF` (request 32, Joana's); password `ondevai`. Use a private window for Joana (`joana@example.com`).
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A6.1 | `.env` without `DISTILL_CLIENT`, `DISTILL_BASE_URL` and `DISTILL_PARTNER_KEY`; start the app; as Pedro open My deliveries → JNA2P7EF | No "Receipt" card; Next step and Report payment as before | As expected | 10/12/2026 |
+| A6.2 | Add `DISTILL_CLIENT=fake` to `.env`, restart `php -S`, reload the page | A "Receipt" card above Next step with **Upload receipt** and **Check again**; "No receipt? Report the payment in Next step." | As expected | 10/12/2026 |
+| A6.3 | Click **Upload receipt** | Page "Fake Distill – development only" with a session `gs_fake_…` and `JNA2P7EF` for Joana | As expected | 10/12/2026 |
+| A6.4 | As Joana open the request (`/requests/32`) | "Waiting for the receipt from Distill" with **Check again** | As expected | 10/12/2026 |
+| A6.5 | Joana clicks **Check again** at once; wait 30 seconds and click again | First "Checked a moment ago. Try again in a few seconds.", then "Distill has nothing for this request yet." | As expected | 10/12/2026 |
+| A6.6 | Pedro, on the fake page: **Send with a wrong store** | Back on `/deliveries/32` (no `?sessionId` in the address): "OndeVai did not accept the receipt. OndeVai does not know the store on the receipt."; the card says the same and what to do; still *Accepted* | As expected | 10/12/2026 |
+| A6.7 | **Upload receipt** → **Let time run out** | "Your 10 minutes ran out. Nothing was saved."; **Upload receipt** still there; no waiting message | As expected | 10/12/2026 |
+| A6.8 | **Upload receipt** → **Leave (back button)** | "You left Distill before sending. Nothing was sent." | As expected | 10/12/2026 |
+| A6.9 | **Upload receipt** → **Send** | "Receipt received. Distill checked the amount."; status *Bought*; €2,98 or similar with "✓ receipt checked by Distill"; no Upload button any more. Joana's page shows the same amount and label | As expected | 10/12/2026 |
+| A6.10 | Type `/deliveries/32?sessionId=gs_made_up&result=expired` in the address bar | Goes to `/deliveries/32` without any message | As expected | 10/12/2026 |
+| A6.11 | Remove `DISTILL_CLIENT=fake`, restart, open the fake page address from A6.3 again | "This page does not exist." (404) | As expected | 10/12/2026 |
+| A6.12 | After the deploy: run `database/migrations/2026-12-10_guest_sessions.sql` on Neon main; set `APP_BASE_URL=https://ondevai.onrender.com` on Render; open a delivery on the live site | The page works as before; no "Receipt" card until `DISTILL_BASE_URL` and `DISTILL_PARTNER_KEY` are set on Render | | |

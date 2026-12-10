@@ -211,7 +211,7 @@ Users, groups and requests as described in `SPEC.md` §5, so every screen has co
 
 ## 5. New in Assignment 3: integration with Distill
 
-**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data), `receipt_matches`, `receipt_match_lines`, `request_items.receipt_price` and `assignments.verified_by` since step 5 (endpoint 3.2; migration `database/migrations/2026-12-10_receipt_matches.sql`). `guest_sessions` and `guest_session_requests` are still a proposal; each is added in the step that first needs it. All existing tables stay.
+**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data), `receipt_matches`, `receipt_match_lines`, `request_items.receipt_price` and `assignments.verified_by` since step 5 (endpoint 3.2; migration `database/migrations/2026-12-10_receipt_matches.sql`), `guest_sessions`, `guest_session_requests` and `request_receipt_checks` since step 6 (Upload receipt, 4.1 and 4.2; migration `database/migrations/2026-12-10_guest_sessions.sql`). All existing tables stay.
 
 ### 5.1 Overview
 
@@ -226,6 +226,7 @@ erDiagram
     users ||--o{ guest_sessions : "starts"
     guest_sessions ||--|{ guest_session_requests : "covers"
     requests ||--o{ guest_session_requests : ""
+    requests ||--o| request_receipt_checks : "is looked up"
 ```
 
 `api_calls` has no foreign keys on purpose: it must also log calls with an unknown email or an unknown request code.
@@ -334,6 +335,7 @@ Guest sessions OndeVai asked Distill for (use case 2).
 | id | serial | **PK** |
 | session_id | text | not null, unique; Distill's `sessionId`, e.g. `gs_7d4e5f6a` |
 | helper_id | integer | not null, **FK → users.id** |
+| return_url | text | not null; the task page Distill sends the helper back to (`APP_BASE_URL` + `/deliveries/{id}`) |
 | link_expires_at | timestamptz | not null; `linkExpiresAt` |
 | session_minutes | smallint | not null, > 0; `sessionMinutes` |
 | last_result | text | null; one of `sent`, `expired`, `cancelled`, `not_accepted`; the last `result` on the return page (shown only, never trusted for status) |
@@ -348,7 +350,20 @@ Guest sessions OndeVai asked Distill for (use case 2).
 
 Index: `guest_session_requests (request_id)`.
 
-*Why:* one session can cover several requests (contract 4.1), hence the link table. The sessions give the waiting state (US-35): a request is "waiting for the receipt" while it is *accepted*, has a session and has no `receipt_matches` row. The newest session of a helper is the current one; Distill closes the older ones. `return` parameters are checked against `session_id` and `helper_id`, so a made-up link cannot change anything.
+*Why:* one session can cover several requests (contract 4.1), hence the link table. The sessions give the waiting state (US-35): a request is "waiting for the receipt" while it is *accepted* and its newest session came back with `sent`, or has no result yet and can still be running (`link_expires_at` + `session_minutes`). The newest session of a helper is the current one; Distill closes the older ones. The return page's parameters are checked against `session_id`, `helper_id` and the request, so a made-up link cannot change anything; the request's status always comes from OndeVai's own tables.
+
+#### request_receipt_checks
+Per request: the last lookup at Distill (contract 4.2) and the last refused receipt.
+
+| Column | Type | Rules |
+|---|---|---|
+| request_id | integer | **PK**, **FK → requests.id** |
+| last_lookup_at | timestamptz | null; when Distill was last asked (at most once every 30 seconds per request) |
+| lookup_status | text | null; one of `none`, `in_progress`, `expired`, `sent`: Distill's last answer |
+| refusal_code | text | null; the error code of the last refused receipt (`store_not_allowed`, …), from a PUT 3.2 or a lookup |
+| refused_at | timestamptz | null; when it was refused |
+
+*Why:* the 30-second limit must hold across page loads, browsers and both people (requester and helper), so it is stored, and claimed with one `INSERT … ON CONFLICT DO UPDATE … WHERE` so two page loads cannot both call Distill. The refusal is saved after the rollback of the refused send, so the task page can explain it (US-37). A new guest session clears `lookup_status` and the refusal.
 
 #### api_calls
 A log of every API call, in both directions.
@@ -362,19 +377,19 @@ A log of every API call, in both directions.
 | method | text | not null |
 | path | text | not null; path and query string (no secrets travel in URLs) |
 | status | smallint | not null; the HTTP status, or 0 when an outbound call got no answer |
-| error_code | text | null; the contract's error code when status ≥ 400 |
+| error_code | text | null; the contract's error code when status ≥ 400; for an outbound call also `unavailable` (no answer) or `bad_response` (an answer not in the contract's shape) |
 | request_code | char(8) | null; the request code when the path has one |
 | duration_ms | integer | null |
 | created_at | timestamptz | not null, default now() |
 
 Indexes: `api_calls (request_code, created_at)`, `api_calls (created_at)`.
 
-*Why:* the contract accepts the risk that a key holder can name any email, on condition that every call is logged with the key and the acting user. The key itself is never stored, nor are bodies (receipt lines, one-time codes). `acting_user` is text, not a foreign key, so calls with unknown emails are logged too. `error_code` and `request_code` let the task page explain a refused receipt after `result=not_accepted`.
+*Why:* the contract accepts the risk that a key holder can name any email, on condition that every call is logged with the key and the acting user. The key itself is never stored, nor are bodies (receipt lines, one-time codes). `acting_user` is text, not a foreign key, so calls with unknown emails are logged too. `error_code` and `request_code` help to trace a refused receipt; the reason shown on the task page comes from `request_receipt_checks`.
 
 ### 5.4 Indexes added (besides PKs and unique constraints)
 
 - `receipt_matches (receipt_reference)`: the `receipt_already_used` check
 - `receipt_match_lines (receipt_match_id)`: replacing a match's lines on a retry
 - `guest_session_requests (request_id)`: the waiting state on a request page
-- `api_calls (request_code, created_at)`: last refusal for a request
+- `api_calls (request_code, created_at)`: the calls about one request
 - `api_calls (created_at)`: reading the log

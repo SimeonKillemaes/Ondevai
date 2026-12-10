@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 /**
  * End-to-end tests run the real app (php -S) against the Neon TEST branch,
@@ -51,6 +52,11 @@ export default defineConfig({
       DATABASE_URL: testDatabaseUrl,
       APP_ENV: 'test',
       GEOCODER: 'fake',
+      // never the real Distill: the pretend one, with its guest page on this same server
+      DISTILL_CLIENT: 'fake',
+      // absolute: php -S runs from public/, and the fake's files must never be inside it
+      DISTILL_FAKE_DIR: resolve('test-results/fake-distill'),
+      APP_BASE_URL: 'http://localhost:8000',
     },
   },
 });

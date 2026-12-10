@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OndeVai\Controllers;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use OndeVai\Api\ActingUserResolver;
+use OndeVai\Api\ApiException;
+use OndeVai\Core\HttpException;
+use OndeVai\Core\Request;
+use OndeVai\Core\Response;
+use OndeVai\Repositories\GuestSessionRepository;
+use OndeVai\Services\AcceptedRequestList;
+use OndeVai\Services\DistillConfig;
+use OndeVai\Services\ReceiptMatchService;
+
+/**
+ * A pretend Distill guest page, for local work and the automated tests only: /dev/fake-distill/guest/{id}.
+ * It exists only with DISTILL_CLIENT=fake and never in production (DistillConfig::isFakeMode()); otherwise
+ * every address here is a 404.
+ *
+ * Like the real Distill, "Send" sends the receipt through the same service as PUT 3.2 (source
+ * distill_guest), then sends the helper back to the returnUrl with ?sessionId=…&result=….
+ */
+final class FakeDistillController extends Controller
+{
+    public const ACTIONS = ['send' => 'sent', 'not_accepted' => 'not_accepted', 'expire' => 'expired', 'cancel' => 'cancelled'];
+    private const FAKE_PRICE_CENTS = 199;
+    private const UNKNOWN_STORE = 'CONTINENTE LOJA INVENTADA';
+
+    public function __construct(
+        private readonly GuestSessionRepository $sessions,
+        private readonly AcceptedRequestList $acceptedRequests,
+        private readonly ReceiptMatchService $receiptMatch,
+        private readonly ActingUserResolver $actingUsers,
+    ) {
+    }
+
+    /** GET /dev/fake-distill/guest/{sessionId} */
+    public function show(string $sessionId): void
+    {
+        $session = $this->findSession($sessionId);
+
+        $this->render('dev/fake-distill', [
+            'title' => 'Fake Distill – development only',
+            'session' => $session,
+            'requests' => $this->requestsOf($session),
+        ]);
+    }
+
+    /** POST /dev/fake-distill/guest/{sessionId} – one of the four buttons */
+    public function act(string $sessionId): void
+    {
+        $session = $this->findSession($sessionId);
+        $this->verifyCsrf();
+
+        $action = Request::post('action');
+        $result = self::ACTIONS[$action] ?? throw new HttpException(400, 'Unknown action.');
+
+        // A pretend receipt only for the task page the helper came from (the real Distill lets them choose)
+        $request = $this->taskPageRequest($session);
+        if ($request !== null && ($action === 'send' || $action === 'not_accepted')) {
+            try {
+                $this->receiptMatch->match($this->actingUsers->resolve($session['helper_email']), $request['code'], self::receiptFor($request, $action === 'not_accepted'));
+            } catch (ApiException) {
+                $result = 'not_accepted';                // OndeVai saved the reason; the task page shows it
+            }
+        }
+
+        Response::redirect($session['return_url'] . '?' . http_build_query(['sessionId' => $session['session_id'], 'result' => $result]));
+    }
+
+    /** @return array<string, mixed> */
+    private function findSession(string $sessionId): array
+    {
+        if (!DistillConfig::isFakeMode()) {
+            throw new HttpException(404, 'This page does not exist.');
+        }
+
+        return $this->sessions->find($sessionId) ?? throw new HttpException(404, 'This page does not exist.');
+    }
+
+    /**
+     * The request of the returnUrl (/deliveries/{id}), if the session covers it and it is still accepted.
+     *
+     * @param array<string, mixed> $session
+     * @return array<string, mixed>|null
+     */
+    private function taskPageRequest(array $session): ?array
+    {
+        $taskPageId = (int) basename((string) parse_url($session['return_url'], PHP_URL_PATH));
+        foreach ($this->acceptedRequests->forHelperWithIds((int) $session['helper_id']) as $row) {
+            if ($row['id'] === $taskPageId && in_array($taskPageId, $this->sessions->requestIdsOf((int) $session['id']), true)) {
+                return $row['request'];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The session's requests that are still accepted by its helper, in the shape of 3.1.
+     *
+     * @param array<string, mixed> $session
+     * @return list<array<string, mixed>>
+     */
+    private function requestsOf(array $session): array
+    {
+        $ids = $this->sessions->requestIdsOf((int) $session['id']);
+        $requests = [];
+        foreach ($this->acceptedRequests->forHelperWithIds((int) $session['helper_id']) as $row) {
+            if (in_array($row['id'], $ids, true)) {
+                $requests[] = $row['request'];
+            }
+        }
+
+        return $requests;
+    }
+
+    /**
+     * A pretend receipt in the shape of contract 3.2: every item bought at 1,99 each, bought now in the
+     * first allowed store. With $wrongStore a store OndeVai does not know, so OndeVai refuses it.
+     *
+     * @param array<string, mixed> $request
+     * @return array<string, mixed>
+     */
+    private static function receiptFor(array $request, bool $wrongStore): array
+    {
+        $now = new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon'));
+        $items = [];
+        $total = 0;
+        foreach ($request['items'] as $item) {
+            $price = self::FAKE_PRICE_CENTS * $item['quantity'];
+            $total += $price;
+            $items[] = ['itemId' => $item['itemId'], 'outcome' => 'bought', 'lines' => [[
+                'lineId' => 'ln_fake_' . bin2hex(random_bytes(6)),
+                'name' => mb_strtoupper($item['product']),
+                'brand' => $item['brand'],
+                'quantity' => $item['quantity'],
+                'unit' => 'each',
+                'unitPriceCents' => self::FAKE_PRICE_CENTS,
+                'priceCents' => $price,
+            ]]];
+        }
+
+        return [
+            'receiptReference' => 'rcp_fake_' . bin2hex(random_bytes(8)),
+            'sendId' => 'snd_fake_' . bin2hex(random_bytes(6)),
+            'source' => 'distill_guest',
+            'storeName' => $wrongStore ? self::UNKNOWN_STORE : mb_strtoupper($request['allowedStores'][0]['name'] ?? ''),
+            'purchaseDate' => $now->format('Y-m-d'),
+            'purchaseTime' => $now->format('H:i'),
+            'receiptTotalCents' => $total + 500,                 // the helper also bought something for themself
+            'items' => $items,
+            'totalCents' => $total,
+        ];
+    }
+}

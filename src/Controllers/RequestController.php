@@ -13,6 +13,7 @@ use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\ClosingService;
+use OndeVai\Services\ReceiptLookupService;
 use OndeVai\Services\RequestService;
 use OndeVai\Services\RequestStatus;
 use OndeVai\Services\RequestValidator;
@@ -32,6 +33,7 @@ final class RequestController extends Controller
         private readonly StoreRepository $stores,
         private readonly GroupRepository $groups,
         private readonly ClosingService $closing,
+        private readonly ReceiptLookupService $receipts,
     ) {
     }
 
@@ -82,8 +84,27 @@ final class RequestController extends Controller
     public function show(string $id): void
     {
         $userId = Auth::requireLogin();
+        $request = $this->findOwnRequest($userId, (int) $id);
+
+        // Accepted: ask Distill whether a receipt got lost (at most every 30 s, never blocks the page; US-35)
+        if ($request['status'] === RequestStatus::ACCEPTED) {
+            $this->receipts->lookupQuietly((int) $request['id'], ReceiptLookupService::PAGE_LOAD_TIMEOUT);
+        }
 
         $this->renderShow($userId, (int) $id, []);
+    }
+
+    /** POST /requests/{id}/receipt-check – "Check again" by the requester (US-35); X-Acting-User stays the helper */
+    public function receiptCheck(string $id): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+        $request = $this->findOwnRequest($userId, (int) $id);   // only the requester; anyone else: 404, no call
+
+        $result = $this->receipts->lookupQuietly((int) $request['id'], ReceiptLookupService::CHECK_AGAIN_TIMEOUT);
+        [$type, $message] = ReceiptLookupService::message($result, false, '');
+        Session::flash($type, $message);
+        Response::redirect('/requests/' . $request['id']);
     }
 
     /** POST /requests/{id}/paid – "I have paid and received my groceries" (US-16) */
@@ -135,6 +156,7 @@ final class RequestController extends Controller
             'ratings' => $this->closing->ratingsFor($requestId),
             'errors' => $errors,
             'old' => $old,
+            'receipt' => $this->receipts->panel($requestId, $request['status'], ''),
         ], $status);
     }
 
