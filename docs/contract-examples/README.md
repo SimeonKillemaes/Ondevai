@@ -1,4 +1,4 @@
-# Contract examples (API contract v1, draft 0.3)
+# Contract examples (API contract v1, draft 0.4)
 
 The example files of section 7 of `docs/API_CONTRACT.md`. Both sides test that they send and accept exactly these shapes. Store ids and names are OndeVai's real ones; codes, items and emails are illustrative (contract, section 1).
 

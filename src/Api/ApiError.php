@@ -77,7 +77,7 @@ enum ApiError: string
             self::ReceiptAlreadyUsed => 'This receipt was already sent to OndeVai.',
             self::ItemsIncomplete => 'Every item of the request must appear exactly once.',
             self::NothingBought => 'Nothing for this request is on the receipt. Close the request in OndeVai as nothing available.',
-            self::BrandRuleBroken => 'The requester wants only this brand, so another brand cannot be sent as an alternative.',
+            self::BrandRuleBroken => 'This item cannot be sent as an alternative: either the requester wants only this brand, or the list names no brand.',
             self::LineAlreadyUsed => 'A receipt line is already assigned to another request.',
             self::PurchaseTimeMissing => 'The purchase date or time is missing. Check the receipt.',
             self::StoreUnknown => 'OndeVai does not know this store. Check the store name on the receipt.',

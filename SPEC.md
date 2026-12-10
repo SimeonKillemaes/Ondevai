@@ -205,7 +205,7 @@ As a helper, I want the lines from my receipt to be checked by OndeVai so that t
   6. Status and repeats (see below): 409 `request_not_accepted`, `already_matched` or `receipt_already_used`.
   7. Every item of the request appears exactly once, and no other item: 400 `items_incomplete`.
   8. Every item is skipped, or `totalCents` is 0: 422 `nothing_bought`. The helper closes the request as "nothing available" (US-10) instead.
-  9. `alternative` on an `only_this_brand` item: 422 `brand_rule_broken`. `alternative` on an item without a brand is allowed.
+  9. `alternative` on an `only_this_brand` item, or on an item without a brand: 422 `brand_rule_broken`. Distill decides the outcome; OndeVai only checks that it fits the item and never compares the brand on the receipt line with the brand on the list.
   10. A `lineId` already assigned to another request: 409 `line_already_used`.
   11. `purchaseDate` or `purchaseTime` is null: 422 `purchase_time_missing`.
   12. `storeName` is null or matches no OndeVai store: 422 `store_unknown`. Names match when they are the same after ignoring capitals, accents, extra spaces and any part in brackets. The store is not one of the request's stores: 422 `store_not_allowed`.

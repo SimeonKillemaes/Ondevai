@@ -1912,3 +1912,147 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-10 10:51 · Claude Code
+
+**Prompt**
+> it is added
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:56 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> S C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> $KEY = (Get-Clipboard).Trim()      # first copy the production key from your password manager
+> >> $KEY.Length                         # 64
+> >> curl.exe -i -X POST -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{\"code\":\"PASTE_CODE_HERE\"}' https://ondevai.onrender.com/api/v1/connections/exchange
+> 3
+> curl: (6) Could not resolve host: Bearer
+> curl: (3) URL rejected: Malformed input to a URL function
+> curl: (3) URL rejected: Malformed input to a URL function
+> HTTP/1.1 401 Unauthorized
+> Date: Thu, 10 Dec 2026 10:55:54 GMT
+> Content-Type: application/json; charset=utf-8
+> Transfer-Encoding: chunked
+> Connection: keep-alive
+> Cache-Control: no-store
+> rndr-id: 870f0a9b-de50-4487
+> Server: cloudflare
+> vary: Accept-Encoding
+> x-powered-by: PHP/8.3.37
+> x-render-origin-server: Apache/2.4.71 (Debian)
+> cf-cache-status: DYNAMIC
+> CF-RAY: a67bb84c7fb34266-LIS
+> alt-svc: h3=":443"; ma=86400
+>
+> {"error":{"code":"invalid_key","message":"The partner key is missing or wrong."}}
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:57 · Claude Code
+
+**Prompt**
+> Do I need to do it now?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:58 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> $KEY = (Get-Clipboard | Where-Object { $_ -match '^\s*[0-9a-f]{64}\s*$' } | Select-Object -First 1).Trim()
+> >> $KEY.Length    # 64
+> >> curl.exe -i -H "Authorization: Bearer $KEY" https://ondevai.onrender.com/api/v1/ping
+> >> Set-Clipboard -Value " "; Remove-Variable KEY
+> You cannot call a method on a null-valued expression.
+> At line:1 char:1
+> + $KEY = (Get-Clipboard | Where-Object { $_ -match '^\s*[0-9a-f]{64}\s* ...
+> + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+>     + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+>     + FullyQualifiedErrorId : InvokeMethodOnNull
+>  
+> 3
+> curl: (6) Could not resolve host: Bearer
+> curl: (3) URL rejected: Malformed input to a URL function
+> curl: (3) URL rejected: Malformed input to a URL function
+> HTTP/1.1 401 Unauthorized
+> Date: Thu, 10 Dec 2026 10:57:43 GMT
+> Content-Type: application/json; charset=utf-8
+> Transfer-Encoding: chunked
+> Connection: keep-alive
+> Cache-Control: no-store
+> rndr-id: 7077796a-907b-4b8c
+> Server: cloudflare
+> vary: Accept-Encoding
+> x-powered-by: PHP/8.3.37
+> x-render-origin-server: Apache/2.4.71 (Debian)
+> cf-cache-status: DYNAMIC
+> CF-RAY: a67bbaf89961e3c0-LIS
+> alt-svc: h3=":443"; ma=86400
+>
+> {"error":{"code":"invalid_key","message":"The partner key is missing or wrong."}}
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai>
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 11:02 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> One clarification to ask for:
+>
+> ~ alternative is now allowed on any "other brand is fine" item, including one with no brand. But if Joana's list says just "Açúcar 1 kg" with no brand, nothing can count as "another brand".
+>
+> ~ Propose: when the list item has no brand, a matched line is always bought. alternative is only used when the list names a brand and a different one was taken. Otherwise our matcher and his check could disagree on the same line.
+>
+> I'd agree with his proposal. It's a better rule than what I put in draft 0.3. "Alternative" only means something when the list names a brand, so this way his matcher and our check always give the same answer for the same line.
+>
+> The rule to agree on
+>
+> Item without a brand: any matching line is bought, and alternative is refused.
+> Item with a brand and other_brand_ok: same brand gives bought, a different brand gives alternative.
+> Item with a brand and only_this_brand: same brand gives bought. A different brand is never sent; that item is skipped, as now.
+> Who decides the outcome: Distill. OndeVai checks only that the outcome fits the item (brand or no brand, and its rule). It never compares the brand printed on the line with the brand on the list, because receipt names like "LEITE MG MIMOSA" are too messy for that. So the two sides can't disagree.
+>
+> One thing to settle with him: what OndeVai answers when alternative comes in for an item without a brand. My suggestion is to reuse 422 brand_rule_broken with a wider meaning, so there's no new error code and no new example file.
+>
+> What to change in the contract (by hand)
+>
+> Section 3.2, Fields. Replace the outcome bullet with:
+>
+> outcome: bought, alternative or skipped. bought and alternative need at least one line; skipped has none. alternative is only allowed on an other_brand_ok item that names a brand, when a different brand was taken. An item without a brand is always bought when a line covers it. Distill decides the outcome; OndeVai only checks that it fits the item.
+>
+> Section 3.2, the example body. Item 103 "Ovos" has no brand but is sent as alternative, which breaks the new rule. Give it a brand in both the 3.1 and the 3.2 examples, for example "brand": "Continente". The line "OVOS SOLO M 12UN" then really is another brand. Do the same in accepted-requests.json and receipt-match-member.json.
+> Section 3.2, errors table. In the brand_rule_broken row, change "When" to:
+>
+> alternative on an only_this_brand item, or on an item without a brand
+>
+> Section 5, the brand row. Add: "An item without a brand is never sent as alternative."
+> New section 11, Changes since draft 0.3:
+> 3.2: alternative only on an other_brand_ok item that names a brand; an item without a brand is always bought. This replaces the part of change 6 in section 9 that allowed alternative without a brand. brand_rule_broken also covers alternative on an item without a brand. Example item 103 now has a brand.
+> Line 3: set the status to draft 0.4.
+> </pasted_content id="7975">
+
+**Result:** Contract draft 0.4 (Distill's proposal): alternative only on an other_brand_ok item with a brand, brand_rule_broken widened, example item 103 has a brand; SPEC and data-model aligned.
+
+---
+
+## 2026-12-10 11:03 · Claude Code
+
+**Prompt**
+> yes and commit
+
+**Result:** _(add a short note)_
+
+---

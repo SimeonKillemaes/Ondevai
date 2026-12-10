@@ -1,6 +1,6 @@
 # OndeVai x Distill: API Contract (version 1)
 
-**Status:** draft 0.3 for review by both sides, 10 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10). Nothing is built against this until both owners approve it.
+**Status:** draft 0.4 for review by both sides, 10 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10, since 0.3 in section 11). Nothing is built against this until both owners approve it.
 
 | | OndeVai | Distill |
 |---|---|---|
@@ -167,7 +167,7 @@ X-Acting-User: ana@example.com
       "items": [
         { "itemId": 101, "position": 1, "product": "Leite meio-gordo", "brand": null, "rule": "other_brand_ok", "quantity": 2 },
         { "itemId": 102, "position": 2, "product": "Café", "brand": "Delta", "rule": "only_this_brand", "quantity": 1 },
-        { "itemId": 103, "position": 3, "product": "Ovos", "brand": null, "rule": "other_brand_ok", "quantity": 1 }
+        { "itemId": 103, "position": 3, "product": "Ovos", "brand": "Continente", "rule": "other_brand_ok", "quantity": 1 }
       ]
     }
   ]
@@ -235,7 +235,7 @@ Content-Type: application/json
 - The purchase counts as after acceptance when its minute (Europe/Lisbon) is the same as or later than the minute of `acceptedAt`. A receipt has no seconds, so a purchase in the minute of acceptance is accepted.
 - `receiptTotalCents`: the whole receipt's total, for information. Not compared with `totalCents`.
 - `items`: every item of the request exactly once.
-- `outcome`: `bought`, `alternative` or `skipped`. `bought` and `alternative` need at least one line; `skipped` has none. `alternative` is allowed on every `other_brand_ok` item, also one without a brand.
+- `outcome`: `bought`, `alternative` or `skipped`. `bought` and `alternative` need at least one line; `skipped` has none. `alternative` is only allowed on an `other_brand_ok` item that names a brand, when a different brand was taken. An item without a brand is always `bought` when a line covers it. Distill decides the outcome; OndeVai only checks that it fits the item.
 - At least one item must be `bought` or `alternative`, and `totalCents` must be more than 0. A receipt where everything is skipped is not sent: the helper closes the request in OndeVai as "nothing available".
 - `lines`: the receipt lines that cover the item. Several lines are allowed (two separate milk lines). A line that was split shows only the part assigned to this request.
 - `totalCents`: the sum of every `priceCents` in the body. This becomes the amount the requester repays.
@@ -270,7 +270,7 @@ OndeVai makes the checks in the order of this table and answers with the first o
 | 409 | `receipt_already_used` | This `receiptReference` was used before with a different `sendId` |
 | 400 | `items_incomplete` | An item of the request is missing or appears twice |
 | 422 | `nothing_bought` | Every item is skipped, or `totalCents` is 0 |
-| 422 | `brand_rule_broken` | `alternative` on an `only_this_brand` item |
+| 422 | `brand_rule_broken` | `alternative` on an `only_this_brand` item, or on an item without a brand |
 | 409 | `line_already_used` | A `lineId` is already assigned to another request |
 | 422 | `purchase_time_missing` | `purchaseDate` or `purchaseTime` is null |
 | 422 | `store_unknown` | `storeName` is null or matches no OndeVai store |
@@ -406,7 +406,7 @@ Errors: 401 `invalid_key` · 403 `not_the_helper` (the acting user is not the he
 | Each receipt line, or part of a split line, goes to at most one request | Distill before sending; OndeVai with `line_already_used` |
 | A receipt sent once cannot be sent again later for another request | OndeVai with `receipt_already_used` |
 | Every item of the request appears exactly once, with a valid outcome | Distill before sending; OndeVai with `items_incomplete` |
-| A different brand on an `only_this_brand` item is never sent as alternative | Distill (the line goes to the helper and the item is skipped); OndeVai with `brand_rule_broken` |
+| A different brand on an `only_this_brand` item is never sent as alternative. An item without a brand is never sent as alternative. | Distill (the line goes to the helper and the item is skipped); OndeVai with `brand_rule_broken` |
 | No line is sent as "flagged"; Send stays blocked until every flag is resolved | Distill |
 | Store is known and allowed; purchase came after acceptance | OndeVai (Distill only reports what it read) |
 | A send is accepted only while the request is accepted, or bought with the same receipt | OndeVai |
@@ -496,3 +496,12 @@ Proposed by OndeVai on 10 December 2026; to be approved by Distill.
 Proposed by OndeVai on 10 December 2026; to be approved by Distill.
 
 1. **Section 7**: new example file `connection-exchange-response.json`, the 201 response of `POST /connections/exchange` from section 2 (unchanged), so both sides can test the exchange against a file too.
+
+---
+
+## 11. Changes since draft 0.3
+
+Proposed by Distill and agreed by OndeVai on 10 December 2026.
+
+1. **3.2**: `alternative` only on an `other_brand_ok` item that names a brand; an item without a brand is always `bought`. Distill decides the outcome; OndeVai only checks that it fits the item. This replaces the part of change 6 in section 9 that allowed `alternative` without a brand. `brand_rule_broken` also covers `alternative` on an item without a brand. Example item 103 (3.1) now has a brand.
+2. **`error-brand_rule_broken.json`**: new message that fits both cases: "This item cannot be sent as an alternative: either the requester wants only this brand, or the list names no brand."
