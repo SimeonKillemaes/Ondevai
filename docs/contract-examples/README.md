@@ -1,9 +1,10 @@
-# Contract examples (API contract v1, draft 0.2)
+# Contract examples (API contract v1, draft 0.3)
 
 The example files of section 7 of `docs/API_CONTRACT.md`. Both sides test that they send and accept exactly these shapes. Store ids and names are OndeVai's real ones; codes, items and emails are illustrative (contract, section 1).
 
 | File | Shows | Taken from |
 |---|---|---|
+| `connection-exchange-response.json` | Response 201 of `POST /connections/exchange` | Contract section 2, unchanged (file added in draft 0.3) |
 | `accepted-requests.json` | Response of 3.1 with two requests | First request: contract 3.1. Second (`PDR7K4MW`): added, because the contract shows one |
 | `receipt-match-member.json` | Body of 3.2, use case 1: bought, alternative, skipped | Contract 3.2, unchanged |
 | `receipt-match-guest.json` | Body of 3.2, use case 2 | Added; matches the request in 4.1 (`FRN8D3LV`, item 210) |

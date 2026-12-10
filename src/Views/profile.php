@@ -10,6 +10,7 @@ use OndeVai\Services\PointsService;
 /** @var array<string, string> $errors */
 /** @var array<string, string> $cardOld */
 /** @var array<string, string> $cardErrors */
+/** @var array{connection_id: string, created_at: string}|null $distill the Distill connection (US-29/30) */
 ?>
 <div class="page-header">
     <h1>Your profile</h1>
@@ -107,6 +108,18 @@ use OndeVai\Services\PointsService;
 
             <button type="submit" class="button">Link card</button>
         </form>
+    <?php endif; ?>
+</section>
+
+<section class="panel" aria-labelledby="distill-heading">
+    <h2 id="distill-heading">Distill</h2>
+
+    <?php if ($distill !== null): ?>
+        <p>Connected to Distill since <strong><?= e(local_time($distill['created_at'], 'j M Y')) ?></strong>.</p>
+        <p class="muted">Distill can see the requests you accepted and send receipt lines for them.</p>
+        <a class="button button--danger" href="/profile/distill/disconnect">Disconnect</a>
+    <?php else: ?>
+        <p class="muted">Not connected. You connect from within Distill: tap "Connect OndeVai" there.</p>
     <?php endif; ?>
 </section>
 </div>

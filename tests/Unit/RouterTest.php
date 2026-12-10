@@ -158,6 +158,16 @@ final class RouterTest extends TestCase
         $this->assertSame([], $this->calls);
     }
 
+    public function testDeleteWithAConnectionIdPart(): void
+    {
+        $this->router->delete('/api/v1/connections/{connectionId}', function (string $id): void { $this->calls[] = "delete $id"; });
+
+        $this->assertSame(200, $this->router->dispatch('DELETE', '/api/v1/connections/con_4e8a9c21'));
+        $this->assertSame(405, $this->router->dispatch('GET', '/api/v1/connections/con_4e8a9c21'));
+        $this->assertSame(404, $this->router->dispatch('DELETE', '/api/v1/connections/con/4e8a'));
+        $this->assertSame(['delete con_4e8a9c21'], $this->calls);
+    }
+
     public function testListsEveryRouteWithItsMethod(): void
     {
         $this->addRequestRoutes();

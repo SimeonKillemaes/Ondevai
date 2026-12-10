@@ -22,6 +22,7 @@ abstract class HttpTestCase extends TestCase
     private const WATCHED_TABLES = [
         'users', 'user_groups', 'group_members', 'requests', 'request_items', 'request_stores',
         'request_groups', 'assignments', 'till_transactions', 'points_ledger', 'ratings',
+        'distill_connections', 'distill_connect_codes',
     ];
 
     private static ?PDO $pdo = null;

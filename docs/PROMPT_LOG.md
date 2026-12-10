@@ -1823,3 +1823,92 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-10 10:12 · Claude Code
+
+**Prompt**
+> help with 3
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:14 · Claude Code
+
+**Prompt**
+> it are 29 characters but that is fine I think, for 4 {"error":{"code":"invalid_key","message":"The partner key is missing or wrong."}}
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:15 · Claude Code
+
+**Prompt**
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> php -r 'echo bin2hex(random_bytes(32));' | Set-Clipboard
+> PS C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> (Get-Clipboard).Trim().Length
+> 29
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:24 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> Read CLAUDE.md, ARCHITECTURE.md, docs/data-model.md and docs/API_CONTRACT.md (section 2, "Connecting accounts", and the error codes). Task: step 3 of the integration, connecting a Distill account. Build exactly what the contract describes, nothing more.
+>
+> Connect page at /connect/distill?state=<state>&returnUrl=<url> (a normal web page, not under /api):
+> Validate the parameters first: returnUrl must start with Distill's origin from the contract (put the origin in configuration, not hard-coded in several places), and state must be present and of reasonable length. If not, show a friendly error page and never redirect to an address that isn't allowed.
+> Not logged in: send the user to log in (or register) and bring them back to the same connect page with the same parameters afterwards.
+> Logged in: show "Connect your Distill account?", with a short explanation of what Distill will be able to do (see their accepted requests and send receipt lines for them), the logged-in email, and Confirm and Cancel buttons. Use a POST form with CSRF.
+> Confirm: create a one-time code (random, at least 12 characters, stored only as a hash, single use, valid 5 minutes, linked to the user, the state and the returnUrl), then redirect to returnUrl?code=<code>&state=<state>.
+> Cancel: redirect to returnUrl?error=cancelled&state=<state>.
+> Pass state back unchanged, and URL-encode all parameters correctly.
+> POST /api/v1/connections/exchange (API layer from step 2):
+> Partner key required, no X-Acting-User.
+> Body {"code"}. A missing or invalid body gives 400 invalid_body. An unknown, used or expired code gives 422 code_invalid.
+> On success, in one transaction: mark the code as used, create the connection (one connection per OndeVai account; connecting again replaces the old one), and answer 201 with connectionId, ondevaiEmail and firstName, exactly as in the contract.
+> Two exchanges of the same code at the same time: only one succeeds.
+> DELETE /api/v1/connections/{connectionId}: partner key required. Removes or ends the connection and answers 204. Decide with me what an unknown or already-ended connection answers, since the contract doesn't say. Propose something and wait for my choice.
+> Profile page: a section "Distill":
+> not connected: a short explanation that you connect from within Distill;
+> connected: "Connected to Distill since <date>", with a Disconnect button (POST, CSRF, confirmation).
+>
+> After disconnecting, the connection no longer counts (used by not_connected in step 4).
+>
+> Remove the "email used in Distill" field, if step 1 added it to any document or the schema, because the connection replaces it. Tell me where you removed it.
+> Tests:
+> Unit and integration tests for: a returnUrl from another site (no redirect), a missing state, not logged in → back to the connect page after login, Confirm → a code that works once, an expired code (older than 5 minutes), a reused code, Cancel → error=cancelled, connecting again replaces the old connection, DELETE, and disconnecting from the profile.
+> A Playwright test: log in, open the connect page with a test state and an allowed returnUrl, confirm, and check the redirect contains code and the same state.
+> Contract checks against the example files for the exchange response and the error codes.
+> Add the manual checks for this step to docs/TESTING.md.
+>
+> First give me your plan and wait for my "go".
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 10:26 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** Integration step 3 (connecting accounts): /connect/distill (checked returnUrl and state, log-in round trip, Confirm/Cancel), one-time codes (hash, single use, 5 min), exchange and DELETE (always 204), Distill card on the profile with Disconnect; contract draft 0.3 (exchange example file); fixed two bugs found by tests (trailing newline in regex checks, {connectionId} route part); Unit 345, Integration 177, HTTP 149, Playwright connect 2/2 pass.
+
+---
+
+## 2026-12-10 10:50 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

@@ -9,9 +9,14 @@ declare(strict_types=1);
 
 use OndeVai\Api\ApiKernel;
 use OndeVai\Api\ApiRequest;
+use OndeVai\Controllers\Api\ConnectionController;
 use OndeVai\Controllers\Api\PingController;
 
 return function (ApiKernel $api): void {
     // Ours only, not part of the contract (see PingController)
     $api->get('/api/v1/ping', fn (ApiRequest $request) => (new PingController())->ping($request));
+
+    // Connecting accounts (contract section 2)
+    $api->post('/api/v1/connections/exchange', fn (ApiRequest $request) => (new ConnectionController(connectionService()))->exchange($request));
+    $api->delete('/api/v1/connections/{connectionId}', fn (ApiRequest $request, string $connectionId) => (new ConnectionController(connectionService()))->delete($request, $connectionId));
 };

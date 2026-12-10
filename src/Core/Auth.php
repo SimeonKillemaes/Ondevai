@@ -66,8 +66,9 @@ final class Auth
     }
 
     /**
-     * US-19: after logging in or registering, go back to the invite link that sent the user to log in.
-     * Only /join/{code} paths are kept, so this can never send someone to another website.
+     * After logging in or registering, go back to the page that sent the user to log in:
+     * the invite link (US-19) or the Distill connect page (US-29).
+     * Only these two OndeVai paths are kept, so this can never send someone to another website.
      */
     public static function rememberReturnPath(string $path): void
     {
@@ -87,7 +88,9 @@ final class Auth
 
     public static function isAllowedReturnPath(string $path): bool
     {
-        return preg_match('#^/join/[A-Za-z0-9]+$#', $path) === 1;
+        // "D": "$" is the real end of the text, so a trailing line break does not slip through
+        return preg_match('#^/join/[A-Za-z0-9]+$#D', $path) === 1
+            || preg_match('#^/connect/distill\?[\x21-\x7E]+$#D', $path) === 1;
     }
 
     /** Guard for the register and log-in pages: logged-in users go to the dashboard. */

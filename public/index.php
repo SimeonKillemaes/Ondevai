@@ -15,6 +15,7 @@ use OndeVai\Api\JsonBody;
 use OndeVai\Api\PartnerAuth;
 use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\BringAlongController;
+use OndeVai\Controllers\ConnectController;
 use OndeVai\Controllers\DashboardController;
 use OndeVai\Controllers\DeliveryController;
 use OndeVai\Controllers\GroupController;
@@ -30,6 +31,7 @@ use OndeVai\Core\SystemClock;
 use OndeVai\Core\View;
 use OndeVai\Repositories\ApiCallRepository;
 use OndeVai\Repositories\AssignmentRepository;
+use OndeVai\Repositories\ConnectCodeRepository;
 use OndeVai\Repositories\GroupRepository;
 use OndeVai\Repositories\PointsRepository;
 use OndeVai\Repositories\ConnectionRepository;
@@ -41,6 +43,8 @@ use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AccountService;
 use OndeVai\Services\BringAlongService;
 use OndeVai\Services\ClosingService;
+use OndeVai\Services\ConnectionService;
+use OndeVai\Services\DistillConfig;
 use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
 use OndeVai\Services\GroupService;
@@ -89,7 +93,19 @@ function profileController(): ProfileController
 {
     $db = Database::connection();
 
-    return new ProfileController(accountService(), new UserRepository($db), new StoreRepository($db), new RatingRepository($db), new PointsRepository($db));
+    return new ProfileController(accountService(), new UserRepository($db), new StoreRepository($db), new RatingRepository($db), new PointsRepository($db), connectionService());
+}
+
+function connectionService(): ConnectionService
+{
+    $db = Database::connection();
+
+    return new ConnectionService($db, new ConnectCodeRepository($db), new ConnectionRepository($db), new UserRepository($db), new SystemClock());
+}
+
+function connectController(): ConnectController
+{
+    return new ConnectController(connectionService(), new UserRepository(Database::connection()), DistillConfig::origin());
 }
 
 function closingService(): ClosingService

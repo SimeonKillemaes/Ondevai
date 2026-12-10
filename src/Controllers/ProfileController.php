@@ -14,6 +14,7 @@ use OndeVai\Repositories\RatingRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AccountService;
+use OndeVai\Services\ConnectionService;
 
 /** Profile details (US-01) and Cartão Continente (US-11). Users can only change their own profile. */
 final class ProfileController extends Controller
@@ -26,6 +27,7 @@ final class ProfileController extends Controller
         private readonly StoreRepository $stores,
         private readonly RatingRepository $ratings,
         private readonly PointsRepository $points,
+        private readonly ConnectionService $connections,
     ) {
     }
 
@@ -88,6 +90,33 @@ final class ProfileController extends Controller
         Response::redirect('/profile');
     }
 
+    /** GET /profile/distill/disconnect – asks for confirmation first (US-30) */
+    public function confirmDisconnectDistill(): void
+    {
+        $userId = Auth::requireLogin();
+
+        if ($this->connections->connectionFor($userId) === null) {
+            Session::flash('notice', 'Your account is not connected to Distill.');
+            Response::redirect('/profile');
+        }
+
+        $this->render('profile/distill-disconnect', ['title' => 'Disconnect Distill']);
+    }
+
+    /** POST /profile/distill/disconnect */
+    public function disconnectDistill(): void
+    {
+        $userId = Auth::requireLogin();
+        $this->verifyCsrf();
+
+        if ($this->connections->disconnectUser($userId)) {
+            Session::flash('success', 'Distill is disconnected. It can no longer see your requests or send receipt lines.');
+        } else {
+            Session::flash('notice', 'Your account is not connected to Distill.');
+        }
+        Response::redirect('/profile');
+    }
+
     /**
      * @param array<string, string>|null $old values to show instead of the saved ones (after an error)
      * @param array<string, string> $errors
@@ -122,6 +151,7 @@ final class ProfileController extends Controller
             'errors' => $errors,
             'cardOld' => $cardOld,
             'cardErrors' => $cardErrors,
+            'distill' => $this->connections->connectionFor($userId),
         ], $status);
     }
 }

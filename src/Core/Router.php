@@ -11,7 +11,8 @@ namespace OndeVai\Core;
  *
  * A path may contain {name} parts, e.g. /requests/{id}. They are passed to the handler
  * as arguments: /requests/42 → $handler('42'). {code} matches letters and digits
- * (invite codes); every other {name} only matches digits.
+ * (invite codes); {connectionId} also allows "_" and "-" (e.g. con_4e8a9c21);
+ * every other {name} only matches digits.
  */
 final class Router
 {
@@ -26,6 +27,11 @@ final class Router
     public function post(string $path, callable $handler): void
     {
         $this->add('POST', $path, $handler);
+    }
+
+    public function delete(string $path, callable $handler): void
+    {
+        $this->add('DELETE', $path, $handler);
     }
 
     public function dispatch(string $method, string $uri): int
@@ -107,9 +113,10 @@ final class Router
     private static function toRegex(string $pattern): string
     {
         $regex = preg_replace_callback(
-            '#\{[a-z_]+\}|[^{]+#',
+            '#\{[A-Za-z_]+\}|[^{]+#',
             fn (array $part): string => match (true) {
                 $part[0] === '{code}' => '([A-Za-z0-9]+)',
+                $part[0] === '{connectionId}' => '([A-Za-z0-9_-]+)',
                 $part[0][0] === '{' => '(\d+)',
                 default => preg_quote($part[0], '#'),
             },

@@ -16,6 +16,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 
 - `vendor/bin/phpunit` runs Unit, Integration and HTTP together (578 tests); the external test is excluded in `phpunit.xml`.
 - Integration step 2 (API foundation, 10/12/2026): Unit 325 and HTTP 131 tests, all pass. New: `tests/Unit/Api/` (partner key, JSON body, every contract error code against `docs/contract-examples/error-*.json`) and `tests/Http/ApiFoundationTest.php` (its own test server on port **8013**).
+- Integration step 3 (connecting accounts, 10/12/2026): Unit 345, Integration 177 and HTTP 149 tests, all pass, plus `tests/e2e/connect.spec.ts` (desktop and phone). New: `ConnectRulesTest`, `ConnectionServiceTest`, `tests/Http/ConnectFlowTest.php` (own test server on port **8014**). The Playwright test never reaches Distill: it reads OndeVai's redirect without following it.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8012 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
@@ -280,3 +281,23 @@ First `php bin/db.php reset` (the dev branch needs the new tables `api_calls` an
 | A2.7 | Overlap: add `ONDEVAI_INBOUND_KEY_PREVIOUS=old-key` to `.env`, restart, call ping with `Bearer old-key`; then remove the line, restart, call again | First `200` with key label `distill-previous` in the log; then `401` | | |
 | A2.8 | Web pages still work: log in as Inês, open Dashboard and My deliveries | As before; the session cookie is still set on web pages | | |
 | A2.9 | After the deploy: set `ONDEVAI_INBOUND_KEY` on Render, then call ping on `https://ondevai.onrender.com/api/v1/ping` with the key | `200` (this also checks that Apache passes the `Authorization` header to PHP) | | |
+
+### Integration step 3 – Connecting a Distill account (US-29, US-30)
+
+First `php bin/db.php reset` (new table `distill_connect_codes`). Start the app (`php -S localhost:8000 -t public`); in `.env` keep the local key `ONDEVAI_INBOUND_KEY=local-test-key`. The connect URL used below is
+`http://localhost:8000/connect/distill?state=manual-check-123&returnUrl=https%3A%2F%2Fdistill-ma7f.vercel.app%2Fconnect%2Fondevai%2Fcallback`. Distill's page will not know the test state: that is expected; only the address bar matters.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A3.1 | Logged out, open the connect URL | Log-in page with "Please log in to continue." | | |
+| A3.2 | Log in as `pedro@example.com` | Back on "Connect your Distill account?", with pedro@example.com, what Distill can do, Confirm and Cancel | | |
+| A3.3 | Press **Cancel** | The address bar shows `…/callback?error=cancelled&state=manual-check-123` | | |
+| A3.4 | Open the connect URL again and press **Confirm** | The address bar shows `…/callback?code=<16 characters>&state=manual-check-123`. Copy the code | | |
+| A3.5 | Within 5 minutes, in PowerShell: `curl.exe -i -X POST -H "Authorization: Bearer local-test-key" -H "Content-Type: application/json" -d '{\"code\":\"<code>\"}' http://localhost:8000/api/v1/connections/exchange` | `201` with `connectionId` (`con_…`), `ondevaiEmail` `pedro@example.com`, `firstName` `Pedro` | | |
+| A3.6 | Run the same command again | `422` `code_invalid` | | |
+| A3.7 | As Pedro, open Profile | Card "Distill": "Connected to Distill since <today>" and **Disconnect** | | |
+| A3.8 | Press Disconnect, then "No, stay connected"; press it again and "Yes, disconnect" | First back on Profile, still connected; then "Distill is disconnected…" and "Not connected. You connect from within Distill…" | | |
+| A3.9 | Connect again (A3.4 + A3.5), then `curl.exe -i -X DELETE -H "Authorization: Bearer local-test-key" http://localhost:8000/api/v1/connections/<connectionId>`; run it twice | `204` both times; Profile shows "Not connected" | | |
+| A3.10 | Change `returnUrl` in the connect URL to `https%3A%2F%2Fevil.example.com%2F`, and once remove `state` | Error page "This link to connect Distill is not valid…"; no redirect | | |
+| A3.11 | Wait more than 5 minutes after Confirm, then exchange that code | `422` `code_invalid` | | |
+| A3.12 | Connect page and Profile at 360 px and 1280 px; Tab through Confirm / Cancel / Disconnect | Centred card, no sideways scrolling, focus always visible | | |

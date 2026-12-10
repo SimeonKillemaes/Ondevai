@@ -28,6 +28,12 @@ return function (Router $router): void {
     $router->post('/profile', fn () => profileController()->update());
     $router->post('/profile/card', fn () => profileController()->linkCard());
     $router->post('/profile/card/remove', fn () => profileController()->removeCard());
+    $router->get('/profile/distill/disconnect', fn () => profileController()->confirmDisconnectDistill());
+    $router->post('/profile/distill/disconnect', fn () => profileController()->disconnectDistill());
+
+    // Connect page for Distill (US-29); a normal web page, not part of the API
+    $router->get('/connect/distill', fn () => connectController()->show());
+    $router->post('/connect/distill', fn () => connectController()->decide());
 
     $router->get('/requests', fn () => requestController()->index());
     $router->get('/requests/new', fn () => requestController()->create());

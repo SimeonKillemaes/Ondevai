@@ -46,9 +46,19 @@ final class ApiKernel
     /** @param Closure(ApiRequest, string...): ApiResponse $handler */
     public function get(string $path, Closure $handler): void
     {
-        $this->router->get($path, function (string ...$parameters) use ($handler): void {
-            $this->handlerResponse = $handler($this->current, ...$parameters);
-        });
+        $this->router->get($path, $this->capture($handler));
+    }
+
+    /** @param Closure(ApiRequest, string...): ApiResponse $handler */
+    public function post(string $path, Closure $handler): void
+    {
+        $this->router->post($path, $this->capture($handler));
+    }
+
+    /** @param Closure(ApiRequest, string...): ApiResponse $handler */
+    public function delete(string $path, Closure $handler): void
+    {
+        $this->router->delete($path, $this->capture($handler));
     }
 
     /**
@@ -137,6 +147,14 @@ final class ApiKernel
             404 => ApiResponse::error(ApiError::NotFound),
             405 => ApiResponse::error(ApiError::MethodNotAllowed),
             default => $this->handlerResponse ?? ApiResponse::error(ApiError::InternalError),
+        };
+    }
+
+    /** Wraps a handler so the kernel can pick up the ApiResponse it returns (the Router ignores return values). */
+    private function capture(Closure $handler): Closure
+    {
+        return function (string ...$parameters) use ($handler): void {
+            $this->handlerResponse = $handler($this->current, ...$parameters);
         };
     }
 

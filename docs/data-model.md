@@ -208,7 +208,7 @@ Users, groups and requests as described in `SPEC.md` §5, so every screen has co
 
 ## 5. New in Assignment 3: integration with Distill
 
-**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation). The other tables and the three new columns are still a proposal; each is added in the step that first needs it. All existing tables stay.
+**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts). The other tables and the three new columns are still a proposal; each is added in the step that first needs it. All existing tables stay.
 
 ### 5.1 Overview
 
@@ -275,11 +275,13 @@ One-time codes from the connect page.
 | id | serial | **PK** |
 | user_id | integer | not null, **FK → users.id**, on delete cascade |
 | code_hash | char(64) | not null, unique; SHA-256 (hex) of the code. The code itself is never stored |
+| state | text | not null, 8–256 characters; Distill's `state`, passed back unchanged *(added in step 3)* |
+| return_url | text | not null; Distill's callback page the user was sent back to *(added in step 3)* |
 | expires_at | timestamptz | not null; `created_at` + 5 minutes |
 | used_at | timestamptz | null until exchanged; set once |
 | created_at | timestamptz | not null, default now() |
 
-*Why:* the code works like a password for five minutes, so only its hash is stored: someone who reads the database cannot exchange a live code. A fast hash (SHA-256) is enough because the code is long, random and short-lived, and the lookup must find the row by its hash. Single use and expiry are enforced in one atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now()`.
+*Why:* the code works like a password for five minutes, so only its hash is stored: someone who reads the database cannot exchange a live code. A fast hash (SHA-256) is enough because the code is long, random and short-lived, and the lookup must find the row by its hash. Single use and expiry are enforced in one atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now()`. `state` and `return_url` record which Distill request the code was made for, so a code can be traced in a check or a dispute; the exchange itself only needs the code.
 
 #### receipt_matches
 The receipt lines Distill matched to one request: one row per request (the current match).

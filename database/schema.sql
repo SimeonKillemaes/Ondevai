@@ -2,7 +2,7 @@
 -- Re-runnable: drops all tables and creates them again (all data is lost).
 -- Run with: php bin/db.php reset
 
-DROP TABLE IF EXISTS api_calls, distill_connections, points_ledger, ratings, till_transactions, assignments,
+DROP TABLE IF EXISTS api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores CASCADE;
 
@@ -162,6 +162,18 @@ CREATE TABLE distill_connections (
     connection_id text NOT NULL UNIQUE,          -- random public id sent to Distill, e.g. con_4e8a9c21
     user_id       integer NOT NULL UNIQUE REFERENCES users (id) ON DELETE CASCADE,
     created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- One-time codes from the connect page: only the SHA-256 hash is stored; single use; 5 minutes
+CREATE TABLE distill_connect_codes (
+    id         serial PRIMARY KEY,
+    user_id    integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    code_hash  char(64) NOT NULL UNIQUE,
+    state      text NOT NULL CHECK (char_length(state) BETWEEN 8 AND 256),  -- Distill's state, passed back unchanged
+    return_url text NOT NULL,                                             -- Distill's callback page
+    expires_at timestamptz NOT NULL,
+    used_at    timestamptz,                                               -- set once, by the exchange
+    created_at timestamptz NOT NULL DEFAULT now()
 );
 
 -- Log of every API call, in both directions. Never the partner key, never bodies.

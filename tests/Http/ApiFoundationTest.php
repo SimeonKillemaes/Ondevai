@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace OndeVai\Tests\Http;
 
-use RuntimeException;
-
 /**
  * The API part of the real app (integration step 2): partner key, acting user, JSON errors,
  * no session, and the call log. Runs its own test server (port 8013) with a made-up key.
  */
 final class ApiFoundationTest extends HttpTestCase
 {
+    use CallsApi;
+
     private const API_PORT = 8013;
 
     private static string $apiUrl;
@@ -107,37 +107,5 @@ final class ApiFoundationTest extends HttpTestCase
         $this->assertIsString($row, "No log row for $path");
 
         return json_decode($row, true, 512, JSON_THROW_ON_ERROR);
-    }
-
-    /** @return array<string, mixed> */
-    private function json(HttpResponse $response): array
-    {
-        return json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
-    }
-
-    /** One API call; $key defaults to the valid test key, null sends no Authorization header. */
-    private function api(string $method, string $path, ?string $key = '', ?string $actingUser = null): HttpResponse
-    {
-        $key = $key === '' ? self::$key : $key;
-        $headers = ['Accept: application/json'];
-        if ($key !== null) {
-            $headers[] = "Authorization: Bearer $key";
-        }
-        if ($actingUser !== null) {
-            $headers[] = "X-Acting-User: $actingUser";
-        }
-
-        $context = stream_context_create(['http' => [
-            'method' => $method,
-            'header' => implode("\r\n", $headers),
-            'ignore_errors' => true,
-            'timeout' => 60,
-        ]]);
-        $body = @file_get_contents(self::$apiUrl . $path, false, $context);
-        if ($body === false) {
-            throw new RuntimeException("No answer from the API test server for $method $path.");
-        }
-
-        return HttpResponse::fromRaw($http_response_header, $body);
     }
 }

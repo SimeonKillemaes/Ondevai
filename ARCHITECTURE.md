@@ -189,9 +189,9 @@ The contract with Distill is `docs/API_CONTRACT.md`. This section says how OndeV
 
 ### Connect page
 - `GET /connect/distill` and `POST /connect/distill` are normal web routes (session, login, CSRF).
-- `returnUrl` must start with `https://distill-ma7f.vercel.app/` (one constant, configurable as `DISTILL_ORIGIN`). Otherwise the page shows an error and redirects nowhere.
+- `returnUrl` must start with `https://distill-ma7f.vercel.app/` (defined once in `DistillConfig`, configurable as `DISTILL_ORIGIN`). Otherwise the page shows an error and redirects nowhere. `state` must be 8–256 visible characters and goes back unchanged.
 - The login "return path" allow-list (`Auth::isAllowedReturnPath`) is extended to `/connect/distill` with its query string, so a user who has to log in comes back to the same page.
-- One-time codes: 12 random characters (the alphabet of `InviteCodeGenerator`), stored only as a SHA-256 hash, valid 5 minutes. Exchanging is one atomic `UPDATE … SET used_at = now() WHERE code_hash = … AND used_at IS NULL AND expires_at > now() RETURNING user_id`, so a code can never be used twice.
+- One-time codes: 16 random characters (the alphabet of `InviteCodeGenerator`), stored only as a SHA-256 hash together with the user, `state` and `returnUrl`, valid 5 minutes (time from `Clock`, so tests can move it). Exchanging is one atomic `UPDATE … SET used_at = now() WHERE code_hash = … AND used_at IS NULL AND expires_at > now() RETURNING user_id`, so a code can never be used twice.
 
 ### Our address in `returnUrl`
 - The task page address sent in 4.1 is built from `APP_BASE_URL` (`https://ondevai.onrender.com` in production), never from the request's `Host` header.

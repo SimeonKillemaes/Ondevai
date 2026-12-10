@@ -1,6 +1,6 @@
 # OndeVai x Distill: API Contract (version 1)
 
-**Status:** draft 0.2 for review by both sides, 10 December 2026 (changes since 0.1 in section 9). Nothing is built against this until both owners approve it.
+**Status:** draft 0.3 for review by both sides, 10 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10). Nothing is built against this until both owners approve it.
 
 | | OndeVai | Distill |
 |---|---|---|
@@ -438,6 +438,7 @@ Both sides test against the same example files, kept in `docs/contract-examples/
 
 | File | Shows |
 |---|---|
+| `connection-exchange-response.json` | Response 201 of `POST /connections/exchange` |
 | `accepted-requests.json` | Response of 3.1 with two requests |
 | `receipt-match-member.json` | Body of 3.2, use case 1, with bought, alternative and skipped |
 | `receipt-match-guest.json` | Body of 3.2, use case 2 |
@@ -487,3 +488,11 @@ Proposed by OndeVai on 10 December 2026; to be approved by Distill.
 8. **4.1**: OndeVai's `returnUrl` is `/deliveries/{id}`; `requests` holds every request the helper has accepted.
 9. **4.2**: `sessionId` is `null` for `none`; `sentAt` is `null` unless `sent`.
 10. **Section 6**: what Distill shows for `nothing_bought`.
+
+---
+
+## 10. Changes since draft 0.2
+
+Proposed by OndeVai on 10 December 2026; to be approved by Distill.
+
+1. **Section 7**: new example file `connection-exchange-response.json`, the 201 response of `POST /connections/exchange` from section 2 (unchanged), so both sides can test the exchange against a file too.
