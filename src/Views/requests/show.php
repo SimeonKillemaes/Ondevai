@@ -11,6 +11,7 @@ use OndeVai\Services\RequestValidator;
 /** @var array<string, string> $errors rating errors */
 /** @var array<string, string> $old */
 /** @var array<string, mixed> $receipt see partials/receipt-check */
+/** @var array<string, mixed>|null $overview a passed receipt check (partials/receipt-overview) */
 
 $helperFirstName = $request['helper_name'] !== null ? explode(' ', $request['helper_name'])[0] : '';
 
@@ -99,6 +100,20 @@ $cancelReasons = [
         || $request['cancel_reason'] === 'nothing_available';
     $outcomeClass = [ChecklistRules::BOUGHT => 'closed', ChecklistRules::OTHER_BRAND => 'accepted', ChecklistRules::SKIPPED => 'neutral'];
     ?>
+    <?php if ($overview !== null): ?>
+        <?php
+        $repayText = match ($request['status']) {
+            RequestStatus::BOUGHT => 'You pay ' . $helperFirstName . ' back after the delivery.',
+            RequestStatus::DELIVERED => 'Pay ' . $helperFirstName . ' back by MB Way or cash.',
+            default => 'This is what you paid ' . $helperFirstName . ' back.',
+        };
+        ?>
+        <?= View::render('partials/receipt-overview', [
+            'overview' => $overview,
+            'heading' => 'What ' . $helperFirstName . ' bought',
+            'repayText' => $repayText,
+        ], null) ?>
+    <?php else: ?>
     <section class="panel" aria-labelledby="items-heading">
         <?php $heading = $request['cancel_reason'] === 'nothing_available' ? 'What ' . $helperFirstName . ' looked for' : ($bought ? 'What ' . $helperFirstName . ' bought' : 'Items'); ?>
         <h2 id="items-heading"><?= e($heading) ?></h2>
@@ -123,6 +138,7 @@ $cancelReasons = [
             <?php endforeach; ?>
         </ul>
     </section>
+    <?php endif; ?>
 
     <section class="panel" aria-labelledby="details-heading">
         <h2 id="details-heading">Details</h2>

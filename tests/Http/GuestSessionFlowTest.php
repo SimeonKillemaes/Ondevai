@@ -207,8 +207,73 @@ final class GuestSessionFlowTest extends HttpTestCase
         $this->assertSame(404, (new HttpClient($production))->get('/dev/fake-distill/guest/gs_fake_000000000000')->status);
     }
 
-    /** A new accepted request of Joana's at Foz, with Rui as helper; returns its id. */
-    private function acceptedRequest(): int
+    // --- step 7: the screens after a receipt match ---
+
+    public function testTheRequesterSeesEveryOutcomeAndTheAmountButNeverTheReceiptTotal(): void
+    {
+        // the fake receipt: item 1 bought in two lines (2 × €1.99), item 2 other brand (€1.49), item 3 not available
+        $id = $this->acceptedRequest([['Arroz agulha', null, 'other_brand_ok', 2], ['Ovos', 'Continente', 'other_brand_ok', 1], ['Pão de forma', null, 'other_brand_ok', 1]]);
+        $rui = $this->user('rui@example.com');
+        $fakePage = $this->path((string) $rui->post("/deliveries/$id/receipt-upload")->location());
+        $rui->get($this->path((string) $rui->post($fakePage, ['action' => 'send'])->location()));
+
+        $requester = $this->user('joana@example.com')->get("/requests/$id")->body;
+        $this->assertStringContainsString('Checked by receipt', $requester);
+        $this->assertStringContainsString('Continente Bom Dia Foz', $requester);
+        $this->assertSame(2, substr_count($requester, 'ARROZ AGULHA'), 'two lines for one item');
+        $this->assertStringContainsString('Asked: Ovos (Continente)', $requester);
+        $this->assertStringContainsString('Taken: OVOS MARCA CONTINENTE', $requester);
+        $this->assertStringContainsString('>Not available</span>', $requester);
+        $this->assertStringContainsString('<strong class="receipt-total__amount">€5.47</strong>', $requester);
+        $this->assertStringNotContainsString('10.47', $requester, 'the receipt total (with the helper\'s own shopping) is never shown');
+
+        $task = $rui->get("/deliveries/$id")->body;
+        $this->assertStringContainsString('Joana will repay €5.47.', $task);
+        $this->assertStringNotContainsString('10.47', $task);
+
+        foreach ([[$this->user('joana@example.com'), '/requests', "/requests/$id"], [$rui, '/deliveries', "/deliveries/$id"]] as [$client, $list, $href]) {
+            $this->assertStringContainsString('Receipt checked', $this->card($client->get($list)->body, $href), $list);
+        }
+    }
+
+    public function testAPurchaseReportedByHandLooksAsBeforeWithoutTheBadge(): void
+    {
+        // demo request 8: delivered, paid with the simulated Continente till (no receipt match)
+        $requester = (string) $this->fetchValue('SELECT u.email FROM requests r JOIN users u ON u.id = r.requester_id WHERE r.id = 8');
+        $helper = (string) $this->fetchValue('SELECT u.email FROM assignments a JOIN users u ON u.id = a.helper_id WHERE a.request_id = 8');
+
+        $page = $this->user($requester)->get('/requests/8')->body;
+        $this->assertStringNotContainsString('Checked by receipt', $page);
+        $this->assertStringContainsString('confirmed by Continente (simulation)', $page);
+        $this->assertStringNotContainsString('Receipt checked', $this->card($this->user($requester)->get('/requests')->body, '/requests/8'));
+        $this->assertStringNotContainsString('Receipt checked', $this->card($this->user($helper)->get('/deliveries')->body, '/deliveries/8'));
+        $this->assertStringNotContainsString('Checked by receipt', $this->user($helper)->get('/deliveries/8')->body);
+    }
+
+    public function testBeforeSendingTheHelperSeesWhatHappensToThePhoto(): void
+    {
+        $id = $this->acceptedRequest();
+
+        $this->assertStringContainsString(
+            'Scan your receipt in Distill. You have 10 minutes; the photo is deleted afterwards. Only the items for this request are sent.',
+            $this->user('rui@example.com')->get("/deliveries/$id")->body
+        );
+    }
+
+    /** The HTML of one card in a list, found by its link. */
+    private function card(string $html, string $href): string
+    {
+        $this->assertSame(1, preg_match('#<a class="request-card" href="' . preg_quote($href, '#') . '">.*?</a>#s', $html, $match), "card $href");
+
+        return $match[0];
+    }
+
+    /**
+     * A new accepted request of Joana's at Foz, with Rui as helper; returns its id.
+     *
+     * @param list<array{0: string, 1: ?string, 2: string, 3: int}> $items product, brand, rule, quantity
+     */
+    private function acceptedRequest(array $items = [['Arroz agulha', null, 'other_brand_ok', 2]]): int
     {
         $code = 'GF' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
         $id = (int) $this->fetchValue(
@@ -216,7 +281,12 @@ final class GuestSessionFlowTest extends HttpTestCase
              VALUES (:joana, 'accepted', true, now() + interval '1 day', :code) RETURNING id",
             ['joana' => self::JOANA, 'code' => $code]
         );
-        $this->fetchValue("INSERT INTO request_items (request_id, position, product, quantity) VALUES (:r, 1, 'Arroz agulha', 2) RETURNING id", ['r' => $id]);
+        foreach ($items as $position => [$product, $brand, $rule, $quantity]) {
+            $this->fetchValue(
+                'INSERT INTO request_items (request_id, position, product, brand, rule, quantity) VALUES (:r, :p, :product, :brand, :rule, :q) RETURNING id',
+                ['r' => $id, 'p' => $position + 1, 'product' => $product, 'brand' => $brand, 'rule' => $rule, 'q' => $quantity]
+            );
+        }
         $this->fetchValue('INSERT INTO request_stores (request_id, store_id) VALUES (:r, :s) RETURNING 1', ['r' => $id, 's' => self::FOZ]);
         $this->fetchValue("INSERT INTO assignments (request_id, helper_id, accepted_at) VALUES (:r, :h, now() - interval '1 hour') RETURNING 1", ['r' => $id, 'h' => self::RUI]);
 

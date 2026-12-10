@@ -105,12 +105,12 @@ final class ReceiptLookupTest extends DatabaseTestCase
 
         $this->assertSame(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], $service->lookup($request['id'], 5));
         $this->assertSame('accepted', $this->requestStatus($request['id']));
-        $this->assertSame('This store is not one of the stores Joana chose.', $service->panel($request['id'], 'accepted', 'Joana')['refusal']);
+        $this->assertSame("This store isn't one Joana allowed.", $service->panel($request['id'], 'accepted', 'Joana')['refusal']);
 
         [$type, $message] = ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], true, 'Joana');
         $this->assertSame('error', $type);
-        $this->assertStringContainsString('stores Joana chose', $message);
-        $this->assertStringNotContainsString('Joana chose', ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], false, '')[1], 'the requester gets a general message');
+        $this->assertStringContainsString("This store isn't one Joana allowed. Report the payment instead", $message);
+        $this->assertStringNotContainsString('Joana allowed', ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], false, '')[1], 'the requester gets a general message');
     }
 
     public function testAMatchNotInTheContractsShapeIsNotApplied(): void

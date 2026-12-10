@@ -891,7 +891,8 @@ a.request-card:hover,
 }
 
 .badge--closed,
-.badge--public {
+.badge--public,
+.badge--checked {
     background: var(--color-success-tint);
     color: var(--color-success-text);
 }
@@ -1383,6 +1384,82 @@ a.request-list--rows .request-card:hover,
 .verified {
     color: var(--color-success);
     font-weight: 600;
+}
+
+/* Receipt check (integration step 7): source line, matched receipt lines per item, amount to repay */
+.badge .icon {
+    width: 1em;
+    height: 1em;
+}
+
+.receipt-overview__source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-0) var(--space-1);
+}
+
+.receipt-overview .item-list-view li {
+    flex-wrap: wrap;
+}
+
+/* the lines start under the product name (after the quantity column: 2.5rem + the 0.75rem gap) */
+.receipt-lines {
+    display: grid;
+    flex-basis: 100%;
+    gap: var(--space-0);
+    margin-top: calc(-1 * var(--space-0));
+    padding-left: 3.25rem;
+}
+
+.receipt-line {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-1);
+    font-size: var(--text-sm);
+}
+
+.receipt-line__name {
+    overflow-wrap: anywhere;
+}
+
+.receipt-line__detail {
+    grid-column: 1;
+    font-size: var(--text-xs);
+}
+
+.receipt-line__price {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.receipt-total {
+    display: grid;
+    gap: var(--space-0);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-tint);
+}
+
+.receipt-total__label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.receipt-total__amount {
+    font-size: var(--text-xl);
+    line-height: 1.2;
+}
+
+.request-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-0);
 }
 
 .code {

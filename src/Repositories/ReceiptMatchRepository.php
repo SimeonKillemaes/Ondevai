@@ -175,4 +175,59 @@ final class ReceiptMatchRepository
 
         return '{' . implode(',', $quoted) . '}';
     }
+
+    /**
+     * What the request page shows about a match (US-36, US-37): OndeVai's store name, the purchase time
+     * and the amount to repay. The receipt's own total is deliberately not read: it may include the
+     * helper's own shopping.
+     *
+     * @return array{store_name: string, purchased_at: string, total: string}|null
+     */
+    public function overviewOf(int $requestId): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT s.name AS store_name, m.purchased_at, m.total
+               FROM receipt_matches m
+               JOIN stores s ON s.id = m.store_id
+              WHERE m.request_id = :request_id'
+        );
+        $statement->execute(['request_id' => $requestId]);
+
+        return $statement->fetch() ?: null;
+    }
+
+    /**
+     * The request's items in list order with the result of the receipt check.
+     *
+     * @return list<array{id: int, position: int, product: string, brand: ?string, quantity: int, outcome: string, receipt_price: ?string}>
+     */
+    public function overviewItems(int $requestId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id, position, product, brand, quantity, outcome, receipt_price
+               FROM request_items WHERE request_id = :request_id ORDER BY position, id'
+        );
+        $statement->execute(['request_id' => $requestId]);
+
+        return $statement->fetchAll();
+    }
+
+    /**
+     * The matched receipt lines of the request, in the order they were sent.
+     *
+     * @return list<array{request_item_id: int, name: string, brand: ?string, quantity: string, unit: string, unit_price: string, price: string}>
+     */
+    public function overviewLines(int $requestId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT l.request_item_id, l.name, l.brand, l.quantity, l.unit, l.unit_price, l.price
+               FROM receipt_match_lines l
+               JOIN receipt_matches m ON m.id = l.receipt_match_id
+              WHERE m.request_id = :request_id
+              ORDER BY l.id'
+        );
+        $statement->execute(['request_id' => $requestId]);
+
+        return $statement->fetchAll();
+    }
 }

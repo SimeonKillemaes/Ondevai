@@ -254,6 +254,7 @@ final class DeliveryController extends Controller
             'old' => $old,
             'receipt' => $this->receipts->panel($requestId, $delivery['status'], self::firstName($delivery)),
             'receiptError' => $receiptError,
+            'overview' => $this->receipts->overview($requestId),   // null without a receipt match
         ], $status);
     }
 }

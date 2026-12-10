@@ -13,6 +13,7 @@ use OndeVai\Services\SimulatedContinenteGateway;
 /** @var list<array<string, mixed>> $ratings */
 /** @var array<string, mixed> $receipt see partials/receipt-check */
 /** @var string|null $receiptError */
+/** @var array<string, mixed>|null $overview a passed receipt check (partials/receipt-overview) */
 
 $editable = $delivery['status'] === RequestStatus::ACCEPTED;
 $handled = ChecklistRules::handledCount($delivery['items']);
@@ -33,6 +34,13 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
 <p class="deliver-summary"><?= icon('pin') ?><span>Deliver to <strong><?= e($delivery['requester_name']) ?></strong> · <?= e($delivery['requester_address']) ?>, <?= e($delivery['requester_postcode']) ?></span></p>
 
 <div class="detail-grid">
+    <?php if ($overview !== null): ?>
+        <?= View::render('partials/receipt-overview', [
+            'overview' => $overview,
+            'heading' => 'What you bought',
+            'repayText' => $firstName . ' will repay ' . euro($overview['total']) . '.',
+        ], null) ?>
+    <?php else: ?>
     <section class="panel" aria-labelledby="checklist-heading">
         <h2 id="checklist-heading">Checklist</h2>
         <p class="muted"><?= e((string) $handled) ?> of <?= e((string) $total) ?> items handled</p>
@@ -79,6 +87,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
             </ul>
         <?php endif; ?>
     </section>
+    <?php endif; ?>
 
     <div class="stack">
         <?php

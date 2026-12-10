@@ -1,11 +1,10 @@
 <?php
 use OndeVai\Core\Csrf;
-use OndeVai\Services\ReceiptRefusalText;
 
 /**
  * The receipt card (US-34, US-35, US-37) on the helper's task page and the requester's request page.
  *
- * @var array{configured: bool, accepted: bool, waiting: bool, expired: bool, refusal: ?string} $receipt
+ * @var array{configured: bool, accepted: bool, waiting: bool, expired: bool, refusal: ?string, refusalTodo: ?string} $receipt
  * @var bool $forHelper
  * @var string $checkAction POST address of "Check again"
  * @var string|null $uploadAction POST address of "Upload receipt" (helper only)
@@ -24,11 +23,11 @@ if (!$receipt['configured'] || !$receipt['accepted'] || (!$forHelper && !$receip
     <?php if ($receipt['waiting']): ?>
         <p class="alert alert--notice" role="status"><span class="visually-hidden">Note: </span>Waiting for the receipt from Distill.</p>
     <?php elseif ($forHelper && $receipt['refusal'] !== null): ?>
-        <p class="alert alert--error"><span class="visually-hidden">Error: </span>OndeVai did not accept the receipt. <?= e($receipt['refusal']) ?> <?= e(ReceiptRefusalText::WHAT_TO_DO) ?></p>
+        <p class="alert alert--error"><span class="visually-hidden">Error: </span>OndeVai did not accept the receipt. <?= e($receipt['refusal']) ?> <?= e((string) $receipt['refusalTodo']) ?></p>
     <?php elseif ($forHelper && $receipt['expired']): ?>
         <p class="alert alert--notice"><span class="visually-hidden">Note: </span>The receipt session ran out. Upload the receipt again.</p>
     <?php else: ?>
-        <p>Upload your receipt to Distill. It checks the amount, so you don't type it in.</p>
+        <p>Scan your receipt in Distill. You have 10 minutes; the photo is deleted afterwards. Only the items for this request are sent.</p>
     <?php endif; ?>
 
     <?php if ($uploadError !== null): ?>

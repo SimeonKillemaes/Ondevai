@@ -96,8 +96,8 @@ final class ReceiptLookupService
     /**
      * What the task page and request page show about the receipt.
      *
-     * @return array{configured: bool, waiting: bool, expired: bool, refusal: ?string, accepted: bool}
-     *         refusal: the plain-language reason of the last refusal (only while accepted)
+     * @return array{configured: bool, waiting: bool, expired: bool, refusal: ?string, refusalTodo: ?string, accepted: bool}
+     *         refusal: the plain-language reason of the last refusal (only while accepted), refusalTodo: what to do
      */
     public function panel(int $requestId, string $status, string $requesterFirstName): array
     {
@@ -113,6 +113,7 @@ final class ReceiptLookupService
             'waiting' => $waiting,
             'expired' => $accepted && !$waiting && $lookupStatus === 'expired',
             'refusal' => $refusalCode === null ? null : ReceiptRefusalText::reason($refusalCode, $requesterFirstName),
+            'refusalTodo' => $refusalCode === null ? null : ReceiptRefusalText::whatToDo($refusalCode),
         ];
     }
 
@@ -130,7 +131,7 @@ final class ReceiptLookupService
             'expired' => ['notice', 'The receipt session ran out. The helper can upload the receipt again.'],
             self::MATCHED => ['success', 'Receipt received. Distill checked the amount.'],
             self::REFUSED => ['error', 'OndeVai did not accept the receipt. ' . ($forHelper
-                ? ReceiptRefusalText::reason((string) $result['refusal'], $requesterFirstName) . ' ' . ReceiptRefusalText::WHAT_TO_DO
+                ? ReceiptRefusalText::reason((string) $result['refusal'], $requesterFirstName) . ' ' . ReceiptRefusalText::whatToDo((string) $result['refusal'])
                 : 'Your helper sees why and can upload it again.')],
             self::THROTTLED => ['notice', 'Checked a moment ago. Try again in a few seconds.'],
             self::NOT_ACCEPTED => ['notice', 'This request is no longer waiting for a receipt.'],
@@ -155,6 +156,22 @@ final class ReceiptLookupService
         }
 
         return self::result(self::MATCHED);
+    }
+
+    /**
+     * The passed receipt check of a request, ready for the view; null when it has none (for example a
+     * purchase reported by hand, which looks as before).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function overview(int $requestId): ?array
+    {
+        $match = $this->matches->overviewOf($requestId);
+        if ($match === null) {
+            return null;
+        }
+
+        return ReceiptOverview::build($match, $this->matches->overviewItems($requestId), $this->matches->overviewLines($requestId));
     }
 
     /** Whether the request has a receipt match from Distill (after a send or a lookup). */

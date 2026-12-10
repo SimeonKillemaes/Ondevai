@@ -2769,3 +2769,182 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-10 16:27 · Claude Code
+
+**Prompt**
+> <ide_selection>The user selected the lines 1 to 36 from c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\database\migrations\2026-12-10_guest_sessions.sql:
+> -- Integration step 6: guest sessions (API 4.1) and receipt lookups (API 4.2).
+> --
+> -- Run once on a database that already has data (Neon main), in the Neon SQL editor, AFTER
+> -- 2026-12-10_receipt_matches.sql. Safe to run twice (IF NOT EXISTS everywhere).
+> -- A fresh database (php bin/db.php reset) gets all of this from database/schema.sql instead.
+>
+> BEGIN;
+>
+> CREATE TABLE IF NOT EXISTS guest_sessions (
+>     id              serial PRIMARY KEY,
+>     session_id      text NOT NULL UNIQUE,
+>     helper_id       integer NOT NULL REFERENCES users (id),
+>     return_url      text NOT NULL,
+>     link_expires_at timestamptz NOT NULL,
+>     session_minutes smallint NOT NULL CHECK (session_minutes > 0),
+>     last_result     text CHECK (last_result IN ('sent', 'expired', 'cancelled', 'not_accepted')),
+>     created_at      timestamptz NOT NULL DEFAULT now()
+> );
+>
+> CREATE TABLE IF NOT EXISTS guest_session_requests (
+>     guest_session_id integer NOT NULL REFERENCES guest_sessions (id) ON DELETE CASCADE,
+>     request_id       integer NOT NULL REFERENCES requests (id),
+>     PRIMARY KEY (guest_session_id, request_id)
+> );
+>
+> CREATE TABLE IF NOT EXISTS request_receipt_checks (
+>     request_id     integer PRIMARY KEY REFERENCES requests (id),
+>     last_lookup_at timestamptz,
+>     lookup_status  text CHECK (lookup_status IN ('none', 'in_progress', 'expired', 'sent')),
+>     refusal_code   text,
+>     refused_at     timestamptz
+> );
+>
+> CREATE INDEX IF NOT EXISTS guest_session_requests_request ON guest_session_requests (request_id);
+>
+> COMMIT;
+>
+>
+> This may or may not be related to the current task.</ide_selection>
+> its done
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:28 · Claude Code
+
+**Prompt**
+> works as before, no receipt card
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:31 · Claude Code
+
+**Prompt**
+> if we already can do step 7:
+>
+> <pasted_content id="7975">
+> Re-read CLAUDE.md, ARCHITECTURE.md, docs/UX_REVIEW.md and docs/API_CONTRACT.md (draft 0.4, sections 3.2, 5 and 6). Task: step 7 of the integration, the screens for a receipt match. Keep the existing style ("beautiful but basic"), reuse existing components and CSS, and don't change the backend logic from steps 3 to 6 unless a screen really needs it. Tell me if it does.
+>
+> Request page for the requester (request bought with a receipt match):
+> A badge "Checked by receipt" with the store, purchase date and time.
+> Per item, in the list's order:
+> bought: the receipt line(s) with name, quantity and price.
+> alternative: clearly marked "Other brand", showing what was asked and what was taken (for example "Asked: Ovos (Continente) · Taken: OVOS SOLO M 12UN").
+> skipped: "Not available", greyed out.
+> Several lines for one item are shown below each other.
+> A kg line shows weight × price per kg (for example "0,452 kg × 1,99 €/kg").
+> Amount to repay = totalCents, prominent, with the existing "I've paid" flow.
+> Never show receiptTotalCents or anything else from the helper's receipt that isn't matched to this request.
+> Task page for the helper (/deliveries/{id}):
+> Before sending: a short explanation next to Upload receipt: "Scan your receipt in Distill. You have 10 minutes; the photo is deleted afterwards. Only the items for this request are sent."
+> After a successful send: the same overview as the requester, plus "Joana will repay X EUR".
+> After a refusal (stored reason from step 6): a human message per error code from 3.2, with what to do next. For example: store_not_allowed → "This store isn't one Joana allowed"; purchased_before_acceptance → "The receipt is from before you accepted the request"; nothing_bought → "Nothing for this request on the receipt. Close it as nothing available." Put these messages in one place (a map from code to text), not spread over the views.
+> A request bought without a receipt (reported manually) looks as before, without the badge.
+> Lists. On the requester's and helper's request lists, a small "Receipt checked" badge on cards that have a receipt match.
+> Safety and quality:
+> Everything that comes from Distill (line names, brands, store name) is escaped on output like any user input; never echoed raw.
+> Money is formatted the same way everywhere (reuse the existing helper).
+> Works on a phone screen (360 px wide) and passes the same basic accessibility checks as the earlier UX round: contrast, labels, and badges that aren't colour-only.
+> Tests:
+> PHPUnit or view tests: each outcome renders correctly; a kg line; two lines for one item; the badge only with a receipt match; receiptTotalCents never appears in the requester's page; a line name like <script>alert(1)</script> is shown as text; every 3.2 error code has a message.
+> Playwright with the fake Distill, the full use case 2 flow: the helper sends, the requester sees the badge, the items with an alternative and a skipped item, and the amount; then the requester marks it paid. Also check the phone width.
+> Screenshots for the report. Let the Playwright test save screenshots in docs/screenshots/integration/ (the helper's task page before sending, the fake guest page, the requester's overview, the helper's refusal message, a list with the badge). Use demo data only, with no real emails.
+> Add the manual checks to docs/TESTING.md and a short entry to docs/UX_REVIEW.md on what was added.
+>
+> First give me your plan and wait for my "go".
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:34 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\database\migrations\2026-12-10_guest_sessions.sql in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> go
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 16:43 · Claude Code
+
+**Prompt**
+> stopped
+
+**Result:** Integration step 7: receipt screens: overview with "Checked by receipt", every outcome, kg lines and the amount to repay (never the receipt total) for requester and helper; refusal texts for every 3.2 code in one map; "Receipt checked" badge on the lists; view, HTTP and Playwright tests; screenshots in docs/screenshots/integration; checks A7.1–A7.8.
+
+---
+
+## 2026-12-10 17:00 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>brdlfs6lw</task-id>
+> <tool-use-id>toolu_015NgFc2YnaV1hjSPvWxyJ9u</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\brdlfs6lw.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full PHPUnit suite" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 17:31 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> i see the scan text in the receipt card
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 17:33 · Claude Code
+
+**Prompt**
+> both worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 17:35 · Claude Code
+
+**Prompt**
+> both worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 17:38 · Claude Code
+
+**Prompt**
+> all worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 17:38 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

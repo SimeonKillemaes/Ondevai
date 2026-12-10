@@ -146,8 +146,10 @@ final class GuestSessionServiceTest extends DatabaseTestCase
         $this->assertSame(['notice', 'You left Distill before sending. Nothing was sent.'], $service->handleReturn(self::PEDRO, $request['id'], 'accepted', 'Joana', $sessionId, 'cancelled'));
 
         $this->execute("INSERT INTO request_receipt_checks (request_id, refusal_code, refused_at) VALUES (:id, 'purchased_before_acceptance', now())", ['id' => $request['id']]);
+        $panel = $this->lookupService($this->db, $this->fakeClient())->panel($request['id'], 'accepted', 'Joana');
+        $this->assertSame(['The receipt is from before you accepted the request.', 'Upload the receipt of this shopping trip, or report the payment instead.'], [$panel['refusal'], $panel['refusalTodo']], 'the card shows the reason');
         $this->assertSame(
-            ['error', "OndeVai did not accept the receipt. The receipt is from before you accepted Joana's request."],
+            ['error', 'OndeVai did not accept the receipt. See why in the Receipt card below.'],
             $service->handleReturn(self::PEDRO, $request['id'], 'accepted', 'Joana', $sessionId, 'not_accepted')
         );
     }

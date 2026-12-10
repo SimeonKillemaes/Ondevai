@@ -83,6 +83,7 @@ function icon(string $name): string
         'store' => '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
         'compass' => '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
         'back' => '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+        'check' => '<path d="M5 12.5l4.5 4.5L19 7"/>',
     ];
 
     return '<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"'

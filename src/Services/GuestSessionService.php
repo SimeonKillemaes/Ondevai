@@ -125,6 +125,7 @@ final class GuestSessionService
     {
         $panel = $this->lookups->panel($requestId, RequestStatus::ACCEPTED, $requesterFirstName);
 
-        return 'OndeVai did not accept the receipt.' . ($panel['refusal'] !== null ? ' ' . $panel['refusal'] : '');
+        // the reason and what to do are in the Receipt card on the same page, so they are not repeated here
+        return 'OndeVai did not accept the receipt.' . ($panel['refusal'] !== null ? ' See why in the Receipt card below.' : '');
     }
 }

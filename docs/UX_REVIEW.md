@@ -274,3 +274,18 @@ The header and footer now always run across the whole screen: the logo at the fa
 | No hint when searching public groups | "Part of the name is enough. Private groups are not listed." removed |
 | The group page was a mess | "Leave group" is a quiet button at the top right next to the title (you still confirm on the next page). "Open requests" and "Members" are two cards side by side; the requests are rows inside their card, the link to Bring along sits in the card header, and an empty group shows a small empty state inside the card |
 
+
+## Round 4 – Receipt screens (Assignment 3, integration step 7)
+
+What a passed or refused receipt check from Distill looks like. Same design system: no new colours, sizes or components, only a small "check" icon and layout rules for receipt lines. Screenshots (desktop, demo data): `docs/screenshots/integration/`.
+
+| Screen | What was added |
+|---|---|
+| Request page (requester), after a receipt check | "What Inês bought" with a **Checked by receipt** badge (icon and text), the store and the purchase time. Per item in list order: *Bought* with its receipt line(s), *Other brand* with "Asked: … · Taken: …", *Not available* greyed out and labelled. Several lines for one item below each other; a weighed line as "0.452 kg × €1.99/kg". The amount to repay in a soft red box. The receipt's own total is never shown: it can include the helper's own shopping |
+| Task page (helper), before sending | Next to **Upload receipt**: "Scan your receipt in Distill. You have 10 minutes; the photo is deleted afterwards. Only the items for this request are sent." |
+| Task page, after a send | The same overview, with "Fernanda will repay €3.48." The checklist card makes way for it |
+| Task page, after a refusal | The reason and the next step in the Receipt card, from one map for every 3.2 error code (`ReceiptRefusalText`). The message at the top only says "OndeVai did not accept the receipt. See why in the Receipt card below.", so the reason is not shown twice |
+| My requests, My deliveries | A small **Receipt checked** badge next to the status on cards with a receipt match |
+| Bought without a receipt | Unchanged (still "confirmed by Continente (simulation)", no badge) |
+
+**Checks:** 360 px (no sideways scrolling, checked by Playwright) and 1280 px; prices end at the card's right edge whatever the badge width; badges use the measured success and warning text pairs (at least 4.5:1) and always have a text; every value from Distill is escaped (tested with `<script>alert(1)</script>` as a line name).

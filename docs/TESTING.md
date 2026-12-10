@@ -20,6 +20,7 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 - Integration step 4 (3.1 and 3.3, 10/12/2026): new `MoneyTest`, `tests/Unit/Api/ApiKernelTest.php` (500 without details, 503 when the database is down), `tests/Integration/RequestUpdatedAtTest.php` (every status change sets `requests.updated_at`) and `tests/Http/HelperRequestsApiTest.php` (own test server on port **8015**).
 - Integration step 5 (3.2 receipt match, 10/12/2026): new `ReceiptMatchValidatorTest`, `ReceiptMatchRulesTest` (incl. every store name and the October time change), `ConcurrentReceiptMatchTest` (two processes), `ReceiptMatchPointsTest` and `tests/Http/ReceiptMatchApiTest.php` (own test server on port **8016**).
 - Integration step 6 (Upload receipt, 4.1 and 4.2, 10/12/2026): new `HttpDistillClientTest`, `FakeDistillClientTest`, `ReceiptCheckStateTest`, `ReceiptRefusalTextTest`, `DistillConfigTest`, `GuestSessionServiceTest`, `ReceiptLookupTest`, `DistillCallLogTest`, `tests/Http/GuestSessionFlowTest.php` (own test servers on ports **8017** and **8018**, with the fake Distill) and `tests/e2e/receipt.spec.ts`. No automated test calls the real Distill: with `APP_ENV=test` the real client is never used.
+- Integration step 7 (receipt screens, 10/12/2026): new `ReceiptOverviewTest` (each outcome, a kg line, two lines for one item, escaping), a rewritten `ReceiptRefusalTextTest` (every 3.2 code has a reason and a next step), three more tests in `GuestSessionFlowTest` (the receipt total never shown, the badge only with a match) and two more Playwright tests in `receipt.spec.ts`, which also save the screenshots in `docs/screenshots/integration/`.
 - Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8018 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
@@ -369,4 +370,19 @@ First `php bin/db.php reset` (new tables `guest_sessions`, `guest_session_reques
 | A6.9 | **Upload receipt** → **Send** | "Receipt received. Distill checked the amount."; status *Bought*; €2,98 or similar with "✓ receipt checked by Distill"; no Upload button any more. Joana's page shows the same amount and label | As expected | 10/12/2026 |
 | A6.10 | Type `/deliveries/32?sessionId=gs_made_up&result=expired` in the address bar | Goes to `/deliveries/32` without any message | As expected | 10/12/2026 |
 | A6.11 | Remove `DISTILL_CLIENT=fake`, restart, open the fake page address from A6.3 again | "This page does not exist." (404) | As expected | 10/12/2026 |
-| A6.12 | After the deploy: run `database/migrations/2026-12-10_guest_sessions.sql` on Neon main; set `APP_BASE_URL=https://ondevai.onrender.com` on Render; open a delivery on the live site | The page works as before; no "Receipt" card until `DISTILL_BASE_URL` and `DISTILL_PARTNER_KEY` are set on Render | | |
+| A6.12 | After the deploy: run `database/migrations/2026-12-10_guest_sessions.sql` on Neon main; set `APP_BASE_URL=https://ondevai.onrender.com` on Render; open a delivery on the live site | The page works as before; no "Receipt" card until `DISTILL_BASE_URL` and `DISTILL_PARTNER_KEY` are set on Render | As expected | 10/12/2026 |
+
+### Integration step 7 – Receipt screens (US-36, US-37)
+
+With `DISTILL_CLIENT=fake` in `.env` (as in step 6). The fake receipt: item 1 bought, item 2 another brand (when it has a brand and "Other brand is fine"; otherwise bought by weight), items 3 and later not available.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A7.1 | As Fernanda (`fernanda@example.com`): new request with 3 items: "Arroz agulha", "Ovos" with brand "Continente", "Pão de forma"; group "My building". As Inês (`ines@example.com`, private window): accept it | Task page: the Receipt card says "Scan your receipt in Distill. You have 10 minutes; the photo is deleted afterwards. Only the items for this request are sent." | As expected | 10/12/2026 |
+| A7.2 | Inês: **Upload receipt** → **Send** | "What you bought" with **Checked by receipt**, the store and time; "Fernanda will repay €3.48." | As expected | 10/12/2026 |
+| A7.3 | Fernanda: open the request | Arroz *Bought* with its line and €1.99; "Asked: Ovos (Continente) · Taken: OVOS MARCA CONTINENTE" with *Other brand*; Pão de forma greyed out with *Not available*; "Amount to repay €3.48". **€8.48 appears nowhere** (that is the whole receipt) | As expected | 10/12/2026 |
+| A7.4 | Fernanda: My requests. Inês: My deliveries | The card has a **Receipt checked** badge next to *Bought*; FRN8D3LV (paid with the simulated till) has none | As expected | 10/12/2026 |
+| A7.5 | Inês: Mark as delivered. Fernanda: "I have paid and received my groceries" | The normal flow, unchanged | As expected | 10/12/2026 |
+| A7.6 | New request for Inês with 1 item; Upload receipt → **Send with a wrong store** | Top: "OndeVai did not accept the receipt. See why in the Receipt card below." Card: "OndeVai does not know the store on the receipt. Upload the receipt again and correct the store, or report the payment instead." | As expected | 10/12/2026 |
+| A7.7 | Make the browser 360 px wide (F12 → device toolbar) on the pages of A7.3 and A7.6 | Everything readable, no sideways scrolling, prices on the right | As expected | 10/12/2026 |
+| A7.8 | Open FRN8D3LV as Fernanda | Looks as before: "confirmed by Continente (simulation)", no receipt badge | As expected | 10/12/2026 |

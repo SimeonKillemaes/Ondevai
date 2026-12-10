@@ -9,7 +9,12 @@ $card = function (array $task): void {
     <li>
         <a class="request-card" href="/deliveries/<?= e((string) $task['id']) ?>">
             <span class="request-card__top">
-                <span class="badge badge--<?= e($task['status']) ?>"><?= e(RequestStatus::label($task['status'])) ?></span>
+                <span class="request-card__badges">
+                    <span class="badge badge--<?= e($task['status']) ?>"><?= e(RequestStatus::label($task['status'])) ?></span>
+                    <?php if (in_array($task['receipt_checked'] ?? false, [true, 't'], true)): ?>
+                        <span class="badge badge--checked"><?= icon('check') ?>Receipt checked</span>
+                    <?php endif; ?>
+                </span>
                 <span class="request-card__code"><?= e($task['request_code']) ?></span>
             </span>
             <!-- how far the request is (posted → closed); the badge says the same in words -->

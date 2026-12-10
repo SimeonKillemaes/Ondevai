@@ -120,10 +120,12 @@ final class FakeDistillController extends Controller
     }
 
     /**
-     * A pretend receipt in the shape of contract 3.2: every item bought at 1,99 each, bought now in the
-     * first allowed store. With $wrongStore a store OndeVai does not know, so OndeVai refuses it.
+     * A pretend receipt in the shape of contract 3.2 that shows every case in one send:
+     * item 1 bought (two receipt lines when 2 or more were asked), item 2 another brand when its rule
+     * allows that (otherwise bought by weight), items 3 and later not available. Bought now, in the
+     * first allowed store; with $wrongStore a store OndeVai does not know, so OndeVai refuses it.
      *
-     * @param array<string, mixed> $request
+     * @param array<string, mixed> $request in the shape of 3.1
      * @return array<string, mixed>
      */
     private static function receiptFor(array $request, bool $wrongStore): array
@@ -131,18 +133,12 @@ final class FakeDistillController extends Controller
         $now = new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon'));
         $items = [];
         $total = 0;
-        foreach ($request['items'] as $item) {
-            $price = self::FAKE_PRICE_CENTS * $item['quantity'];
-            $total += $price;
-            $items[] = ['itemId' => $item['itemId'], 'outcome' => 'bought', 'lines' => [[
-                'lineId' => 'ln_fake_' . bin2hex(random_bytes(6)),
-                'name' => mb_strtoupper($item['product']),
-                'brand' => $item['brand'],
-                'quantity' => $item['quantity'],
-                'unit' => 'each',
-                'unitPriceCents' => self::FAKE_PRICE_CENTS,
-                'priceCents' => $price,
-            ]]];
+        foreach (array_values($request['items']) as $index => $item) {
+            [$outcome, $lines] = self::fakeLines($index, $item);
+            foreach ($lines as $line) {
+                $total += $line['priceCents'];
+            }
+            $items[] = ['itemId' => $item['itemId'], 'outcome' => $outcome, 'lines' => $lines];
         }
 
         return [
@@ -155,6 +151,47 @@ final class FakeDistillController extends Controller
             'receiptTotalCents' => $total + 500,                 // the helper also bought something for themself
             'items' => $items,
             'totalCents' => $total,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     * @return array{0: string, 1: list<array<string, mixed>>} outcome and receipt lines
+     */
+    private static function fakeLines(int $index, array $item): array
+    {
+        $name = mb_strtoupper($item['product']);
+        if ($index === 0) {
+            $count = $item['quantity'] >= 2 ? 2 : 1;             // two lines for one item, like two scans at the till
+            $perLine = intdiv($item['quantity'], $count);
+            $lines = [];
+            for ($i = 0; $i < $count; $i++) {
+                $lines[] = self::line($name, $item['brand'], $perLine, 'each', self::FAKE_PRICE_CENTS);
+            }
+
+            return ['bought', $lines];
+        }
+        if ($index === 1 && $item['brand'] !== null && $item['rule'] === 'other_brand_ok') {
+            return ['alternative', [self::line($name . ' MARCA CONTINENTE', 'Continente', $item['quantity'], 'each', 149)]];
+        }
+        if ($index === 1) {
+            return ['bought', [self::line($name . ' A GRANEL', null, 0.452, 'kg', self::FAKE_PRICE_CENTS)]];
+        }
+
+        return ['skipped', []];
+    }
+
+    /** @return array<string, mixed> one receipt line of 3.2 */
+    private static function line(string $name, ?string $brand, int|float $quantity, string $unit, int $unitPriceCents): array
+    {
+        return [
+            'lineId' => 'ln_fake_' . bin2hex(random_bytes(6)),
+            'name' => $name,
+            'brand' => $brand,
+            'quantity' => $quantity,
+            'unit' => $unit,
+            'unitPriceCents' => $unitPriceCents,
+            'priceCents' => (int) round($quantity * $unitPriceCents),
         ];
     }
 }

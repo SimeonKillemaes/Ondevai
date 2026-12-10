@@ -16,7 +16,7 @@ use OndeVai\Core\Csrf;
     <?php if ($requests === []): ?>
         <p>None of the requests in this session is still accepted.</p>
     <?php else: ?>
-        <p>"Send" sends a pretend receipt for each request: every item bought at €1,99 each.</p>
+        <p>"Send" sends a pretend receipt for the request you came from: item 1 bought, item 2 another brand (or bought by weight), the rest not available.</p>
         <ul>
             <?php foreach ($requests as $request): ?>
                 <li><span class="code"><?= e($request['code']) ?></span> for <?= e($request['requesterFirstName']) ?> · <?= e((string) count($request['items'])) ?> items</li>

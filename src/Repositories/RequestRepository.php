@@ -138,7 +138,8 @@ final class RequestRepository
                     (SELECT string_agg(s.name, '|' ORDER BY s.name)
                        FROM request_stores rs JOIN stores s ON s.id = rs.store_id
                       WHERE rs.request_id = r.id) AS store_names,
-                    (SELECT count(*) FROM request_stores rs WHERE rs.request_id = r.id) = (SELECT count(*) FROM stores) AS all_stores
+                    (SELECT count(*) FROM request_stores rs WHERE rs.request_id = r.id) = (SELECT count(*) FROM stores) AS all_stores,
+                    EXISTS (SELECT 1 FROM receipt_matches m WHERE m.request_id = r.id) AS receipt_checked
                FROM requests r
               WHERE r.requester_id = :requester_id
               ORDER BY (r.status IN ('open', 'accepted', 'bought', 'delivered')) DESC,
