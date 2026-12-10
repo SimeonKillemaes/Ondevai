@@ -4,7 +4,7 @@
 -- All demo users log in with the password: ondevai
 -- Dates are relative to the moment of seeding, so open requests are never already expired.
 
-TRUNCATE api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
+TRUNCATE receipt_match_lines, receipt_matches, api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores RESTART IDENTITY CASCADE;
 
@@ -284,21 +284,21 @@ INSERT INTO request_groups (request_id, group_id) VALUES
     (32, 4),
     (33, 6);
 
-INSERT INTO assignments (id, request_id, helper_id, accepted_at, amount, amount_verified, delivered_at, requester_confirmed_at, helper_confirmed_at, points_result) VALUES
-    (1, 3, 2, now() - interval '2 hours', NULL, false, NULL, NULL, NULL, NULL),
+INSERT INTO assignments (id, request_id, helper_id, accepted_at, amount, amount_verified, delivered_at, requester_confirmed_at, helper_confirmed_at, points_result, verified_by) VALUES
+    (1, 3, 2, now() - interval '2 hours', NULL, false, NULL, NULL, NULL, NULL, NULL),
     (2, 4, 2, now() - interval '5 days', 23.47, true,
-        now() - interval '4 days 20 hours', now() - interval '4 days 19 hours', now() - interval '4 days 18 hours', 'credited'),
-    (3, 8, 2, now() - interval '4 hours', 14.20, true, now() - interval '30 minutes', NULL, NULL, NULL),
-    (4, 9, 2, now() - interval '85 days 5 hours', 18.40, true, now() - interval '85 days 2 hours', now() - interval '85 days 1 hour', now() - interval '85 days', 'credited'),
-    (5, 10, 2, now() - interval '78 days 5 hours', 22.10, true, now() - interval '78 days 2 hours', now() - interval '78 days 1 hour', now() - interval '78 days', 'credited'),
-    (6, 11, 2, now() - interval '64 days 5 hours', 15.75, true, now() - interval '64 days 2 hours', now() - interval '64 days 1 hour', now() - interval '64 days', 'credited'),
-    (7, 12, 2, now() - interval '57 days 5 hours', 31.20, true, now() - interval '57 days 2 hours', now() - interval '57 days 1 hour', now() - interval '57 days', 'credited'),
-    (8, 13, 2, now() - interval '50 days 5 hours', 12.60, true, now() - interval '50 days 2 hours', now() - interval '50 days 1 hour', now() - interval '50 days', 'credited'),
-    (9, 14, 2, now() - interval '43 days 5 hours', 19.90, true, now() - interval '43 days 2 hours', now() - interval '43 days 1 hour', now() - interval '43 days', 'credited'),
-    (10, 23, 7, now() - interval '10 days 6 hours', 21.35, true, now() - interval '10 days 3 hours', now() - interval '10 days 2 hours', now() - interval '10 days 1 hour', 'credited'),
-    (11, 24, 5, now() - interval '17 days 5 hours', 26.90, true, now() - interval '17 days 2 hours', now() - interval '17 days 1 hour', now() - interval '17 days', 'credited'),
-    (12, 32, 7, now() - interval '1 hour', NULL, false, NULL, NULL, NULL, NULL),
-    (13, 33, 6, now() - interval '7 days 5 hours', 17.85, false, now() - interval '7 days 2 hours', now() - interval '7 days 1 hour', now() - interval '7 days', 'not_verified');
+        now() - interval '4 days 20 hours', now() - interval '4 days 19 hours', now() - interval '4 days 18 hours', 'credited', 'continente_simulation'),
+    (3, 8, 2, now() - interval '4 hours', 14.20, true, now() - interval '30 minutes', NULL, NULL, NULL, 'continente_simulation'),
+    (4, 9, 2, now() - interval '85 days 5 hours', 18.40, true, now() - interval '85 days 2 hours', now() - interval '85 days 1 hour', now() - interval '85 days', 'credited', 'continente_simulation'),
+    (5, 10, 2, now() - interval '78 days 5 hours', 22.10, true, now() - interval '78 days 2 hours', now() - interval '78 days 1 hour', now() - interval '78 days', 'credited', 'continente_simulation'),
+    (6, 11, 2, now() - interval '64 days 5 hours', 15.75, true, now() - interval '64 days 2 hours', now() - interval '64 days 1 hour', now() - interval '64 days', 'credited', 'continente_simulation'),
+    (7, 12, 2, now() - interval '57 days 5 hours', 31.20, true, now() - interval '57 days 2 hours', now() - interval '57 days 1 hour', now() - interval '57 days', 'credited', 'continente_simulation'),
+    (8, 13, 2, now() - interval '50 days 5 hours', 12.60, true, now() - interval '50 days 2 hours', now() - interval '50 days 1 hour', now() - interval '50 days', 'credited', 'continente_simulation'),
+    (9, 14, 2, now() - interval '43 days 5 hours', 19.90, true, now() - interval '43 days 2 hours', now() - interval '43 days 1 hour', now() - interval '43 days', 'credited', 'continente_simulation'),
+    (10, 23, 7, now() - interval '10 days 6 hours', 21.35, true, now() - interval '10 days 3 hours', now() - interval '10 days 2 hours', now() - interval '10 days 1 hour', 'credited', 'continente_simulation'),
+    (11, 24, 5, now() - interval '17 days 5 hours', 26.90, true, now() - interval '17 days 2 hours', now() - interval '17 days 1 hour', now() - interval '17 days', 'credited', 'continente_simulation'),
+    (12, 32, 7, now() - interval '1 hour', NULL, false, NULL, NULL, NULL, NULL, NULL),
+    (13, 33, 6, now() - interval '7 days 5 hours', 17.85, false, now() - interval '7 days 2 hours', now() - interval '7 days 1 hour', now() - interval '7 days', 'not_verified', NULL);
 
 INSERT INTO till_transactions (id, request_id, store_id, card_number, amount, paid_at) VALUES
     (1, 4, 1, '2720004815162', 23.47, now() - interval '4 days 22 hours'),

@@ -23,4 +23,7 @@ return function (ApiKernel $api): void {
     // Use case 1: the helper's accepted requests and one request's status (contract 3.1 and 3.3)
     $api->get('/api/v1/helpers/me/requests', fn (ApiRequest $request) => helperRequestsController()->accepted($request));
     $api->get('/api/v1/requests/{code}', fn (ApiRequest $request, string $code) => helperRequestsController()->status($request, $code));
+
+    // Use cases 1 and 2: Distill sends the receipt lines matched to a request (contract 3.2)
+    $api->put('/api/v1/requests/{code}/receipt-match', fn (ApiRequest $request, string $code) => receiptMatchController()->put($request, $code));
 };

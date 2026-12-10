@@ -14,6 +14,7 @@ use OndeVai\Api\ApiKernel;
 use OndeVai\Api\JsonBody;
 use OndeVai\Api\PartnerAuth;
 use OndeVai\Controllers\Api\HelperRequestsController;
+use OndeVai\Controllers\Api\ReceiptMatchController;
 use OndeVai\Controllers\AuthController;
 use OndeVai\Controllers\BringAlongController;
 use OndeVai\Controllers\ConnectController;
@@ -38,6 +39,7 @@ use OndeVai\Repositories\HelperRequestRepository;
 use OndeVai\Repositories\PointsRepository;
 use OndeVai\Repositories\ConnectionRepository;
 use OndeVai\Repositories\RatingRepository;
+use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
 use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\TillTransactionRepository;
@@ -51,6 +53,7 @@ use OndeVai\Services\FakeGeocoder;
 use OndeVai\Services\Geocoder;
 use OndeVai\Services\GroupService;
 use OndeVai\Services\NominatimGeocoder;
+use OndeVai\Services\ReceiptMatchService;
 use OndeVai\Services\RequestService;
 use OndeVai\Services\SimulatedContinenteGateway;
 
@@ -108,6 +111,19 @@ function connectionService(): ConnectionService
 function helperRequestsController(): HelperRequestsController
 {
     return new HelperRequestsController(new HelperRequestRepository(Database::connection()));
+}
+
+function receiptMatchController(): ReceiptMatchController
+{
+    $db = Database::connection();
+
+    return new ReceiptMatchController(new ReceiptMatchService(
+        $db,
+        new ReceiptMatchRepository($db),
+        new RequestRepository($db),
+        new AssignmentRepository($db),
+        new StoreRepository($db),
+    ));
 }
 
 function connectController(): ConnectController

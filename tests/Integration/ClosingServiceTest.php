@@ -132,7 +132,7 @@ final class ClosingServiceTest extends DatabaseTestCase
 
     public function testUnverifiedAmountClosesWithoutPoints(): void
     {
-        $this->execute('UPDATE assignments SET amount_verified = false WHERE request_id = 8');
+        $this->execute('UPDATE assignments SET amount_verified = false, verified_by = NULL WHERE request_id = 8');
 
         $this->assertSame('not_verified', $this->closeRequest8()['pointsResult']);
         $this->assertSame(0, $this->ledgerRows(self::REQUEST));

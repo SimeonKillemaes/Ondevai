@@ -56,6 +56,12 @@ final class ApiKernel
     }
 
     /** @param Closure(ApiRequest, string...): ApiResponse $handler */
+    public function put(string $path, Closure $handler): void
+    {
+        $this->router->put($path, $this->capture($handler));
+    }
+
+    /** @param Closure(ApiRequest, string...): ApiResponse $handler */
     public function delete(string $path, Closure $handler): void
     {
         $this->router->delete($path, $this->capture($handler));

@@ -156,7 +156,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                 <p>
                     Paid <?= e(euro($delivery['amount'])) ?>
                     <?php if ($delivery['amount_verified']): ?>
-                        <span class="verified">✓ confirmed by Continente (simulation)</span>
+                        <span class="verified">✓ <?= e(verified_text($delivery['verified_by'])) ?></span>
                     <?php else: ?>
                         <span class="muted">– not verified, no points</span>
                     <?php endif; ?>
@@ -168,7 +168,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                 </form>
 
             <?php elseif ($delivery['status'] === RequestStatus::DELIVERED): ?>
-                <p>Delivered on <?= e(local_time($delivery['delivered_at'], 'l j F, H:i')) ?>. Paid <?= e(euro($delivery['amount'])) ?><?= $delivery['amount_verified'] ? ' (confirmed by Continente, simulation)' : ' (not verified)' ?>.</p>
+                <p>Delivered on <?= e(local_time($delivery['delivered_at'], 'l j F, H:i')) ?>. Paid <?= e(euro($delivery['amount'])) ?><?= e($delivery['amount_verified'] ? ' (' . verified_text($delivery['verified_by']) . ')' : ' (not verified)') ?>.</p>
                 <?php if ($delivery['requester_confirmed_at'] === null): ?>
                     <p class="muted"><?= e($firstName) ?> now pays you back. After that, you confirm here.</p>
                 <?php else: ?>
@@ -233,7 +233,7 @@ $chosenStore = $old['store'] ?? (count($delivery['stores']) === 1 ? (string) $de
                     <dt>Amount paid</dt>
                     <dd>
                         <?= e(euro($delivery['amount'])) ?>
-                        <?= $delivery['amount_verified'] ? '<span class="verified">✓ confirmed by Continente (simulation)</span>' : '<span class="muted">– not verified</span>' ?>
+                        <?= $delivery['amount_verified'] ? '<span class="verified">✓ ' . e(verified_text($delivery['verified_by'])) . '</span>' : '<span class="muted">– not verified</span>' ?>
                     </dd>
                 <?php endif; ?>
             </dl>

@@ -20,6 +20,19 @@ final class MoneyTest extends TestCase
         $this->assertSame(999999, Money::toCents('9999.99'));
     }
 
+    public function testCentsBecomeEurosForTheDatabase(): void
+    {
+        $this->assertSame('5.07', Money::fromCents(507));
+        $this->assertSame('12.00', Money::fromCents(1200));
+        $this->assertSame('0.09', Money::fromCents(9));
+        $this->assertSame('0.00', Money::fromCents(0));
+        foreach ([1, 99, 507, 1999, 99999999] as $cents) {
+            $this->assertSame($cents, Money::toCents(Money::fromCents($cents)), 'there and back');
+        }
+        $this->expectException(InvalidArgumentException::class);
+        Money::fromCents(-1);
+    }
+
     public function testNoAmountStaysNull(): void
     {
         $this->assertNull(Money::toCentsOrNull(null));

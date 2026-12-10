@@ -115,6 +115,15 @@ function error_summary(array $errors, array $order = []): string
 }
 
 /**
+ * Who verified a paid amount (assignments.verified_by), as short text:
+ * the simulated Continente till, or a receipt checked by Distill (API 3.2).
+ */
+function verified_text(?string $verifiedBy): string
+{
+    return $verifiedBy === 'distill_receipt' ? 'receipt checked by Distill' : 'confirmed by Continente (simulation)';
+}
+
+/**
  * A store name without the repeated "Continente " in front (every store is a Continente), as HTML:
  * the word is only hidden visually, so screen readers and labels still have the full name.
  */

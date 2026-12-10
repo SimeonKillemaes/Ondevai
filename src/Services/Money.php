@@ -26,6 +26,16 @@ final class Money
         return (int) $parts[1] * 100 + (int) $cents;
     }
 
+    /** 507 → "5.07", 1200 → "12.00": for numeric(8,2) columns. */
+    public static function fromCents(int $cents): string
+    {
+        if ($cents < 0) {
+            throw new InvalidArgumentException('Cents cannot be negative.');
+        }
+
+        return intdiv($cents, 100) . '.' . str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
+    }
+
     /** null stays null (no amount yet, e.g. before the request is bought). */
     public static function toCentsOrNull(?string $euros): ?int
     {

@@ -52,7 +52,7 @@ $cancelReasons = [
         <p>
             <?= e($helperFirstName) ?> paid <strong><?= e(euro($request['amount'])) ?></strong>
             <?php if ($request['amount_verified']): ?>
-                <span class="verified">✓ confirmed by Continente (simulation)</span>
+                <span class="verified">✓ <?= e(verified_text($request['verified_by'])) ?></span>
             <?php else: ?>
                 <span class="muted">– not verified</span>
             <?php endif; ?>
@@ -141,7 +141,7 @@ $cancelReasons = [
                 <dd>
                     <?= e(euro($request['amount'])) ?>
                     <?php if ($request['amount_verified']): ?>
-                        <span class="verified">✓ confirmed by Continente (simulation)</span>
+                        <span class="verified">✓ <?= e(verified_text($request['verified_by'])) ?></span>
                     <?php else: ?>
                         <span class="muted">– not verified, no points</span>
                     <?php endif; ?>

@@ -168,6 +168,16 @@ final class RouterTest extends TestCase
         $this->assertSame(['delete con_4e8a9c21'], $this->calls);
     }
 
+    public function testPutWithACodePart(): void
+    {
+        $this->router->put('/api/v1/requests/{code}/receipt-match', function (string $code): void { $this->calls[] = "put $code"; });
+
+        $this->assertSame(200, $this->router->dispatch('PUT', '/api/v1/requests/JNA2P7EF/receipt-match'));
+        $this->assertSame(405, $this->router->dispatch('POST', '/api/v1/requests/JNA2P7EF/receipt-match'));
+        $this->assertSame(['PUT'], $this->router->allowedMethods('/api/v1/requests/JNA2P7EF/receipt-match'));
+        $this->assertSame(['put JNA2P7EF'], $this->calls);
+    }
+
     public function testListsEveryRouteWithItsMethod(): void
     {
         $this->addRequestRoutes();

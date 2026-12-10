@@ -110,6 +110,7 @@ Rules checked in `RequestService` (not possible as a simple SQL constraint): at 
 | quantity | integer | not null, ≥ 1 |
 | rule | text | not null, default `other_brand_ok`; one of `other_brand_ok`, `only_this_brand`; check: `only_this_brand` only when a brand is set |
 | outcome | text | not null, default `pending`; one of `pending`, `bought`, `alternative`, `skipped` |
+| receipt_price | numeric(8,2) | null; the price from a Distill receipt check (Assignment 3, see §5.2) |
 
 Rule checked in the service: `alternative` (other brand taken) is only allowed when a brand is set and `rule = other_brand_ok`. *(Assignment 3: the same rule applies to a receipt check (contract 3.2, draft 0.4): `alternative` only on an `other_brand_ok` item that names a brand.)*
 
@@ -138,6 +139,7 @@ One row when a helper accepts a request. `request_id` is unique, so two helpers 
 | accepted_at | timestamptz | not null, default now() |
 | amount | numeric(8,2) | null until bought; > 0 when set |
 | amount_verified | boolean | not null, default false (true when it comes from the till) |
+| verified_by | text | null; `continente_simulation` or `distill_receipt`; set exactly when `amount_verified` is true (Assignment 3, see §5.2) |
 | delivered_at | timestamptz | null |
 | requester_confirmed_at | timestamptz | null ("paid and received") |
 | helper_confirmed_at | timestamptz | null ("payment received") |
@@ -209,7 +211,7 @@ Users, groups and requests as described in `SPEC.md` §5, so every screen has co
 
 ## 5. New in Assignment 3: integration with Distill
 
-**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data). The other tables and the two other new columns are still a proposal; each is added in the step that first needs it. All existing tables stay.
+**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data), `receipt_matches`, `receipt_match_lines`, `request_items.receipt_price` and `assignments.verified_by` since step 5 (endpoint 3.2; migration `database/migrations/2026-12-10_receipt_matches.sql`). `guest_sessions` and `guest_session_requests` are still a proposal; each is added in the step that first needs it. All existing tables stay.
 
 ### 5.1 Overview
 
@@ -297,7 +299,7 @@ The receipt lines Distill matched to one request: one row per request (the curre
 | store_id | integer | not null, **FK → stores.id** |
 | store_name_read | text | not null; `storeName` as Distill read it |
 | purchased_at | timestamptz | not null; `purchaseDate` + `purchaseTime` read as Europe/Lisbon time |
-| receipt_total | numeric(8,2) | null; `receiptTotalCents`, for information only; ≥ 0 |
+| receipt_total | numeric(8,2) | not null; `receiptTotalCents` (a required field), for information only; ≥ 0 |
 | total | numeric(8,2) | not null, ≥ 0; `totalCents`, the amount the requester repays (copied to `assignments.amount`) |
 | received_at | timestamptz | not null, default now(); set again when a retry replaces the match |
 | | | **FK (request_id, store_id) → request_stores**: the store must be one of the request's stores (as in `till_transactions`) |
@@ -372,6 +374,7 @@ Indexes: `api_calls (request_code, created_at)`, `api_calls (created_at)`.
 ### 5.4 Indexes added (besides PKs and unique constraints)
 
 - `receipt_matches (receipt_reference)`: the `receipt_already_used` check
+- `receipt_match_lines (receipt_match_id)`: replacing a match's lines on a retry
 - `guest_session_requests (request_id)`: the waiting state on a request page
 - `api_calls (request_code, created_at)`: last refusal for a request
 - `api_calls (created_at)`: reading the log

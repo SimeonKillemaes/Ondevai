@@ -158,7 +158,7 @@ final class RequestRepository
     public function findForRequester(int $requestId, int $requesterId): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT r.*, a.helper_id, a.amount, a.amount_verified, a.requester_confirmed_at, a.helper_confirmed_at,
+            'SELECT r.*, a.helper_id, a.amount, a.amount_verified, a.verified_by, a.requester_confirmed_at, a.helper_confirmed_at,
                     h.name AS helper_name,
                     (SELECT round(avg(stars), 1) FROM ratings WHERE to_user_id = a.helper_id) AS helper_rating,
                     (SELECT count(*) FROM ratings WHERE to_user_id = a.helper_id) AS helper_rating_count

@@ -2245,3 +2245,278 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-10 12:28 · Claude Code
+
+**Prompt**
+> its done
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:31 · Claude Code
+
+**Prompt**
+> i see the key with a ":"
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:32 · Claude Code
+
+**Prompt**
+> Length: 64  Looks right: True
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:33 · Claude Code
+
+**Prompt**
+> indeed
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 12:34 · Claude Code
+
+**Prompt**
+> make the message for buchi,
+>
+> and do small optional thing, i keep you updated for next step after this
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:20 · Claude Code
+
+**Prompt**
+> <pasted_content id="7975">
+> Hi Simeon, I checked a real Continente receipt and found a problem with the store check.
+>
+> The top of the receipt only shows the company ("Modelo Continente Hipermercados") and its head office address. That's the same on every Continente receipt, so it doesn't tell us which store.
+>
+> The store only appears in the card payment part, and it's shortened: "CONTINENTE V NV GAIA". That will never match a name like "Continente Gaia Jardim (Arrábida)", so every real receipt would fail with store_unknown.
+>
+> My proposal:
+> 1. Add a second name to each of your stores: the name as it's printed on the receipt. Match on that.
+> 2. We'll need one real receipt per store to fill these in. I'll send you what I have.
+> 3. A cash receipt might not show the store at all, because it comes from the card terminal. I'm checking this. If so, we send the store as null and you skip the store check for that send.
+>
+> Also, do you know which of your stores "CONTINENTE V NV GAIA" is? I'm guessing store 6 but I'm not sure.
+>
+> This changes section 3.2 of the contract, so let's agree it before we build the store check.
+> </pasted_content id="7975">
+>
+>  I also added a receipt from another continente
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:24 · Claude Code
+
+**Prompt**
+> skip discounts and deposits for now, give message for only the rest
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:27 · Claude Code
+
+**Prompt**
+> something else: are there api keys in the codebase? I dont think so
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:35 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\docs\API_CONTRACT.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> Hi Buchi, thanks, good catch. I checked a second receipt, from Continente Bom Dia Campo 24 de Agosto. There the store is at the top ("CBD Campo 24 Agosto"), and there's no card terminal part at all, even though it was paid by card. So where the store is printed, and how it's spelled, differs per receipt. A list of printed names would need a real receipt from all 8 stores. And skipping the store check when the store is null would let anyone skip it by sending no store.
+>
+> Proposal (contract 0.5): store by id, not by name.
+> You already get each request's allowedStores with ids and names from 3.1 (and from 4.1 for guests). On the confirmation screen, show "Bought at" with only those stores. Pre-fill it when you recognise the receipt text; otherwise the helper picks one.
+>
+> In 3.2:
+>
+> storeName is replaced by storeId (integer).
+> Optional storeNameAsPrinted: the store text as read from the receipt, or null. For the record only; OndeVai doesn't check it.
+> OndeVai checks: storeId missing or not an OndeVai store → 422 store_unknown; not one of the request's allowed stores → 422 store_not_allowed.
+> No name matching is needed, and it works for every store and for cash receipts.
+>
+> About "CONTINENTE V NV GAIA": I'm not sure it's our store 6 ("Gaia Jardim (Arrábida)"), so better not to guess. With store ids that question goes away.
+>
+> If you agree, I'll write it into the contract as draft 0.5 and send it to you before building 3.2.
+> </pasted_content id="7975">
+>
+> I have sent this, but wait for his answer. We can maybe already do the next step:
+>
+> <pasted_content id="7975">
+> docs/API_CONTRACT.md is now draft 0.4. Re-read it fully, especially sections 1, 3.2, 5 and 11, plus CLAUDE.md, ARCHITECTURE.md and docs/data-model.md. Task: step 5 of the integration, PUT /api/v1/requests/{code}/receipt-match. Build exactly what the contract describes, nothing more. Never change docs/API_CONTRACT.md.
+>
+> Storing the match. Propose the smallest data model change (a migration in database/, and update docs/data-model.md) to keep, per request:
+> the receipt match: receiptReference, sendId, source, store name as read, the matched OndeVai store, purchase date and time, receiptTotalCents, totalCents, received at;
+> the outcome per item;
+> the lines: lineId, name, brand, quantity, unit, unit price, price.
+>
+> A lineId may belong to only one request. Enforce that in the database too, not only in code. Show me the tables in the plan.
+>
+> Body validation (400 invalid_body):
+> Required fields and types.
+> source is distill_member or distill_guest. outcome is bought, alternative or skipped. unit is each or kg.
+> Money fields are whole numbers of at least 0. quantity is a number above 0.
+> purchaseDate is YYYY-MM-DD and purchaseTime is HH:MM when not null.
+> bought and alternative have at least one line; skipped has none.
+> totalCents is exactly the sum of all priceCents.
+> Null store, date or time is valid here; it fails later with a 422.
+> Checks in exactly the order of the errors table in 3.2. The first failing check answers. A failed send changes nothing.
+> 401 invalid_key
+> 400 invalid_body (also when the X-Acting-User header is missing)
+> 403 not_connected (only for source distill_member)
+> 404 request_not_found
+> 403 not_the_helper
+> The status rules:
+> accepted → continue.
+> bought with the same receiptReference and sendId → a retry: continue and replace the earlier match.
+> bought with a different receiptReference, or bought without a receipt (payment reported in OndeVai) → 409 already_matched.
+> Any other status → 409 request_not_accepted.
+> 409 receipt_already_used: this receiptReference exists on any request with a different sendId. The same receiptReference with the same sendId on another request is fine; that's one receipt covering several requests.
+> 400 items_incomplete: every item of the request exactly once, no unknown itemId.
+> 422 nothing_bought
+> 422 brand_rule_broken: alternative on an only_this_brand item or on an item without a brand (draft 0.4). OndeVai never compares the brand printed on the line with the list's brand; it only checks that the outcome fits the item.
+> 409 line_already_used: a lineId already belongs to another request. A retry on the same request is not a conflict.
+> 422 purchase_time_missing
+> 422 store_unknown: normalise both names (lower case, accents removed, any part in brackets removed, extra spaces collapsed) and compare with our store table. Check that the method you use to remove accents also works in the Docker image on Render.
+> 422 store_not_allowed
+> 422 purchased_before_acceptance: compare in Europe/Lisbon to the minute; the same minute as acceptedAt is allowed.
+> Success (one transaction, request row locked with SELECT … FOR UPDATE so two sends at the same time can't both pass):
+> Save or replace the match.
+> Move the request to bought.
+> Set the amount the requester repays to totalCents, marked as verified by receipt.
+> Answer 200 with code, status, amountCents, amountVerified: true and receivedAt, exactly as in the contract.
+> If OndeVai already notifies the requester when a helper reports the purchase, do the same here.
+> Points. Explain in the plan how points are awarded now (the receipt check, at least 10 EUR, the weekly and per-pair caps) and propose how a passed receipt-match counts as the passed receipt check, without changing the rules themselves. The amount for the 10 EUR minimum is totalCents. The simulated Continente till may stay for requests without Distill. Wait for my choice.
+> Contract examples. Check that receipt-match-member.json, receipt-match-guest.json, receipt-match-two-lines.json, receipt-match-weighed.json, receipt-match-response.json and an error file for every 3.2 error code exist and follow draft 0.4: item 103 "Ovos" now has a brand. Fix what doesn't match, copied from the contract.
+> Tests (PHPUnit, test database, never calling the real Distill):
+> Each example body is accepted; the response matches receipt-match-response.json.
+> Each error code, and the check order. For example: an unknown code with a broken body gives invalid_body; an unknown store on a request that isn't accepted gives request_not_accepted.
+> Retry while accepted; retry while bought replaces the lines; the same receipt with a different sendId gives 409; one receipt over two requests (same receiptReference and sendId) works; the same lineId on two requests gives 409.
+> Brand rule: alternative on an item without a brand and on an only_this_brand item → 422; on a branded other_brand_ok item → 200.
+> Store names: every name in our store table matched against its upper-case, accent-free version without the brackets.
+> Time: a purchase one minute before, the same minute, and after acceptance; a case across the summer/winter time change.
+> A failed send leaves the database unchanged.
+> Two parallel sends for the same request: only one is saved.
+> Points: a send of at least 10 EUR gives the receipt check as passed; below 10 EUR, none.
+> Add the manual checks for this step to docs/TESTING.md, with curl examples using placeholder keys only.
+>
+> First give me your plan and wait for my "go".
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:40 · Claude Code
+
+**Prompt**
+> go A
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:56 · Claude Code
+
+**Prompt**
+> how long still?
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 14:58 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bit8t8q97</task-id>
+> <tool-use-id>toolu_011h6h1RH9cUcuN24hkpcuaV</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\bit8t8q97.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run full PHPUnit regression" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** Integration step 5: PUT /api/v1/requests/{code}/receipt-match built per contract 0.4 (all checks in contract order, one locked transaction, receipt_matches + receipt_match_lines with unique line_id, points option A via verified_by = distill_receipt); Unit 397, Integration 182, HTTP 165 pass.
+
+---
+
+## 2026-12-10 15:05 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\docs\TESTING.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> help me with the checks
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:10 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> S C:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai> curl.exe -i -X POST -H "Authorization: Bearer local-test-key" -H "Content-Type: application/json" -d '{\"code\":\"AK2mdaKb5kgK9xkh\"}' http://localhost:8000/api/v1/connections/exchangd
+> HTTP/1.1 405 Method Not Allowed
+> Host: localhost:8000
+> Date: Thu, 10 Dec 2026 15:09:46 GMT
+> Connection: close
+> X-Powered-By: PHP/8.3.36
+> Content-Type: application/json; charset=utf-8
+> Cache-Control: no-store
+>
+> {"error":{"code":"method_not_allowed","message":"This method is not allowed on this address."}}
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:10 · Claude Code
+
+**Prompt**
+> ready
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:14 · Claude Code
+
+**Prompt**
+> It all worked!
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-10 15:14 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

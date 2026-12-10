@@ -18,7 +18,8 @@ Test report of step 9 (testing round), 06/11/2026. Every suite passes.
 - Integration step 2 (API foundation, 10/12/2026): Unit 325 and HTTP 131 tests, all pass. New: `tests/Unit/Api/` (partner key, JSON body, every contract error code against `docs/contract-examples/error-*.json`) and `tests/Http/ApiFoundationTest.php` (its own test server on port **8013**).
 - Integration step 3 (connecting accounts, 10/12/2026): Unit 345, Integration 177 and HTTP 149 tests, all pass, plus `tests/e2e/connect.spec.ts` (desktop and phone). New: `ConnectRulesTest`, `ConnectionServiceTest`, `tests/Http/ConnectFlowTest.php` (own test server on port **8014**). The Playwright test never reaches Distill: it reads OndeVai's redirect without following it.
 - Integration step 4 (3.1 and 3.3, 10/12/2026): new `MoneyTest`, `tests/Unit/Api/ApiKernelTest.php` (500 without details, 503 when the database is down), `tests/Integration/RequestUpdatedAtTest.php` (every status change sets `requests.updated_at`) and `tests/Http/HelperRequestsApiTest.php` (own test server on port **8015**).
-- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8015 free, so stop your own `php -S` first.
+- Integration step 5 (3.2 receipt match, 10/12/2026): new `ReceiptMatchValidatorTest`, `ReceiptMatchRulesTest` (incl. every store name and the October time change), `ConcurrentReceiptMatchTest` (two processes), `ReceiptMatchPointsTest` and `tests/Http/ReceiptMatchApiTest.php` (own test server on port **8016**).
+- Run PHPUnit and Playwright **one after the other**: both reset the test branch. Playwright and the HTTP tests also need ports 8000 and 8010–8016 free, so stop your own `php -S` first.
 - `TEST_DATABASE_URL` (Neon test branch) must be in `.env`; the tests refuse to run against `DATABASE_URL`.
 
 ### Known limitations
@@ -281,7 +282,7 @@ First `php bin/db.php reset` (the dev branch needs the new tables `api_calls` an
 | A2.6 | In the Neon SQL editor (dev branch): `SELECT * FROM api_calls ORDER BY id DESC LIMIT 6;` | One row per call above: `inbound`, key label `distill` or `invalid`, acting user, method, path, status, error code, duration. No key anywhere | | |
 | A2.7 | Overlap: add `ONDEVAI_INBOUND_KEY_PREVIOUS=old-key` to `.env`, restart, call ping with `Bearer old-key`; then remove the line, restart, call again | First `200` with key label `distill-previous` in the log; then `401` | | |
 | A2.8 | Web pages still work: log in as Inês, open Dashboard and My deliveries | As before; the session cookie is still set on web pages | | |
-| A2.9 | After the deploy: set `ONDEVAI_INBOUND_KEY` on Render, then call ping on `https://ondevai.onrender.com/api/v1/ping` with the key | `200` (this also checks that Apache passes the `Authorization` header to PHP) | | |
+| A2.9 | After the deploy: set `ONDEVAI_INBOUND_KEY` on Render, then call ping on `https://ondevai.onrender.com/api/v1/ping` with the key | `200` (this also checks that Apache passes the `Authorization` header to PHP) | As expected | 10/12/2026 |
 
 ### Integration step 3 – Connecting a Distill account (US-29, US-30)
 
@@ -309,12 +310,43 @@ First `php bin/db.php reset` (new column `requests.updated_at`). Start the app (
 
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
-| A4.1 | `curl.exe -i -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" "http://localhost:8000/api/v1/helpers/me/requests?status=accepted"` | `200`, one request `JNA2P7EF`, `requesterFirstName` `Joana`, `acceptedAt` and `deadline` ending in `+00:00`, store(s) with id and name, 3 items with `itemId`, `position` 1–3, `brand`, `rule`, `quantity` | | |
+| A4.1 | `curl.exe -i -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" "http://localhost:8000/api/v1/helpers/me/requests?status=accepted"` | `200`, one request `JNA2P7EF`, `requesterFirstName` `Joana`, `acceptedAt` and `deadline` ending in `+00:00`, store(s) with id and name, 3 items with `itemId`, `position` 1–3, `brand`, `rule`, `quantity` | As expected | 10/12/2026 |
 | A4.2 | Same as A4.1 with `?status=bought`, once without `?status=…`, once without the `X-Acting-User` header | `400` `invalid_body` all three times | | |
 | A4.3 | Same as A4.1 with `X-Acting-User: ana@example.com` (not connected) and with `nobody@example.com` | `403` `not_connected` both times | | |
 | A4.4 | Same as A4.1 without the `Authorization` header | `401` `invalid_key` | | |
-| A4.5 | `curl.exe -i -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" http://localhost:8000/api/v1/requests/JNA2P7EF` | `200`: `status` `accepted`, `requesterFirstName` `Joana`, `amountCents` `null`, `repaid` `false`, `updatedAt` ending in `+00:00` | | |
+| A4.5 | `curl.exe -i -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" http://localhost:8000/api/v1/requests/JNA2P7EF` | `200`: `status` `accepted`, `requesterFirstName` `Joana`, `amountCents` `null`, `repaid` `false`, `updatedAt` ending in `+00:00` | As expected | 10/12/2026 |
 | A4.6 | In the app as Pedro: open My deliveries → JNA2P7EF, report the payment (e.g. 5,07 €); then repeat A4.5 and A4.1 | A4.5: `status` `bought`, `amountCents` `507`, a later `updatedAt`. A4.1: `{"requests":[]}` | | |
 | A4.7 | A4.5 with code `ZZZZ9999`; then with `X-Acting-User: joana@example.com` after connecting Joana (she is the requester) | `404` `request_not_found`; then `403` `not_the_helper` | | |
 | A4.8 | `curl.exe -i -X POST -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" "http://localhost:8000/api/v1/helpers/me/requests?status=accepted"` | `405` `method_not_allowed` | | |
-| A4.9 | After the deploy: run the migration (below) on Neon main, then A4.1 against `https://ondevai.onrender.com` with the production key, typed into the terminal only | `200` in the shape of A4.1 (for a connected helper) | | |
+| A4.9 | After the deploy: run the migration (below) on Neon main, then A4.1 against `https://ondevai.onrender.com` with the production key, typed into the terminal only | `200` in the shape of A4.1 (for a connected helper) | As expected (403 `not_connected` for Pedro, not yet connected on the live site: key and endpoint work) | 10/12/2026 |
+
+### Integration step 5 – Receipt match from Distill (US-32; contract 3.2)
+
+First `php bin/db.php reset` (new tables `receipt_matches` and `receipt_match_lines`). Start the app with the local key in `.env` and connect Pedro (A3.4 + A3.5). In the commands, replace `<ONDEVAI_INBOUND_KEY>` with that local key; never paste a real key into this file. PowerShell, with `curl.exe`.
+
+Run A4.1 and note the three `itemId`s of `JNA2P7EF` (Delta coffee, sugar, Limiano cheese). Then save this as `body.json` in the project folder, with those ids, **today's date** and a time **after** the `acceptedAt` of A4.1 (Lisbon time):
+
+```json
+{ "receiptReference": "rcp_manual_1", "sendId": "snd_manual_1", "source": "distill_member",
+  "storeName": "CONTINENTE BOM DIA FOZ", "purchaseDate": "<YYYY-MM-DD>", "purchaseTime": "<HH:MM>", "receiptTotalCents": 2442,
+  "items": [
+    { "itemId": <ITEM 1>, "outcome": "bought", "lines": [ { "lineId": "ln_m1", "name": "CAFE DELTA 250G", "brand": "Delta", "quantity": 1, "unit": "each", "unitPriceCents": 379, "priceCents": 379 } ] },
+    { "itemId": <ITEM 2>, "outcome": "skipped", "lines": [] },
+    { "itemId": <ITEM 3>, "outcome": "alternative", "lines": [ { "lineId": "ln_m3", "name": "QJ GOUDA FATIAS CNT 200G", "brand": "Continente", "quantity": 1, "unit": "each", "unitPriceCents": 139, "priceCents": 139 } ] }
+  ],
+  "totalCents": 518 }
+```
+
+The command used below (called **PUT** in the table):
+`curl.exe -i -X PUT -H "Authorization: Bearer <ONDEVAI_INBOUND_KEY>" -H "X-Acting-User: pedro@example.com" -H "Content-Type: application/json" --data-binary "@body.json" http://localhost:8000/api/v1/requests/JNA2P7EF/receipt-match`
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A5.1 | In `body.json` set `"purchaseTime"` one hour **before** acceptance; run PUT | `422` `purchased_before_acceptance`; A4.5 still shows `accepted` | As expected | 10/12/2026 |
+| A5.2 | Set `"storeName": "CONTINENTE ANTAS"` (with the right time again); run PUT | `422` `store_not_allowed` | As expected | 10/12/2026 |
+| A5.3 | Set `"totalCents": 500`; run PUT | `400` `invalid_body`, the message says the sum is 518 | As expected | 10/12/2026 |
+| A5.4 | Undo the changes (body as above); run PUT | `200`: `status` `bought`, `amountCents` `518`, `amountVerified` `true`, `receivedAt` ending in `+00:00` | As expected | 10/12/2026 |
+| A5.5 | Run PUT again, unchanged | `200` again (a retry), still `518` | As expected | 10/12/2026 |
+| A5.6 | Change `"sendId"` to `snd_manual_2`; run PUT | `409` `receipt_already_used` | As expected | 10/12/2026 |
+| A5.7 | In the app as Pedro: open My deliveries → JNA2P7EF. As Joana (`joana@example.com`): open the request | Both show €5.18 with "✓ receipt checked by Distill" (not "confirmed by Continente") | As expected | 10/12/2026 |
+| A5.8 | After the deploy: run the migration `database/migrations/2026-12-10_receipt_matches.sql` on Neon main, then PUT against `https://ondevai.onrender.com` with the production key and `X-Acting-User: ana@example.com` (not connected) | `403` `not_connected`: key and endpoint work | | |

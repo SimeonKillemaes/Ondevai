@@ -43,8 +43,8 @@ final class ConcurrentCloseTest extends DatabaseTestCase
              VALUES (4, 'delivered', true, now() + interval '1 day', 'RACE3CLS') RETURNING id"
         )->fetchColumn();
         $this->first->exec(
-            "INSERT INTO assignments (request_id, helper_id, amount, amount_verified, delivered_at, requester_confirmed_at)
-             VALUES ($this->requestId, 3, 12.00, true, now(), now())"
+            "INSERT INTO assignments (request_id, helper_id, amount, amount_verified, verified_by, delivered_at, requester_confirmed_at)
+             VALUES ($this->requestId, 3, 12.00, true, 'continente_simulation', now(), now())"
         );
     }
 

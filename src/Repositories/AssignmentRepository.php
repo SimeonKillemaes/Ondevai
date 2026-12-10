@@ -22,7 +22,7 @@ final class AssignmentRepository
     public function tasksOfHelper(int $helperId): array
     {
         $statement = $this->db->prepare(
-            "SELECT r.id, r.status, r.deadline, r.request_code, a.accepted_at, a.amount, a.amount_verified,
+            "SELECT r.id, r.status, r.deadline, r.request_code, a.accepted_at, a.amount, a.amount_verified, a.verified_by,
                     split_part(u.name, ' ', 1) AS requester_first_name,
                     (SELECT count(*) FROM request_items i WHERE i.request_id = r.id) AS item_count,
                     (SELECT string_agg(s.name, '|' ORDER BY s.name)
@@ -51,7 +51,7 @@ final class AssignmentRepository
     {
         $statement = $this->db->prepare(
             'SELECT r.id, r.status, r.cancel_reason, r.deadline, r.request_code, r.estimated_total, r.requester_id, a.helper_id,
-                    a.accepted_at, a.amount, a.amount_verified, a.delivered_at,
+                    a.accepted_at, a.amount, a.amount_verified, a.verified_by, a.delivered_at,
                     a.requester_confirmed_at, a.helper_confirmed_at, a.points_result,
                     u.name AS requester_name, u.address AS requester_address, u.postcode AS requester_postcode,
                     (SELECT round(avg(stars), 1) FROM ratings WHERE to_user_id = r.requester_id) AS requester_rating,
@@ -69,10 +69,27 @@ final class AssignmentRepository
     }
 
     /** The amount paid; verified = confirmed by Continente (simulated). */
+    /** Payment reported in OndeVai; verified only when the simulated Continente till confirmed it. */
     public function setAmount(int $requestId, string $amount, bool $verified): void
     {
-        $this->db->prepare('UPDATE assignments SET amount = :amount, amount_verified = :verified WHERE request_id = :request_id')
-            ->execute(['amount' => $amount, 'verified' => $verified ? 'true' : 'false', 'request_id' => $requestId]);
+        $this->db->prepare(
+            'UPDATE assignments SET amount = :amount, amount_verified = :verified, verified_by = :verified_by
+              WHERE request_id = :request_id'
+        )->execute([
+            'amount' => $amount,
+            'verified' => $verified ? 'true' : 'false',
+            'verified_by' => $verified ? 'continente_simulation' : null,
+            'request_id' => $requestId,
+        ]);
+    }
+
+    /** API 3.2: the amount from a passed Distill receipt check counts as verified (points rules unchanged). */
+    public function setReceiptCheckedAmount(int $requestId, string $amount): void
+    {
+        $this->db->prepare(
+            "UPDATE assignments SET amount = :amount, amount_verified = true, verified_by = 'distill_receipt'
+              WHERE request_id = :request_id"
+        )->execute(['amount' => $amount, 'request_id' => $requestId]);
     }
 
     public function setDelivered(int $requestId): void
@@ -89,7 +106,7 @@ final class AssignmentRepository
     public function findForClosing(int $requestId): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT r.id, r.status, r.requester_id, a.helper_id, a.amount, a.amount_verified,
+            'SELECT r.id, r.status, r.requester_id, a.helper_id, a.amount, a.amount_verified, a.verified_by,
                     a.requester_confirmed_at, a.helper_confirmed_at, a.points_result
                FROM requests r
                LEFT JOIN assignments a ON a.request_id = r.id

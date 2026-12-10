@@ -2,7 +2,7 @@
 -- Re-runnable: drops all tables and creates them again (all data is lost).
 -- Run with: php bin/db.php reset
 
-DROP TABLE IF EXISTS api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
+DROP TABLE IF EXISTS receipt_match_lines, receipt_matches, api_calls, distill_connect_codes, distill_connections, points_ledger, ratings, till_transactions, assignments,
     request_groups, request_stores, request_items, requests,
     group_members, user_groups, users, stores CASCADE;
 
@@ -83,6 +83,10 @@ CREATE TABLE request_items (
                    CHECK (rule IN ('other_brand_ok', 'only_this_brand')),
     outcome    text NOT NULL DEFAULT 'pending'
                    CHECK (outcome IN ('pending', 'bought', 'alternative', 'skipped')),
+    -- the item's price from a Distill receipt check (sum of its lines); only for bought/alternative
+    receipt_price numeric(8,2) CHECK (receipt_price >= 0),
+    CONSTRAINT items_receipt_price_only_when_bought
+        CHECK (receipt_price IS NULL OR outcome IN ('bought', 'alternative')),
     -- "only this brand" makes no sense without a brand
     CONSTRAINT items_only_this_brand_needs_brand CHECK (rule <> 'only_this_brand' OR brand IS NOT NULL)
 );
@@ -107,12 +111,15 @@ CREATE TABLE assignments (
     accepted_at            timestamptz NOT NULL DEFAULT now(),
     amount                 numeric(8,2) CHECK (amount > 0),
     amount_verified        boolean NOT NULL DEFAULT false,
+    -- who verified the amount: the simulated Continente till or a Distill receipt check
+    verified_by            text CHECK (verified_by IN ('continente_simulation', 'distill_receipt')),
     delivered_at           timestamptz,
     requester_confirmed_at timestamptz,
     helper_confirmed_at    timestamptz,
     -- why the helper did or did not get points; set when the request closes (US-17)
     points_result          text CHECK (points_result IN
-                               ('credited', 'not_verified', 'under_minimum', 'pair_monthly_limit', 'helper_weekly_limit'))
+                               ('credited', 'not_verified', 'under_minimum', 'pair_monthly_limit', 'helper_weekly_limit')),
+    CONSTRAINT assignments_verified_by_iff_verified CHECK (amount_verified = (verified_by IS NOT NULL))
 );
 
 -- Simulated Continente till
@@ -194,6 +201,40 @@ CREATE TABLE api_calls (
     created_at   timestamptz NOT NULL DEFAULT now()
 );
 
+-- The receipt lines Distill matched to a request (API 3.2): one current match per request
+CREATE TABLE receipt_matches (
+    id                serial PRIMARY KEY,
+    request_id        integer NOT NULL UNIQUE REFERENCES requests (id),
+    receipt_reference text NOT NULL,            -- Distill's id for the receipt
+    send_id           text NOT NULL,            -- Distill's id for the send
+    source            text NOT NULL CHECK (source IN ('distill_member', 'distill_guest')),
+    store_id          integer NOT NULL REFERENCES stores (id),
+    store_name_read   text NOT NULL,            -- storeName as Distill read it
+    purchased_at      timestamptz NOT NULL,     -- purchaseDate + purchaseTime, read as Europe/Lisbon
+    receipt_total     numeric(8,2) NOT NULL CHECK (receipt_total >= 0),  -- for information only
+    total             numeric(8,2) NOT NULL CHECK (total > 0),           -- the amount the requester repays
+    received_at       timestamptz NOT NULL DEFAULT now(),                -- set again when a retry replaces it
+    -- the store must be one of the request's stores
+    CONSTRAINT receipt_match_store_allowed
+        FOREIGN KEY (request_id, store_id) REFERENCES request_stores (request_id, store_id)
+);
+
+-- line_id is unique across ALL requests: one receipt line goes to at most one request
+CREATE TABLE receipt_match_lines (
+    id               serial PRIMARY KEY,
+    receipt_match_id integer NOT NULL REFERENCES receipt_matches (id) ON DELETE CASCADE,
+    request_item_id  integer NOT NULL REFERENCES request_items (id),
+    line_id          text NOT NULL UNIQUE,
+    name             text NOT NULL,
+    brand            text,
+    quantity         numeric(8,3) NOT NULL CHECK (quantity > 0),
+    unit             text NOT NULL CHECK (unit IN ('each', 'kg')),
+    unit_price       numeric(8,2) NOT NULL CHECK (unit_price >= 0),
+    price            numeric(8,2) NOT NULL CHECK (price >= 0)
+);
+
+CREATE INDEX receipt_matches_reference ON receipt_matches (receipt_reference);
+CREATE INDEX receipt_match_lines_match ON receipt_match_lines (receipt_match_id);
 CREATE INDEX requests_status_deadline ON requests (status, deadline);
 CREATE INDEX request_stores_store ON request_stores (store_id);
 CREATE INDEX group_members_user ON group_members (user_id);
