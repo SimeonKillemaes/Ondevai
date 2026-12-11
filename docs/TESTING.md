@@ -330,7 +330,7 @@ Run A4.1 and note the three `itemId`s of `JNA2P7EF` (Delta coffee, sugar, Limian
 
 ```json
 { "receiptReference": "rcp_manual_1", "sendId": "snd_manual_1", "source": "distill_member",
-  "storeName": "CONTINENTE BOM DIA FOZ", "purchaseDate": "<YYYY-MM-DD>", "purchaseTime": "<HH:MM>", "receiptTotalCents": 2442,
+  "storeNameAsPrinted": "CONTINENTE BOM DIA FOZ", "purchaseDate": "<YYYY-MM-DD>", "purchaseTime": "<HH:MM>", "receiptTotalCents": 2442,
   "items": [
     { "itemId": <ITEM 1>, "outcome": "bought", "lines": [ { "lineId": "ln_m1", "name": "CAFE DELTA 250G", "brand": "Delta", "quantity": 1, "unit": "each", "unitPriceCents": 379, "priceCents": 379 } ] },
     { "itemId": <ITEM 2>, "outcome": "skipped", "lines": [] },
@@ -345,7 +345,7 @@ The command used below (called **PUT** in the table):
 | # | Check | Expected result | Actual result | Date |
 |---|---|---|---|---|
 | A5.1 | In `body.json` set `"purchaseTime"` one hour **before** acceptance; run PUT | `422` `purchased_before_acceptance`; A4.5 still shows `accepted` | As expected | 10/12/2026 |
-| A5.2 | Set `"storeName": "CONTINENTE ANTAS"` (with the right time again); run PUT | `422` `store_not_allowed` | As expected | 10/12/2026 |
+| A5.2 | Set `"storeName": "CONTINENTE ANTAS"` (with the right time again); run PUT | `422` `store_not_allowed` *(until contract 0.5; since then the store is not checked and this gives `200`)* | As expected | 10/12/2026 |
 | A5.3 | Set `"totalCents": 500`; run PUT | `400` `invalid_body`, the message says the sum is 518 | As expected | 10/12/2026 |
 | A5.4 | Undo the changes (body as above); run PUT | `200`: `status` `bought`, `amountCents` `518`, `amountVerified` `true`, `receivedAt` ending in `+00:00` | As expected | 10/12/2026 |
 | A5.5 | Run PUT again, unchanged | `200` again (a retry), still `518` | As expected | 10/12/2026 |
@@ -386,3 +386,17 @@ With `DISTILL_CLIENT=fake` in `.env` (as in step 6). The fake receipt: item 1 bo
 | A7.6 | New request for Inês with 1 item; Upload receipt → **Send with a wrong store** | Top: "OndeVai did not accept the receipt. See why in the Receipt card below." Card: "OndeVai does not know the store on the receipt. Upload the receipt again and correct the store, or report the payment instead." | As expected | 10/12/2026 |
 | A7.7 | Make the browser 360 px wide (F12 → device toolbar) on the pages of A7.3 and A7.6 | Everything readable, no sideways scrolling, prices on the right | As expected | 10/12/2026 |
 | A7.8 | Open FRN8D3LV as Fernanda | Looks as before: "confirmed by Continente (simulation)", no receipt badge | As expected | 10/12/2026 |
+
+*A7.6 changed with contract 0.5: the button is now "Send a receipt from before acceptance"; see A8.3.*
+
+### Contract 0.5 – The store on the receipt is shown, not checked (US-32, US-36, US-37)
+
+With `DISTILL_CLIENT=fake` in `.env` (as in step 6), after `php bin/db.php reset`.
+
+| # | Check | Expected result | Actual result | Date |
+|---|---|---|---|---|
+| A8.1 | As Fernanda: new request with 2 items, store **Continente Matosinhos** only. As Inês: accept it, **Upload receipt** → **Send** | Accepted. "What you bought" shows "Store on the receipt: CONTINENTE MATOSINHOS" (in capitals, as printed) | As expected | 11/12/2026 |
+| A8.2 | Fernanda: open the request | The same line "Store on the receipt: CONTINENTE MATOSINHOS" under the date and time | As expected | 11/12/2026 |
+| A8.3 | New request for Inês with 1 item; Upload receipt → **Send a receipt from before acceptance** | Top: "OndeVai did not accept the receipt. See why in the Receipt card below." Card: "The receipt is from before you accepted the request. Upload the receipt of this shopping trip, or report the payment instead." The request stays *Accepted* | As expected | 11/12/2026 |
+| A8.4 | Same request: Upload receipt → **Send** | Accepted now; the refusal message is gone | As expected | 11/12/2026 |
+| A8.5 | Make the browser 360 px wide on the page of A8.1 | The store line is readable and wraps; no sideways scrolling | Not checked by hand yet; the Playwright phone run (360 px, no sideways scrolling) passes | 11/12/2026 |

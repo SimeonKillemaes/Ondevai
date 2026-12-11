@@ -6,11 +6,11 @@ namespace OndeVai\Services;
 
 /**
  * The body checks of contract 3.2 (US-32 step 2): fields, types and the sum. No database, so every
- * rule is unit-tested. Whether the items, store and time fit the request is checked later, in
+ * rule is unit-tested. Whether the items and time fit the request is checked later, in
  * ReceiptMatchService, in the order of the contract's error table.
  *
- * A null storeName, purchaseDate or purchaseTime is valid here (the field must be present);
- * it fails later with a 422. Fields the contract does not know are ignored (contract section 1).
+ * A null storeNameAsPrinted, purchaseDate or purchaseTime is valid here (the field must be present).
+ * The store name is never checked (contract 0.5); a null date or time fails later with a 422. Fields the contract does not know are ignored (contract section 1).
  */
 final class ReceiptMatchValidator
 {
@@ -40,13 +40,13 @@ final class ReceiptMatchValidator
         if (!in_array($body['source'] ?? null, self::SOURCES, true)) {
             return 'source must be distill_member or distill_guest.';
         }
-        foreach (['storeName', 'purchaseDate', 'purchaseTime'] as $field) {
+        foreach (['storeNameAsPrinted', 'purchaseDate', 'purchaseTime'] as $field) {
             if (!array_key_exists($field, $body)) {
                 return "$field is missing (send null when it could not be read).";
             }
         }
-        if ($body['storeName'] !== null && !self::isText($body['storeName'])) {
-            return 'storeName must be a text or null.';
+        if ($body['storeNameAsPrinted'] !== null && !self::isText($body['storeNameAsPrinted'])) {
+            return 'storeNameAsPrinted must be a text of at most ' . self::MAX_TEXT_LENGTH . ' characters, or null.';
         }
         if ($body['purchaseDate'] !== null && !self::isDate($body['purchaseDate'])) {
             return 'purchaseDate must be a real date as YYYY-MM-DD, or null.';

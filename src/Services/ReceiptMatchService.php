@@ -14,7 +14,6 @@ use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\ReceiptCheckRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
-use OndeVai\Repositories\StoreRepository;
 use PDO;
 use PDOException;
 
@@ -35,7 +34,6 @@ final class ReceiptMatchService
         private readonly ReceiptMatchRepository $matches,
         private readonly RequestRepository $requests,
         private readonly AssignmentRepository $assignments,
-        private readonly StoreRepository $stores,
         private readonly ?ReceiptCheckRepository $checks = null,   // to remember refusals (step 6)
     ) {
     }
@@ -121,14 +119,10 @@ final class ReceiptMatchService
             throw new ApiException(ApiError::LineAlreadyUsed);
         }
 
-        // 422 purchase_time_missing, store_unknown, store_not_allowed, purchased_before_acceptance
+        // 422 purchase_time_missing, purchased_before_acceptance. The store is not checked (contract 0.5):
+        // storeNameAsPrinted is only saved and shown to the requester.
         if ($body['purchaseDate'] === null || $body['purchaseTime'] === null) {
             throw new ApiException(ApiError::PurchaseTimeMissing);
-        }
-        $storeId = StoreNameMatcher::find($body['storeName'], $this->stores->all())
-            ?? throw new ApiException(ApiError::StoreUnknown);
-        if (!in_array($storeId, $this->matches->storeIdsOf($requestId), true)) {
-            throw new ApiException(ApiError::StoreNotAllowed);
         }
         $purchasedAt = ReceiptMatchRules::purchasedAt($body['purchaseDate'], $body['purchaseTime']);
         if (ReceiptMatchRules::purchasedBeforeAcceptance($purchasedAt, new DateTimeImmutable((string) $request['accepted_at']))) {
@@ -140,8 +134,7 @@ final class ReceiptMatchService
             'receipt_reference' => $body['receiptReference'],
             'send_id' => $body['sendId'],
             'source' => $body['source'],
-            'store_id' => $storeId,
-            'store_name_read' => $body['storeName'],
+            'store_name_printed' => $body['storeNameAsPrinted'],
             'purchased_at' => $purchasedAt->format(DATE_ATOM),
             'receipt_total' => Money::fromCents($body['receiptTotalCents']),
             'total' => Money::fromCents($body['totalCents']),

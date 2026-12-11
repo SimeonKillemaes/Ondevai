@@ -4,7 +4,7 @@
  * Everything from Distill (line names, brands) is escaped with e() like any user input. Only lines
  * matched to this request are shown; never the receipt's own total.
  *
- * @var array{storeName: string, purchasedAt: string, total: string, items: list<array<string, mixed>>} $overview
+ * @var array{storeName: ?string, purchasedAt: string, total: string, items: list<array<string, mixed>>} $overview
  * @var string $heading
  * @var string $repayText e.g. "Joana will repay €12.98"
  */
@@ -15,7 +15,10 @@ $outcomeBadge = ['bought' => 'closed', 'alternative' => 'accepted', 'skipped' =>
     <h2 id="receipt-overview-heading"><?= e($heading) ?></h2>
     <p class="receipt-overview__source">
         <span class="badge badge--checked"><?= icon('check') ?>Checked by receipt</span>
-        <span class="muted"><?= e($overview['storeName']) ?> · <?= e(local_time($overview['purchasedAt'], 'j F Y, H:i')) ?></span>
+        <span class="muted"><?= e(local_time($overview['purchasedAt'], 'j F Y, H:i')) ?></span>
+    </p>
+    <p class="receipt-overview__store">
+        <?= $overview['storeName'] !== null ? 'Store on the receipt: ' . e($overview['storeName']) : 'No store printed on the receipt' ?>
     </p>
 
     <ul class="item-list-view">

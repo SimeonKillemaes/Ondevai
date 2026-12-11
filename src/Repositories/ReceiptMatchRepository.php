@@ -100,20 +100,11 @@ final class ReceiptMatchRepository
         return $statement->fetchColumn() !== false;
     }
 
-    /** @return list<int> the request's allowed store ids */
-    public function storeIdsOf(int $requestId): array
-    {
-        $statement = $this->db->prepare('SELECT store_id FROM request_stores WHERE request_id = :request_id');
-        $statement->execute(['request_id' => $requestId]);
-
-        return array_map('intval', $statement->fetchAll(PDO::FETCH_COLUMN));
-    }
-
     /**
      * Saves the match, or replaces the request's current one (a retry): the old lines are removed first,
      * so they do not block their own lineIds. Returns the match id and its received_at.
      *
-     * @param array{receipt_reference: string, send_id: string, source: string, store_id: int, store_name_read: string,
+     * @param array{receipt_reference: string, send_id: string, source: string, store_name_printed: ?string,
      *              purchased_at: string, receipt_total: string, total: string} $match
      * @return array{id: int, received_at: string}
      */
@@ -123,8 +114,8 @@ final class ReceiptMatchRepository
             $this->db->prepare('DELETE FROM receipt_match_lines WHERE receipt_match_id = :id')->execute(['id' => $existingMatchId]);
             $statement = $this->db->prepare(
                 'UPDATE receipt_matches
-                    SET receipt_reference = :receipt_reference, send_id = :send_id, source = :source, store_id = :store_id,
-                        store_name_read = :store_name_read, purchased_at = :purchased_at, receipt_total = :receipt_total,
+                    SET receipt_reference = :receipt_reference, send_id = :send_id, source = :source,
+                        store_name_printed = :store_name_printed, purchased_at = :purchased_at, receipt_total = :receipt_total,
                         total = :total, received_at = now()
                   WHERE id = :id
               RETURNING id, received_at'
@@ -132,9 +123,9 @@ final class ReceiptMatchRepository
             $statement->execute($match + ['id' => $existingMatchId]);
         } else {
             $statement = $this->db->prepare(
-                'INSERT INTO receipt_matches (request_id, receipt_reference, send_id, source, store_id, store_name_read,
+                'INSERT INTO receipt_matches (request_id, receipt_reference, send_id, source, store_name_printed,
                                               purchased_at, receipt_total, total)
-                 VALUES (:request_id, :receipt_reference, :send_id, :source, :store_id, :store_name_read,
+                 VALUES (:request_id, :receipt_reference, :send_id, :source, :store_name_printed,
                          :purchased_at, :receipt_total, :total)
               RETURNING id, received_at'
             );
@@ -177,18 +168,17 @@ final class ReceiptMatchRepository
     }
 
     /**
-     * What the request page shows about a match (US-36, US-37): OndeVai's store name, the purchase time
+     * What the request page shows about a match (US-36, US-37): the store as printed on the receipt (may be null), the purchase time
      * and the amount to repay. The receipt's own total is deliberately not read: it may include the
      * helper's own shopping.
      *
-     * @return array{store_name: string, purchased_at: string, total: string}|null
+     * @return array{store_name_printed: ?string, purchased_at: string, total: string}|null
      */
     public function overviewOf(int $requestId): ?array
     {
         $statement = $this->db->prepare(
-            'SELECT s.name AS store_name, m.purchased_at, m.total
+            'SELECT m.store_name_printed, m.purchased_at, m.total
                FROM receipt_matches m
-               JOIN stores s ON s.id = m.store_id
               WHERE m.request_id = :request_id'
         );
         $statement->execute(['request_id' => $requestId]);

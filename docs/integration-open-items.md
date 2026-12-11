@@ -30,7 +30,7 @@ https://ondevai.onrender.com/deliveries/{id}
 
 ## 3. Store names in OndeVai's store table
 
-`storeName` from the receipt is compared with these names: equal when they are the same after ignoring capitals, accents, extra spaces and any part in brackets (contract 3.2). So `CONTINENTE BOM DIA FOZ` matches `Continente Bom Dia Foz`, and `CONTINENTE GAIA JARDIM` matches `Continente Gaia Jardim (Arrábida)`.
+Since draft 0.5 OndeVai no longer compares the store on the receipt with these names. `storeNameAsPrinted` is saved as it is and shown to the requester ("Store on the receipt: …"). The stores below are only the ones a requester can choose; `allowedStores` in 3.1 uses them to guide the helper.
 
 | id | name |
 |---|---|
@@ -43,7 +43,7 @@ https://ondevai.onrender.com/deliveries/{id}
 | 7 | Continente Bom Dia Foz |
 | 8 | Continente Bom Dia Campo 24 de Agosto |
 
-- Store 2 ("Porto Mota Pinto") may be printed differently on a receipt. Could you tell us how each store's name appears on a real receipt, as Distill reads it?
+- ~~How is each store's name printed on a real receipt?~~ Not needed any more since draft 0.5 (no store check).
 
 ## 4. Real example of 3.1 from our demo data
 

@@ -117,8 +117,6 @@ final class ReceiptMatchApiTest extends HttpTestCase
             'nothing_bought' => fn () => $this->send($code, self::allSkipped($good), 'pedro@example.com'),
             'brand_rule_broken' => fn () => $this->send($code, self::outcome($good, 1, 'alternative', self::fresh($good['items'][0]['lines'])), 'pedro@example.com'),
             'purchase_time_missing' => fn () => $this->send($code, ['purchaseTime' => null] + $good, 'pedro@example.com'),
-            'store_unknown' => fn () => $this->send($code, ['storeName' => 'CONTINENTE V NV GAIA'] + $good, 'pedro@example.com'),
-            'store_not_allowed' => fn () => $this->send($code, ['storeName' => 'CONTINENTE ANTAS'] + $good, 'pedro@example.com'),
             'purchased_before_acceptance' => fn () => $this->send($code, ['purchaseTime' => '17:04'] + $good, 'pedro@example.com'),
             'invalid_key' => fn () => $this->api('PUT', self::path($code), key: null, actingUser: 'pedro@example.com', body: json_encode($good)),
         ];
@@ -134,6 +132,8 @@ final class ReceiptMatchApiTest extends HttpTestCase
             'no X-Acting-User' => $this->api('PUT', self::path($code), body: json_encode($good)),
             'not JSON' => $this->api('PUT', self::path($code), actingUser: 'pedro@example.com', body: '{"items": '),
             'sum is wrong' => $this->send($code, ['totalCents' => 1] + $good, 'pedro@example.com'),
+            'only the old storeName (draft 0.4)' => $this->send($code, ['storeName' => 'CONTINENTE BOM DIA FOZ'] + self::without($good, 'storeNameAsPrinted'), 'pedro@example.com'),
+            'storeNameAsPrinted a number' => $this->send($code, ['storeNameAsPrinted' => 7] + $good, 'pedro@example.com'),
         ] as $case => $answer) {
             $this->assertSame(400, $answer->status, $case);
             $this->assertSame('invalid_body', $this->json($answer)['error']['code'], $case);
@@ -174,16 +174,35 @@ final class ReceiptMatchApiTest extends HttpTestCase
             'not connected and unknown code' => ['not_connected', fn () => $this->send('ZZZZ9999', $good, 'carlos@example.com')],
             'a guest needs no connection: unknown code' => ['request_not_found', fn () => $this->send('ZZZZ9999', ['source' => 'distill_guest'] + $good, 'carlos@example.com')],
             'not the helper of a delivered request' => ['not_the_helper', fn () => $this->send('FRN8D3LV', $good, 'pedro@example.com')],
-            'unknown store on a request that is not accepted' => ['request_not_accepted', fn () => $this->send('FRN8D3LV', ['storeName' => 'NOWHERE'] + $good, 'ines@example.com')],
-            'an item missing and an unknown store' => ['items_incomplete', fn () => $this->send($code, ['storeName' => 'NOWHERE'] + self::withItems($good, [$good['items'][2]]), 'pedro@example.com')],
-            'brand rule broken and unknown store' => ['brand_rule_broken', fn () => $this->send($code, ['storeName' => 'NOWHERE'] + self::outcome($good, 1, 'alternative', self::fresh($good['items'][0]['lines'])), 'pedro@example.com')],
-            'no time and unknown store' => ['purchase_time_missing', fn () => $this->send($code, ['purchaseDate' => null, 'storeName' => 'NOWHERE'] + $good, 'pedro@example.com')],
-            'unknown store and too early' => ['store_unknown', fn () => $this->send($code, ['storeName' => 'NOWHERE', 'purchaseTime' => '08:00'] + $good, 'pedro@example.com')],
-            'store not allowed and too early' => ['store_not_allowed', fn () => $this->send($code, ['storeName' => 'CONTINENTE ANTAS', 'purchaseTime' => '08:00'] + $good, 'pedro@example.com')],
+            'too early on a request that is not accepted' => ['request_not_accepted', fn () => $this->send('FRN8D3LV', ['purchaseTime' => '08:00'] + $good, 'ines@example.com')],
+            'an item missing and too early' => ['items_incomplete', fn () => $this->send($code, ['purchaseTime' => '08:00'] + self::withItems($good, [$good['items'][2]]), 'pedro@example.com')],
+            'brand rule broken and too early' => ['brand_rule_broken', fn () => $this->send($code, ['purchaseTime' => '08:00'] + self::outcome($good, 1, 'alternative', self::fresh($good['items'][0]['lines'])), 'pedro@example.com')],
+            'no date and no store' => ['purchase_time_missing', fn () => $this->send($code, ['purchaseDate' => null, 'storeNameAsPrinted' => null] + $good, 'pedro@example.com')],
+            'unknown store and too early: only the time counts' => ['purchased_before_acceptance', fn () => $this->send($code, ['storeNameAsPrinted' => 'NOWHERE', 'purchaseTime' => '08:00'] + $good, 'pedro@example.com')],
         ];
 
         foreach ($cases as $case => [$expected, $call]) {
             $this->assertSame($expected, $this->json($call())['error']['code'], $case);
+        }
+    }
+
+    // --- the store on the receipt (contract 0.5) ---
+
+    public function testTheStoreOnTheReceiptIsSavedAsPrintedAndNeverChecked(): void
+    {
+        foreach ([
+            'a store the requester did not choose' => 'CONTINENTE ANTAS',
+            'a name OndeVai does not know' => 'CBD CAMPO 24 AGOSTO',
+            'no store printed' => null,
+        ] as $case => $printed) {
+            [$code, $itemIds] = $this->acceptedRequest('pedro@example.com', [self::FOZ], self::MEMBER_ITEMS);
+            $answer = $this->send($code, ['storeNameAsPrinted' => $printed] + $this->body('receipt-match-member.json', $itemIds), 'pedro@example.com');
+
+            $this->assertSame(200, $answer->status, $case);
+            $this->assertSame($printed, $this->fetchValue(
+                'SELECT m.store_name_printed FROM receipt_matches m JOIN requests r ON r.id = m.request_id WHERE r.request_code = :code',
+                ['code' => $code]
+            ), $case);
         }
     }
 
@@ -194,8 +213,8 @@ final class ReceiptMatchApiTest extends HttpTestCase
         [$code, $itemIds] = $this->acceptedRequest('pedro@example.com', [self::FOZ], self::MEMBER_ITEMS);
         $body = $this->body('receipt-match-member.json', $itemIds);
 
-        // first send refused (store unreadable), then the same send corrected: handled as the first send
-        $this->assertSame(422, $this->send($code, ['storeName' => null] + $body, 'pedro@example.com')->status);
+        // first send refused (time unreadable), then the same send corrected: handled as the first send
+        $this->assertSame(422, $this->send($code, ['purchaseTime' => null] + $body, 'pedro@example.com')->status);
         $this->assertSame(200, $this->send($code, $body, 'pedro@example.com')->status);
 
         // while bought: the same receiptReference and sendId replaces the match (new lines, new amount)
@@ -266,7 +285,7 @@ final class ReceiptMatchApiTest extends HttpTestCase
         $before = $this->fingerprint(['request_receipt_checks']);
 
         foreach ([
-            ['storeName' => 'CONTINENTE ANTAS'] + $good,
+            ['purchaseDate' => null] + $good,
             ['purchaseTime' => '17:04'] + $good,
             self::allSkipped($good),
             ['totalCents' => 1] + $good,
@@ -381,6 +400,13 @@ final class ReceiptMatchApiTest extends HttpTestCase
     private static function fresh(array $lines): array
     {
         return array_map(fn (array $line): array => ['lineId' => $line['lineId'] . '-b'] + $line, $lines);
+    }
+
+    private static function without(array $body, string $field): array
+    {
+        unset($body[$field]);
+
+        return $body;
     }
 
     private static function withItems(array $body, array $items): array

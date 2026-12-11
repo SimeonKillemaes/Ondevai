@@ -33,8 +33,6 @@ enum ApiError: string
     case BrandRuleBroken = 'brand_rule_broken';
     case LineAlreadyUsed = 'line_already_used';
     case PurchaseTimeMissing = 'purchase_time_missing';
-    case StoreUnknown = 'store_unknown';
-    case StoreNotAllowed = 'store_not_allowed';
     case PurchasedBeforeAcceptance = 'purchased_before_acceptance';
     case Unavailable = 'unavailable';
 
@@ -52,7 +50,7 @@ enum ApiError: string
             self::MethodNotAllowed => 405,
             self::RequestNotAccepted, self::AlreadyMatched, self::ReceiptAlreadyUsed, self::LineAlreadyUsed => 409,
             self::CodeInvalid, self::NothingBought, self::BrandRuleBroken, self::PurchaseTimeMissing,
-            self::StoreUnknown, self::StoreNotAllowed, self::PurchasedBeforeAcceptance => 422,
+            self::PurchasedBeforeAcceptance => 422,
             self::ReadingLimitReached, self::PartnerLimitReached => 429,
             self::InternalError => 500,
             self::Unavailable => 503,
@@ -80,8 +78,6 @@ enum ApiError: string
             self::BrandRuleBroken => 'This item cannot be sent as an alternative: either the requester wants only this brand, or the list names no brand.',
             self::LineAlreadyUsed => 'A receipt line is already assigned to another request.',
             self::PurchaseTimeMissing => 'The purchase date or time is missing. Check the receipt.',
-            self::StoreUnknown => 'OndeVai does not know this store. Check the store name on the receipt.',
-            self::StoreNotAllowed => 'This store is not one of the stores the requester chose.',
             self::PurchasedBeforeAcceptance => 'This purchase was made before the request was accepted.',
             self::Unavailable => "The service can't take this right now. Please try again in a minute.",
             self::ReadingLimitReached => "You have used today's 20 receipt readings. Please try again tomorrow.",

@@ -54,7 +54,7 @@ final class GuestSessionServiceTest extends DatabaseTestCase
     public function testOn201TheSessionIsSavedWithItsRequestsAndTheHelperIsSentToTheLink(): void
     {
         $request = $this->acceptedRequest();
-        $this->execute("INSERT INTO request_receipt_checks (request_id, refusal_code, refused_at) VALUES (:id, 'store_unknown', now())", ['id' => $request['id']]);
+        $this->execute("INSERT INTO request_receipt_checks (request_id, refusal_code, refused_at) VALUES (:id, 'purchased_before_acceptance', now())", ['id' => $request['id']]);
 
         $result = $this->guestSessionService($this->db, $this->fakeClient())->start(self::PEDRO, $request['id']);
 

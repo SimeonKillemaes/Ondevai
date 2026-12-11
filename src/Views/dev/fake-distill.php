@@ -27,7 +27,7 @@ use OndeVai\Core\Csrf;
     <form method="post" action="/dev/fake-distill/guest/<?= e($session['session_id']) ?>" class="actions">
         <?= Csrf::field() ?>
         <button type="submit" name="action" value="send" class="button">Send</button>
-        <button type="submit" name="action" value="not_accepted" class="button button--secondary">Send with a wrong store</button>
+        <button type="submit" name="action" value="not_accepted" class="button button--secondary">Send a receipt from before acceptance</button>
         <button type="submit" name="action" value="expire" class="button button--secondary">Let time run out</button>
         <button type="submit" name="action" value="cancel" class="button button--ghost">Leave (back button)</button>
     </form>

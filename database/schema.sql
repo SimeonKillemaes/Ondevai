@@ -208,15 +208,11 @@ CREATE TABLE receipt_matches (
     receipt_reference text NOT NULL,            -- Distill's id for the receipt
     send_id           text NOT NULL,            -- Distill's id for the send
     source            text NOT NULL CHECK (source IN ('distill_member', 'distill_guest')),
-    store_id          integer NOT NULL REFERENCES stores (id),
-    store_name_read   text NOT NULL,            -- storeName as Distill read it
+    store_name_printed text,                    -- storeNameAsPrinted: shown to the requester, not checked
     purchased_at      timestamptz NOT NULL,     -- purchaseDate + purchaseTime, read as Europe/Lisbon
     receipt_total     numeric(8,2) NOT NULL CHECK (receipt_total >= 0),  -- for information only
     total             numeric(8,2) NOT NULL CHECK (total > 0),           -- the amount the requester repays
-    received_at       timestamptz NOT NULL DEFAULT now(),                -- set again when a retry replaces it
-    -- the store must be one of the request's stores
-    CONSTRAINT receipt_match_store_allowed
-        FOREIGN KEY (request_id, store_id) REFERENCES request_stores (request_id, store_id)
+    received_at       timestamptz NOT NULL DEFAULT now()                 -- set again when a retry replaces it
 );
 
 -- line_id is unique across ALL requests: one receipt line goes to at most one request

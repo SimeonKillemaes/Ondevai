@@ -99,7 +99,7 @@ final class GuestSessionFlowTest extends HttpTestCase
         $rui->get($this->path((string) $back->location()));
 
         $task = $rui->get("/deliveries/$id")->body;
-        $this->assertStringContainsString('OndeVai did not accept the receipt. OndeVai does not know the store on the receipt.', $task);
+        $this->assertStringContainsString('OndeVai did not accept the receipt. The receipt is from before you accepted the request.', $task);
         $this->assertStringContainsString('Upload receipt', $task, 'upload again');
         $this->assertSame('accepted', $this->fetchValue('SELECT status FROM requests WHERE id = :id', ['id' => $id]));
     }
@@ -180,7 +180,7 @@ final class GuestSessionFlowTest extends HttpTestCase
         $code = trim((string) $this->fetchValue('SELECT request_code FROM requests WHERE id = :id', ['id' => $id]));
         $itemId = (int) $this->fetchValue('SELECT id FROM request_items WHERE request_id = :id', ['id' => $id]);
         $match = json_decode((string) file_get_contents(__DIR__ . '/../../docs/contract-examples/request-lines-sent.json'), true)['match'];
-        $match['storeName'] = 'CONTINENTE BOM DIA FOZ';
+        $match['storeNameAsPrinted'] = 'CONTINENTE BOM DIA FOZ';
         $match['purchaseDate'] = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Lisbon')))->format('Y-m-d');
         $match['purchaseTime'] = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Lisbon')))->format('H:i');
         $match['receiptReference'] = 'rcp_http_' . bin2hex(random_bytes(4));
@@ -219,7 +219,7 @@ final class GuestSessionFlowTest extends HttpTestCase
 
         $requester = $this->user('joana@example.com')->get("/requests/$id")->body;
         $this->assertStringContainsString('Checked by receipt', $requester);
-        $this->assertStringContainsString('Continente Bom Dia Foz', $requester);
+        $this->assertStringContainsString('Store on the receipt: CONTINENTE BOM DIA FOZ', $requester); // as printed (contract 0.5)
         $this->assertSame(2, substr_count($requester, 'ARROZ AGULHA'), 'two lines for one item');
         $this->assertStringContainsString('Asked: Ovos (Continente)', $requester);
         $this->assertStringContainsString('Taken: OVOS MARCA CONTINENTE', $requester);

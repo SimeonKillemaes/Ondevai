@@ -33,7 +33,7 @@ final class ReceiptMatchValidatorTest extends TestCase
     public function testNullStoreDateAndTimeAreValidHere(): void
     {
         $body = self::example('receipt-match-member.json');
-        $body['storeName'] = $body['purchaseDate'] = $body['purchaseTime'] = null;
+        $body['storeNameAsPrinted'] = $body['purchaseDate'] = $body['purchaseTime'] = null;
 
         $this->assertNull(ReceiptMatchValidator::error($body), 'they fail later with a 422');
     }
@@ -53,8 +53,10 @@ final class ReceiptMatchValidatorTest extends TestCase
             'receiptReference missing' => [fn (array $b) => self::without($b, 'receiptReference')],
             'sendId empty' => [fn (array $b) => ['sendId' => ' '] + $b],
             'unknown source' => [fn (array $b) => ['source' => 'distill_admin'] + $b],
-            'storeName key missing' => [fn (array $b) => self::without($b, 'storeName')],
-            'storeName a number' => [fn (array $b) => ['storeName' => 7] + $b],
+            'storeNameAsPrinted key missing' => [fn (array $b) => self::without($b, 'storeNameAsPrinted')],
+            'only the old storeName of draft 0.4' => [fn (array $b) => ['storeName' => $b['storeNameAsPrinted']] + self::without($b, 'storeNameAsPrinted')],
+            'storeNameAsPrinted a number' => [fn (array $b) => ['storeNameAsPrinted' => 7] + $b],
+            'storeNameAsPrinted too long' => [fn (array $b) => ['storeNameAsPrinted' => str_repeat('A', 201)] + $b],
             'purchaseDate not a real date' => [fn (array $b) => ['purchaseDate' => '2026-02-30'] + $b],
             'purchaseDate other format' => [fn (array $b) => ['purchaseDate' => '12/12/2026'] + $b],
             'purchaseTime with seconds' => [fn (array $b) => ['purchaseTime' => '18:42:10'] + $b],

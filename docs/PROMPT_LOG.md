@@ -2948,3 +2948,144 @@ Every prompt sent to an LLM for this assignment, in order. Prompts typed in Clau
 **Result:** _(add a short note)_
 
 ---
+
+## 2026-12-11 10:02 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+>
+>
+> <pasted_content id="7975">
+> Hi Simeon, thanks for checking the second receipt. You're right that names can't be matched. But thinking about store ids, I'd go one step further and drop the store check from the integration.
+>
+> With store ids, the helper picks the store from the allowed list, so the check only proves they picked an allowed store. It can't prove where they actually shopped. The other checks already cover what matters: the purchase time must be after acceptance, a receipt can only be sent once, and the requester pays exactly what the receipt shows.
+>
+> A store check can also block an honest helper if Distill reads the store wrong.
+>
+> Proposal for 0.5:
+> 1. Distill sends only storeNameAsPrinted: the store as read from the receipt (for example "CONTINENTE V NV GAIA"), or null if none is printed.
+> 2. OndeVai shows it on the request page, so the requester can see where it was bought and judge for themselves.
+> 3. store_unknown and store_not_allowed come out of 3.2, and storeName/storeId go.
+>
+> Your allowed stores still guide the helper before they shop. They're just not checked against the receipt.
+>
+> If you agree, go ahead with 0.5 like this.
+> </pasted_content id="7975">
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:04 · Claude Code
+
+**Prompt**
+> yes, 0.5
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:07 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\docs\API_CONTRACT.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> ok
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:08 · Claude Code
+
+**Prompt**
+> go
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:25 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>bpiebb7mj</task-id>
+> <tool-use-id>toolu_01QoBHdCwRSrEbmnSaHsKm4S</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\bpiebb7mj.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full PHPUnit suite" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:35 · Claude Code
+
+**Prompt**
+> <task-notification>
+> <task-id>b7tp08dda</task-id>
+> <tool-use-id>toolu_01BGYJPXzXBttN88y4aLC9dJ</tool-use-id>
+> <output-file>C:\Users\Simeo\AppData\Local\Temp\claude\0faea9ee6e33fd46\08382ace-865e-4f27-983c-6afb132c46b9\tasks\b7tp08dda.output</output-file>
+> <status>completed</status>
+> <summary>Background command "Run the full Playwright suite" completed (exit code 0)</summary>
+> </task-notification>
+
+**Result:** Contract 0.5 in code: `storeNameAsPrinted` saved and shown ("Store on the receipt: …"), store check and `store_unknown`/`store_not_allowed` removed, migration `2026-12-11_store_as_printed.sql`; PHPUnit 814/814, Playwright 50/50.
+
+---
+
+## 2026-12-11 10:36 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\docs\screenshots\integration\04-helper-refusal-message.png in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> help me with the checks
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:40 · Claude Code
+
+**Prompt**
+> <ide_opened_file>The user opened the file c:\Users\Simeo\Documents\Lessen Porto\Information system architecture\Ondevai\.env in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:41 · Claude Code
+
+**Prompt**
+> worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:43 · Claude Code
+
+**Prompt**
+> both worked as expected
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:44 · Claude Code
+
+**Prompt**
+> skip phone size checks for now
+
+**Result:** _(add a short note)_
+
+---
+
+## 2026-12-11 10:44 · Claude Code
+
+**Prompt**
+> commit
+
+**Result:** _(add a short note)_
+
+---

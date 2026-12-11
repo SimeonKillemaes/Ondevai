@@ -18,10 +18,10 @@ final class ReceiptOverview
     ];
 
     /**
-     * @param array{store_name: string, purchased_at: string, total: string} $match
+     * @param array{store_name_printed: ?string, purchased_at: string, total: string} $match
      * @param list<array<string, mixed>> $items request items in list order (overviewItems)
      * @param list<array<string, mixed>> $lines matched receipt lines (overviewLines)
-     * @return array{storeName: string, purchasedAt: string, total: string, items: list<array<string, mixed>>}
+     * @return array{storeName: ?string, purchasedAt: string, total: string, items: list<array<string, mixed>>}
      */
     public static function build(array $match, array $items, array $lines): array
     {
@@ -36,7 +36,7 @@ final class ReceiptOverview
         }
 
         return [
-            'storeName' => (string) $match['store_name'],
+            'storeName' => self::printedStore($match['store_name_printed']),   // as printed, not checked (contract 0.5)
             'purchasedAt' => (string) $match['purchased_at'],
             'total' => (string) $match['total'],
             'items' => array_map(fn (array $item): array => [
@@ -60,6 +60,14 @@ final class ReceiptOverview
         }
 
         return self::wholeOrDecimal($quantity) . ' × ' . euro($unitPrice);
+    }
+
+    /** The store as printed on the receipt, or null when none was printed (null or only spaces). */
+    public static function printedStore(?string $printed): ?string
+    {
+        $printed = $printed === null ? '' : trim($printed);
+
+        return $printed === '' ? null : $printed;
     }
 
     /** "2.000" → "2", "1.500" → "1.5" */

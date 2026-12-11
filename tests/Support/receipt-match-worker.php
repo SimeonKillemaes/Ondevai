@@ -16,14 +16,13 @@ use OndeVai\Core\Env;
 use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
-use OndeVai\Repositories\StoreRepository;
 use OndeVai\Services\ReceiptMatchService;
 
 require __DIR__ . '/../../vendor/autoload.php';
 Env::load(__DIR__ . '/../../.env');
 
 $db = Database::fromUrl((string) Env::get('TEST_DATABASE_URL'));
-$service = new ReceiptMatchService($db, new ReceiptMatchRepository($db), new RequestRepository($db), new AssignmentRepository($db), new StoreRepository($db));
+$service = new ReceiptMatchService($db, new ReceiptMatchRepository($db), new RequestRepository($db), new AssignmentRepository($db));
 $body = json_decode((string) base64_decode($argv[3], true), true, 512, JSON_THROW_ON_ERROR);
 
 try {

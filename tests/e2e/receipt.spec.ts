@@ -127,7 +127,7 @@ test('Use case 2 in full: Inês sends, Fernanda sees what was bought, other bran
   await fernanda.goto(`/requests/${requestId}`);
   const overview = fernanda.getByRole('region', { name: 'What Inês bought' });
   await expect(overview.getByText('Checked by receipt')).toBeVisible();
-  await expect(overview).toContainText('Continente Matosinhos');
+  await expect(overview).toContainText('Store on the receipt: CONTINENTE MATOSINHOS'); // as printed, not checked
   await expect(overview).toContainText('ARROZ AGULHA');
   await expect(overview).toContainText('Asked: Ovos (Continente)');
   await expect(overview).toContainText('Taken: OVOS MARCA CONTINENTE');
@@ -156,12 +156,12 @@ test('A refused receipt: Inês sees why and what to do next', async ({ browser }
   const requestId = await acceptedRequest(fernanda, ines);
 
   await uploadReceipt(ines);
-  await ines.getByRole('button', { name: 'Send with a wrong store' }).click();
+  await ines.getByRole('button', { name: 'Send a receipt from before acceptance' }).click();
 
   await expect(ines).toHaveURL(`/deliveries/${requestId}`);
   const card = ines.getByRole('region', { name: 'Receipt' });
-  await expect(card).toContainText('OndeVai does not know the store on the receipt.');
-  await expect(card).toContainText('Upload the receipt again and correct the store, or report the payment instead.');
+  await expect(card).toContainText('The receipt is from before you accepted the request.');
+  await expect(card).toContainText('Upload the receipt of this shopping trip, or report the payment instead.');
   await expectNoSidewaysScroll(ines);
   await screenshot(ines, testInfo, '04-helper-refusal-message');
 });

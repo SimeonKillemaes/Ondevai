@@ -211,7 +211,7 @@ Users, groups and requests as described in `SPEC.md` §5, so every screen has co
 
 ## 5. New in Assignment 3: integration with Distill
 
-**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data), `receipt_matches`, `receipt_match_lines`, `request_items.receipt_price` and `assignments.verified_by` since step 5 (endpoint 3.2; migration `database/migrations/2026-12-10_receipt_matches.sql`), `guest_sessions`, `guest_session_requests` and `request_receipt_checks` since step 6 (Upload receipt, 4.1 and 4.2; migration `database/migrations/2026-12-10_guest_sessions.sql`). All existing tables stay.
+**Status:** `distill_connections` and `api_calls` are in `database/schema.sql` since integration step 2 (API foundation), `distill_connect_codes` since step 3 (connecting accounts), `requests.updated_at` since step 4 (endpoints 3.1 and 3.3; migration `database/migrations/2026-12-10_requests_updated_at.sql` for databases with data), `receipt_matches`, `receipt_match_lines`, `request_items.receipt_price` and `assignments.verified_by` since step 5 (endpoint 3.2; migration `database/migrations/2026-12-10_receipt_matches.sql`), `guest_sessions`, `guest_session_requests` and `request_receipt_checks` since step 6 (Upload receipt, 4.1 and 4.2; migration `database/migrations/2026-12-10_guest_sessions.sql`). Contract draft 0.5 replaced `receipt_matches.store_id` and `store_name_read` with `store_name_printed` (migration `database/migrations/2026-12-11_store_as_printed.sql`). All existing tables stay.
 
 ### 5.1 Overview
 
@@ -220,7 +220,6 @@ erDiagram
     users ||--o| distill_connections : "connects"
     users ||--o{ distill_connect_codes : "asks for"
     requests ||--o| receipt_matches : "is checked by"
-    stores ||--o{ receipt_matches : "bought at"
     receipt_matches ||--|{ receipt_match_lines : "has"
     request_items ||--o{ receipt_match_lines : "is covered by"
     users ||--o{ guest_sessions : "starts"
@@ -297,13 +296,11 @@ The receipt lines Distill matched to one request: one row per request (the curre
 | receipt_reference | text | not null; Distill's id for the receipt, e.g. `rcp_3f2a9c1e5b7d4e8a` |
 | send_id | text | not null; Distill's id for the send, e.g. `snd_5b7d4e8a` |
 | source | text | not null, one of `distill_member`, `distill_guest` |
-| store_id | integer | not null, **FK → stores.id** |
-| store_name_read | text | not null; `storeName` as Distill read it |
+| store_name_printed | text | null; `storeNameAsPrinted`, the store as printed on the receipt; shown to the requester, not checked (contract 0.5) |
 | purchased_at | timestamptz | not null; `purchaseDate` + `purchaseTime` read as Europe/Lisbon time |
 | receipt_total | numeric(8,2) | not null; `receiptTotalCents` (a required field), for information only; ≥ 0 |
 | total | numeric(8,2) | not null, ≥ 0; `totalCents`, the amount the requester repays (copied to `assignments.amount`) |
 | received_at | timestamptz | not null, default now(); set again when a retry replaces the match |
-| | | **FK (request_id, store_id) → request_stores**: the store must be one of the request's stores (as in `till_transactions`) |
 
 Index: `receipt_matches (receipt_reference)`.
 
@@ -360,7 +357,7 @@ Per request: the last lookup at Distill (contract 4.2) and the last refused rece
 | request_id | integer | **PK**, **FK → requests.id** |
 | last_lookup_at | timestamptz | null; when Distill was last asked (at most once every 30 seconds per request) |
 | lookup_status | text | null; one of `none`, `in_progress`, `expired`, `sent`: Distill's last answer |
-| refusal_code | text | null; the error code of the last refused receipt (`store_not_allowed`, …), from a PUT 3.2 or a lookup |
+| refusal_code | text | null; the error code of the last refused receipt (`purchased_before_acceptance`, …), from a PUT 3.2 or a lookup |
 | refused_at | timestamptz | null; when it was refused |
 
 *Why:* the 30-second limit must hold across page loads, browsers and both people (requester and helper), so it is stored, and claimed with one `INSERT … ON CONFLICT DO UPDATE … WHERE` so two page loads cannot both call Distill. The refusal is saved after the rollback of the refused send, so the task page can explain it (US-37). A new guest session clears `lookup_status` and the refusal.

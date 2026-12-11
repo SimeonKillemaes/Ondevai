@@ -19,8 +19,6 @@ final class ReceiptRefusalText
         'brand_rule_broken',
         'line_already_used',
         'purchase_time_missing',
-        'store_unknown',
-        'store_not_allowed',
         'purchased_before_acceptance',
     ];
 
@@ -42,8 +40,6 @@ final class ReceiptRefusalText
         'brand_rule_broken' => ["An item was sent as another brand, but {name} wants only this brand or named no brand.", self::UPLOAD_AGAIN],
         'line_already_used' => ['A line of this receipt was already used for another request.', self::UPLOAD_AGAIN],
         'purchase_time_missing' => ['Distill could not read the date or time of the purchase.', 'Upload the receipt again and correct the date and time, or report the payment instead.'],
-        'store_unknown' => ['OndeVai does not know the store on the receipt.', 'Upload the receipt again and correct the store, or report the payment instead.'],
-        'store_not_allowed' => ["This store isn't one {name} allowed.", 'Report the payment instead, or upload a receipt from an allowed store.'],
         'purchased_before_acceptance' => ['The receipt is from before you accepted the request.', 'Upload the receipt of this shopping trip, or report the payment instead.'],
         'unavailable' => ['OndeVai could not take the receipt just now.', 'Try again in a moment, or report the payment instead.'],
     ];

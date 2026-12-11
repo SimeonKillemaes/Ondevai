@@ -15,7 +15,7 @@ final class ReceiptRefusalTextTest extends TestCase
     private const CONTRACT_32_CODES = [
         'invalid_key', 'invalid_body', 'not_connected', 'request_not_found', 'not_the_helper', 'request_not_accepted',
         'already_matched', 'receipt_already_used', 'items_incomplete', 'nothing_bought', 'brand_rule_broken',
-        'line_already_used', 'purchase_time_missing', 'store_unknown', 'store_not_allowed', 'purchased_before_acceptance',
+        'line_already_used', 'purchase_time_missing', 'purchased_before_acceptance',
         'unavailable',
     ];
 
@@ -37,10 +37,19 @@ final class ReceiptRefusalTextTest extends TestCase
 
     public function testTheMessagesFromTheSpecification(): void
     {
-        $this->assertSame("This store isn't one Joana allowed.", ReceiptRefusalText::reason('store_not_allowed', 'Joana'));
+        $this->assertSame("Distill did not send every item of Joana's list.", ReceiptRefusalText::reason('items_incomplete', 'Joana'));
         $this->assertSame('The receipt is from before you accepted the request.', ReceiptRefusalText::reason('purchased_before_acceptance', 'Joana'));
         $this->assertSame('Nothing for this request is on the receipt.', ReceiptRefusalText::reason('nothing_bought', 'Joana'));
         $this->assertSame('Close it as nothing available.', ReceiptRefusalText::whatToDo('nothing_bought'));
+    }
+
+    public function testTheStoreCodesAreGoneSinceContract05(): void
+    {
+        foreach (['store_unknown', 'store_not_allowed'] as $code) {
+            $this->assertNull(ApiError::tryFrom($code), $code);
+            $this->assertNotContains($code, ReceiptRefusalText::codes(), $code);
+            $this->assertNotContains($code, ReceiptRefusalText::RECORDED_CODES, $code);
+        }
     }
 
     public function testOnlyRefusalsAboutTheReceiptAreSaved(): void

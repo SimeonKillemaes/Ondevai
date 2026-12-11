@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ReceiptOverviewTest extends TestCase
 {
-    private const MATCH = ['store_name' => 'Continente Bom Dia Foz', 'purchased_at' => '2026-12-12 18:42:00+00', 'total' => '9.01'];
+    private const MATCH = ['store_name_printed' => 'CONTINENTE BOM DIA FOZ', 'purchased_at' => '2026-12-12 18:42:00+00', 'total' => '9.01'];
 
     public function testEveryOutcomeIsShownWithItsLabelInListOrder(): void
     {
@@ -50,8 +50,20 @@ final class ReceiptOverviewTest extends TestCase
         $this->assertStringContainsString('<strong class="receipt-total__amount">€9.01</strong>', $html);
         $this->assertStringContainsString('Checked by receipt', $html);
         $this->assertStringContainsString('<svg class="icon"', $html, 'the badge has an icon and a text, not colour alone');
-        $this->assertStringContainsString('Continente Bom Dia Foz · 12 December 2026, 18:42', $html, 'Lisbon time');
+        $this->assertStringContainsString('12 December 2026, 18:42', $html, 'Lisbon time');
+        $this->assertStringContainsString('Store on the receipt: CONTINENTE BOM DIA FOZ', $html, 'as printed, not checked');
+        $this->assertStringNotContainsString('No store printed', $html);
         $this->assertStringContainsString('Joana will repay €9.01.', $html);
+    }
+
+    public function testNoStorePrintedIsSaidInWords(): void
+    {
+        foreach ([null, '   '] as $printed) {
+            $html = $this->render(match: ['store_name_printed' => $printed] + self::MATCH);
+
+            $this->assertStringContainsString('No store printed on the receipt', $html);
+            $this->assertStringNotContainsString('Store on the receipt:', $html);
+        }
     }
 
     public function testEverythingFromDistillIsEscaped(): void
@@ -63,13 +75,16 @@ final class ReceiptOverviewTest extends TestCase
         $this->assertStringNotContainsString('<script>', $html);
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
         $this->assertStringNotContainsString('<img', $html);
+
+        $html = $this->render(match: ['store_name_printed' => '<b>CONTINENTE</b>'] + self::MATCH);
+        $this->assertStringContainsString('Store on the receipt: &lt;b&gt;CONTINENTE&lt;/b&gt;', $html, 'the printed store too');
     }
 
     /**
      * @param list<array<string, mixed>>|null $items
      * @param list<array<string, mixed>>|null $lines
      */
-    private function render(?array $items = null, ?array $lines = null): string
+    private function render(?array $items = null, ?array $lines = null, array $match = self::MATCH): string
     {
         $items ??= [
             $this->item(1, 1, 'Leite meio-gordo', null, 2, 'bought', '1.78'),
@@ -85,7 +100,7 @@ final class ReceiptOverviewTest extends TestCase
         ];
 
         return View::render('partials/receipt-overview', [
-            'overview' => ReceiptOverview::build(self::MATCH, $items, $lines),
+            'overview' => ReceiptOverview::build($match, $items, $lines),
             'heading' => 'What you bought',
             'repayText' => 'Joana will repay €9.01.',
         ], null);

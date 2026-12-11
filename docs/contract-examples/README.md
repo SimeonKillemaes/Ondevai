@@ -37,8 +37,6 @@ One file per error code in sections 1 to 4. Only the message of `request_not_acc
 | `error-line_already_used.json` | 409 | OndeVai |
 | `error-code_invalid.json` | 422 | OndeVai |
 | `error-nothing_bought.json` | 422 | OndeVai |
-| `error-store_unknown.json` | 422 | OndeVai |
-| `error-store_not_allowed.json` | 422 | OndeVai |
 | `error-purchased_before_acceptance.json` | 422 | OndeVai |
 | `error-purchase_time_missing.json` | 422 | OndeVai |
 | `error-brand_rule_broken.json` | 422 | OndeVai |

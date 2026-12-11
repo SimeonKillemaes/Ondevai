@@ -133,7 +133,6 @@ function receiptMatchService(): ReceiptMatchService
         new ReceiptMatchRepository($db),
         new RequestRepository($db),
         new AssignmentRepository($db),
-        new StoreRepository($db),
         new ReceiptCheckRepository($db),   // remembers why a receipt was refused (US-37)
     );
 }

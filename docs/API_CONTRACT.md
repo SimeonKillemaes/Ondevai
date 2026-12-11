@@ -1,6 +1,6 @@
 # OndeVai x Distill: API Contract (version 1)
 
-**Status:** draft 0.4 for review by both sides, 10 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10, since 0.3 in section 11). Nothing is built against this until both owners approve it.
+**Status:** draft 0.5 for review by both sides, 11 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10, since 0.3 in section 11, since 0.4 in section 12). Nothing is built against this until both owners approve it.
 
 | | OndeVai | Distill |
 |---|---|---|
@@ -199,7 +199,7 @@ Content-Type: application/json
   "receiptReference": "rcp_3f2a9c1e5b7d4e8a",
   "sendId": "snd_5b7d4e8a",
   "source": "distill_member",
-  "storeName": "CONTINENTE BOM DIA FOZ",
+  "storeNameAsPrinted": "CONTINENTE BOM DIA FOZ",
   "purchaseDate": "2026-12-12",
   "purchaseTime": "18:42",
   "receiptTotalCents": 4732,
@@ -230,8 +230,8 @@ Content-Type: application/json
 
 **Fields**
 - `source`: `distill_member` (use case 1) or `distill_guest` (use case 2).
-- `storeName`, `purchaseDate`, `purchaseTime`: as read from the receipt, after the helper's corrections. Any of them may be `null` if unreadable; OndeVai then answers 422.
-- `storeName` matches an OndeVai store when both names are the same after ignoring capitals, accents, extra spaces and any part in brackets. `CONTINENTE BOM DIA FOZ` matches `Continente Bom Dia Foz`; `CONTINENTE BOM DIA CUFRA` matches `Continente Bom Dia Cufra (Av. da Boavista)`.
+- `storeNameAsPrinted`: the store as printed on the receipt, after the helper's corrections (for example `CONTINENTE V NV GAIA`), or `null` when no store is printed. OndeVai does not check it against its stores: it shows it to the requester as it is, so they can see where the shopping was bought. The request's allowed stores guide the helper before shopping; they are not checked against the receipt.
+- `purchaseDate`, `purchaseTime`: as read from the receipt, after the helper's corrections. Either may be `null` if unreadable; OndeVai then answers 422 `purchase_time_missing`.
 - The purchase counts as after acceptance when its minute (Europe/Lisbon) is the same as or later than the minute of `acceptedAt`. A receipt has no seconds, so a purchase in the minute of acceptance is accepted.
 - `receiptTotalCents`: the whole receipt's total, for information. Not compared with `totalCents`.
 - `items`: every item of the request exactly once.
@@ -273,8 +273,6 @@ OndeVai makes the checks in the order of this table and answers with the first o
 | 422 | `brand_rule_broken` | `alternative` on an `only_this_brand` item, or on an item without a brand |
 | 409 | `line_already_used` | A `lineId` is already assigned to another request |
 | 422 | `purchase_time_missing` | `purchaseDate` or `purchaseTime` is null |
-| 422 | `store_unknown` | `storeName` is null or matches no OndeVai store |
-| 422 | `store_not_allowed` | The store is not one of the request's allowed stores |
 | 422 | `purchased_before_acceptance` | Purchase date and time are before `acceptedAt` |
 | 503 | `unavailable` | OndeVai cannot take the call now |
 
@@ -408,7 +406,8 @@ Errors: 401 `invalid_key` · 403 `not_the_helper` (the acting user is not the he
 | Every item of the request appears exactly once, with a valid outcome | Distill before sending; OndeVai with `items_incomplete` |
 | A different brand on an `only_this_brand` item is never sent as alternative. An item without a brand is never sent as alternative. | Distill (the line goes to the helper and the item is skipped); OndeVai with `brand_rule_broken` |
 | No line is sent as "flagged"; Send stays blocked until every flag is resolved | Distill |
-| Store is known and allowed; purchase came after acceptance | OndeVai (Distill only reports what it read) |
+| The purchase came after acceptance | OndeVai (Distill only reports what it read) |
+| The store on the receipt is shown to the requester, not checked | OndeVai |
 | A send is accepted only while the request is accepted, or bought with the same receipt | OndeVai |
 | A successful send moves the request to bought | OndeVai |
 | Points: 100 only after a passed receipt check, at least 10 EUR, within the weekly and per pair caps | OndeVai, unchanged |
@@ -424,7 +423,7 @@ Errors: 401 `invalid_key` · 403 `not_the_helper` (the acting user is not the he
 |---|---|---|
 | OndeVai asleep or slow | "OndeVai is waking up, sending…" for about 90 seconds | Wait |
 | Still no answer (use case 1) | "Waiting to send to OndeVai" on the saved receipt; retried when Ana opens it | Tap Send again |
-| 422 in a guest session | OndeVai's message | Correct store, date or time and send again within the 10 minutes |
+| 422 in a guest session | OndeVai's message | Correct the date or time and send again within the 10 minutes |
 | 422 in use case 1 | "Not accepted by OndeVai" with the reason | Tap "Move to household"; no correction after saving |
 | 422 `nothing_bought` | "Nothing for this request on the receipt. Close it in OndeVai as nothing available." | Guest: session ends. Use case 1: "Move to household" |
 | 404 or 409, request cancelled or expired | "Joana's request was cancelled on OndeVai. These lines weren't sent." | Use case 1: "Move to household". Guest: session ends |
@@ -505,3 +504,16 @@ Proposed by Distill and agreed by OndeVai on 10 December 2026.
 
 1. **3.2**: `alternative` only on an `other_brand_ok` item that names a brand; an item without a brand is always `bought`. Distill decides the outcome; OndeVai only checks that it fits the item. This replaces the part of change 6 in section 9 that allowed `alternative` without a brand. `brand_rule_broken` also covers `alternative` on an item without a brand. Example item 103 (3.1) now has a brand.
 2. **`error-brand_rule_broken.json`**: new message that fits both cases: "This item cannot be sent as an alternative: either the requester wants only this brand, or the list names no brand."
+
+---
+
+## 12. Changes since draft 0.4
+
+Proposed by Distill and agreed by OndeVai on 11 December 2026.
+
+1. **3.2, no store check.** A store name printed on a receipt cannot be matched reliably to a store: receipts print it in different ways (for example "CBD Campo 24 Agosto" or "CONTINENTE V NV GAIA"), and a store chosen by the helper would only prove that they chose an allowed store. The other checks cover what matters: the purchase came after acceptance, a receipt is sent only once, and the requester repays exactly the matched lines.
+   - `storeName` is replaced by `storeNameAsPrinted`: the store as printed, or `null`. OndeVai shows it on the request page and does not check it.
+   - `store_unknown` and `store_not_allowed` are removed from the errors table of 3.2; the store name matching rule is gone.
+   - Section 5: "Store is known and allowed" is replaced by "The store on the receipt is shown to the requester, not checked".
+   - Section 6: in a guest session the helper corrects the date or time (no longer the store).
+2. **Example files** (section 7): `storeName` becomes `storeNameAsPrinted` in `receipt-match-member.json`, `receipt-match-guest.json`, `receipt-match-two-lines.json`, `receipt-match-weighed.json` and in the `match` of `request-lines-sent.json`; `error-store_unknown.json` and `error-store_not_allowed.json` are removed.

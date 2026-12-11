@@ -28,7 +28,6 @@ final class FakeDistillController extends Controller
 {
     public const ACTIONS = ['send' => 'sent', 'not_accepted' => 'not_accepted', 'expire' => 'expired', 'cancel' => 'cancelled'];
     private const FAKE_PRICE_CENTS = 199;
-    private const UNKNOWN_STORE = 'CONTINENTE LOJA INVENTADA';
 
     public function __construct(
         private readonly GuestSessionRepository $sessions,
@@ -123,14 +122,18 @@ final class FakeDistillController extends Controller
      * A pretend receipt in the shape of contract 3.2 that shows every case in one send:
      * item 1 bought (two receipt lines when 2 or more were asked), item 2 another brand when its rule
      * allows that (otherwise bought by weight), items 3 and later not available. Bought now, in the
-     * first allowed store; with $wrongStore a store OndeVai does not know, so OndeVai refuses it.
+     * first allowed store (printed in capitals, like a real receipt); with $beforeAcceptance a day before the
+     * helper accepted the request, so OndeVai refuses it with purchased_before_acceptance.
      *
      * @param array<string, mixed> $request in the shape of 3.1
      * @return array<string, mixed>
      */
-    private static function receiptFor(array $request, bool $wrongStore): array
+    private static function receiptFor(array $request, bool $beforeAcceptance): array
     {
-        $now = new DateTimeImmutable('now', new DateTimeZone('Europe/Lisbon'));
+        $lisbon = new DateTimeZone('Europe/Lisbon');
+        $boughtAt = $beforeAcceptance
+            ? (new DateTimeImmutable((string) $request['acceptedAt']))->setTimezone($lisbon)->modify('-1 day')
+            : new DateTimeImmutable('now', $lisbon);
         $items = [];
         $total = 0;
         foreach (array_values($request['items']) as $index => $item) {
@@ -145,9 +148,9 @@ final class FakeDistillController extends Controller
             'receiptReference' => 'rcp_fake_' . bin2hex(random_bytes(8)),
             'sendId' => 'snd_fake_' . bin2hex(random_bytes(6)),
             'source' => 'distill_guest',
-            'storeName' => $wrongStore ? self::UNKNOWN_STORE : mb_strtoupper($request['allowedStores'][0]['name'] ?? ''),
-            'purchaseDate' => $now->format('Y-m-d'),
-            'purchaseTime' => $now->format('H:i'),
+            'storeNameAsPrinted' => mb_strtoupper($request['allowedStores'][0]['name'] ?? ''),
+            'purchaseDate' => $boughtAt->format('Y-m-d'),
+            'purchaseTime' => $boughtAt->format('H:i'),
             'receiptTotalCents' => $total + 500,                 // the helper also bought something for themself
             'items' => $items,
             'totalCents' => $total,

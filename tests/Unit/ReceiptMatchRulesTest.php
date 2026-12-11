@@ -6,7 +6,6 @@ namespace OndeVai\Tests\Unit;
 
 use DateTimeImmutable;
 use OndeVai\Services\ReceiptMatchRules;
-use OndeVai\Services\StoreNameMatcher;
 use PHPUnit\Framework\TestCase;
 
 /** Contract 3.2: the checks that compare a valid body with the request (no database). */
@@ -97,37 +96,6 @@ final class ReceiptMatchRulesTest extends TestCase
         $this->assertSame([1 => 178, 2 => null], $prices);
     }
 
-    // --- store names ---
-
-    public function testEveryStoreMatchesItsUpperCaseAccentFreeNameWithoutBrackets(): void
-    {
-        $stores = self::seedStores();
-        $this->assertCount(8, $stores);
-
-        foreach ($stores as $store) {
-            $printed = strtoupper(strtr((string) preg_replace('/\s*\([^)]*\)/u', '', $store['name']), [
-                'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'é' => 'e', 'ê' => 'e', 'í' => 'i',
-                'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ú' => 'u', 'ç' => 'c',
-            ]));
-            $this->assertMatchesRegularExpression('/^[A-Z0-9 ]+$/', $printed, "test input for {$store['name']}");
-            $this->assertSame($store['id'], StoreNameMatcher::find($printed, $stores), $printed);
-            $this->assertSame($store['id'], StoreNameMatcher::find("  $printed  ", $stores), 'extra spaces');
-        }
-    }
-
-    public function testStoreNamesWithAccentsSpacesAndBrackets(): void
-    {
-        $stores = self::seedStores();
-
-        $this->assertSame(3, StoreNameMatcher::find('CONTINENTE BOM DIA CUFRA', $stores), 'the contract example');
-        $this->assertSame(6, StoreNameMatcher::find('Continente  Gaia   Jardim (ARRÁBIDA)', $stores));
-        $this->assertSame(4, StoreNameMatcher::find('CONTINENTE BOM DIA VIA RAPIDA', $stores), 'Rápida without accent');
-        $this->assertNull(StoreNameMatcher::find('CONTINENTE V NV GAIA', $stores), 'a shortened name is unknown');
-        $this->assertNull(StoreNameMatcher::find('CONTINENTE', $stores));
-        $this->assertNull(StoreNameMatcher::find('   ', $stores));
-        $this->assertNull(StoreNameMatcher::find(null, $stores));
-    }
-
     // --- helpers ---
 
     /** @return list<array{itemId: int}> */
@@ -139,14 +107,5 @@ final class ReceiptMatchRulesTest extends TestCase
     private static function before(string $date, string $time, DateTimeImmutable $accepted): bool
     {
         return ReceiptMatchRules::purchasedBeforeAcceptance(ReceiptMatchRules::purchasedAt($date, $time), $accepted);
-    }
-
-    /** The stores as in database/seed.sql, so this test follows the real store table. @return list<array{id: int, name: string}> */
-    private static function seedStores(): array
-    {
-        $seed = (string) file_get_contents(__DIR__ . '/../../database/seed.sql');
-        preg_match_all("/^\s*\((\d+), '(Continente[^']*)', '(?:hipermercado|bom_dia|modelo)'/mu", $seed, $matches, PREG_SET_ORDER);
-
-        return array_map(fn (array $m): array => ['id' => (int) $m[1], 'name' => $m[2]], $matches);
     }
 }

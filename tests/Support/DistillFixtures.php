@@ -12,7 +12,6 @@ use OndeVai\Repositories\HelperRequestRepository;
 use OndeVai\Repositories\ReceiptCheckRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
-use OndeVai\Repositories\StoreRepository;
 use OndeVai\Repositories\UserRepository;
 use OndeVai\Services\AcceptedRequestList;
 use OndeVai\Services\DistillClient;
@@ -95,12 +94,13 @@ trait DistillFixtures
     }
 
     /**
-     * A match in the shape of 3.2 for that request, as Distill sends it after a guest session.
+     * A match in the shape of 3.2 for that request, as Distill sends it after a guest session. Bought at
+     * 18:31 Lisbon time, after ACCEPTED_AT; with $beforeAcceptance at 17:04, one minute before it.
      *
      * @param array{code: string, itemId: int} $request
      * @return array<string, mixed>
      */
-    private function guestMatch(array $request, string $storeName = 'CONTINENTE BOM DIA FOZ'): array
+    private function guestMatch(array $request, bool $beforeAcceptance = false): array
     {
         $suffix = bin2hex(random_bytes(4));
 
@@ -108,9 +108,9 @@ trait DistillFixtures
             'receiptReference' => "rcp_it_$suffix",
             'sendId' => "snd_it_$suffix",
             'source' => 'distill_guest',
-            'storeName' => $storeName,
+            'storeNameAsPrinted' => 'CONTINENTE BOM DIA FOZ',
             'purchaseDate' => '2026-12-12',
-            'purchaseTime' => '18:31',
+            'purchaseTime' => $beforeAcceptance ? '17:04' : '18:31',
             'receiptTotalCents' => 2215,
             'items' => [[
                 'itemId' => $request['itemId'],
@@ -136,7 +136,6 @@ trait DistillFixtures
             new ReceiptMatchRepository($db),
             new RequestRepository($db),
             new AssignmentRepository($db),
-            new StoreRepository($db),
             new ReceiptCheckRepository($db),
         );
     }

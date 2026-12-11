@@ -208,8 +208,8 @@ As a helper, I want the lines from my receipt to be checked by OndeVai so that t
   9. `alternative` on an `only_this_brand` item, or on an item without a brand: 422 `brand_rule_broken`. Distill decides the outcome; OndeVai only checks that it fits the item and never compares the brand on the receipt line with the brand on the list.
   10. A `lineId` already assigned to another request: 409 `line_already_used`.
   11. `purchaseDate` or `purchaseTime` is null: 422 `purchase_time_missing`.
-  12. `storeName` is null or matches no OndeVai store: 422 `store_unknown`. Names match when they are the same after ignoring capitals, accents, extra spaces and any part in brackets. The store is not one of the request's stores: 422 `store_not_allowed`.
-  13. The purchase, read as Europe/Lisbon local time, is in an earlier minute than `acceptedAt`: 422 `purchased_before_acceptance`. The same minute is allowed (a receipt has no seconds).
+  *(Changed in contract 0.5: the store on the receipt is no longer checked; `store_unknown` and `store_not_allowed` are gone. See US-36.)*
+  12. The purchase, read as Europe/Lisbon local time, is in an earlier minute than `acceptedAt`: 422 `purchased_before_acceptance`. The same minute is allowed (a receipt has no seconds).
 - **Status rules:**
   - Request *accepted* and the receipt is new: the match is stored and the request becomes *bought*.
   - Same `code`, `receiptReference` and `sendId` again: a retry. While *accepted* it is handled as the first send; while *bought* it replaces the earlier match (lines, outcomes, prices, amount). Both answer 200.
@@ -266,12 +266,13 @@ As a helper or requester, I want to see that a receipt is on its way and to fetc
 As a requester, I want to see what each item really cost so that I know what I repay.
 - After a passed receipt check, the request page lists every item with its outcome (Bought / Other brand / Skipped), the receipt line names, quantity and unit, and its price.
 - The total is the amount to repay, with a **Receipt checked** badge (icon and text) instead of "verified by Continente".
+- *(changed in contract 0.5)* The store as printed on the receipt (`storeNameAsPrinted`, for example "CONTINENTE V NV GAIA") is shown as it is, or "No store printed on the receipt". OndeVai does not check it against the allowed stores; the requester judges it.
 - Requests confirmed with the simulated till keep "Continente confirmation – simulation".
 
 **US-37 Helper sees the result of the receipt check** *(new in Assignment 3)*
 As a helper, I want to see whether my receipt was accepted so that I know what to do next.
 - Passed: the task page shows **Receipt checked**, the amount, each item's outcome and price, and the next step (mark delivered). It also says whether the request can earn points (amount at least €10).
-- Refused: the task page shows the reason in plain language for each error code (for example "This store is not one of the stores Joana chose") and what to do: upload again in a new session, or report the payment (simulated fallback).
+- Refused: the task page shows the reason in plain language for each error code (for example "The receipt is from before you accepted the request") and what to do: upload again in a new session, or report the payment (simulated fallback).
 
 ### Not in Assignment 3
 Any Distill feature the contract does not ask for (categories, households, Distill groups), receipt photos in OndeVai, notifications or webhooks, and changes to the contract made by one side alone.

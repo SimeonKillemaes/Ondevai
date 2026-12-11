@@ -100,17 +100,17 @@ final class ReceiptLookupTest extends DatabaseTestCase
     public function testARefusedSendKeepsTheRequestAcceptedAndTheHelperSeesWhy(): void
     {
         $request = $this->acceptedRequest();
-        $this->scenario(['lines' => [$request['code'] => 'sent'], 'matches' => [$request['code'] => $this->guestMatch($request, 'CONTINENTE MATOSINHOS')]]);
+        $this->scenario(['lines' => [$request['code'] => 'sent'], 'matches' => [$request['code'] => $this->guestMatch($request, beforeAcceptance: true)]]);
         $service = $this->lookupService($this->db, $this->fakeClient());
 
-        $this->assertSame(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], $service->lookup($request['id'], 5));
+        $this->assertSame(['outcome' => 'refused', 'refusal' => 'purchased_before_acceptance'], $service->lookup($request['id'], 5));
         $this->assertSame('accepted', $this->requestStatus($request['id']));
-        $this->assertSame("This store isn't one Joana allowed.", $service->panel($request['id'], 'accepted', 'Joana')['refusal']);
+        $this->assertSame('The receipt is from before you accepted the request.', $service->panel($request['id'], 'accepted', 'Joana')['refusal']);
 
-        [$type, $message] = ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], true, 'Joana');
+        [$type, $message] = ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'purchased_before_acceptance'], true, 'Joana');
         $this->assertSame('error', $type);
-        $this->assertStringContainsString("This store isn't one Joana allowed. Report the payment instead", $message);
-        $this->assertStringNotContainsString('Joana allowed', ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'store_not_allowed'], false, '')[1], 'the requester gets a general message');
+        $this->assertStringContainsString('The receipt is from before you accepted the request. Upload the receipt of this shopping trip', $message);
+        $this->assertStringNotContainsString('before you accepted', ReceiptLookupService::message(['outcome' => 'refused', 'refusal' => 'purchased_before_acceptance'], false, '')[1], 'the requester gets a general message');
     }
 
     public function testAMatchNotInTheContractsShapeIsNotApplied(): void
@@ -170,10 +170,10 @@ final class ReceiptLookupTest extends DatabaseTestCase
         $this->assertFalse($this->fetchValue('SELECT refusal_code FROM request_receipt_checks WHERE request_id = :id', ['id' => $request['id']]), 'not_the_helper is not saved');
 
         try {
-            $service->match($pedro, $request['code'], $this->guestMatch($request, 'CONTINENTE INVENTADO'));
+            $service->match($pedro, $request['code'], $this->guestMatch($request, beforeAcceptance: true));
         } catch (\OndeVai\Api\ApiException) {
         }
-        $this->assertSame('store_unknown', $this->fetchValue('SELECT refusal_code FROM request_receipt_checks WHERE request_id = :id', ['id' => $request['id']]));
+        $this->assertSame('purchased_before_acceptance', $this->fetchValue('SELECT refusal_code FROM request_receipt_checks WHERE request_id = :id', ['id' => $request['id']]));
     }
 
     /** @return array{0: bool, 1: bool} waiting, expired */

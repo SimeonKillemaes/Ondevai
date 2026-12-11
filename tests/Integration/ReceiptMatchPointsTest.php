@@ -11,7 +11,6 @@ use OndeVai\Repositories\PointsRepository;
 use OndeVai\Repositories\RatingRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
-use OndeVai\Repositories\StoreRepository;
 use OndeVai\Services\ClosingService;
 use OndeVai\Services\PointsService;
 use OndeVai\Services\ReceiptMatchService;
@@ -56,10 +55,10 @@ final class ReceiptMatchPointsTest extends DatabaseTestCase
         $this->execute('INSERT INTO request_stores (request_id, store_id) VALUES (:r, :s)', ['r' => $requestId, 's' => self::FOZ]);
         $this->execute("INSERT INTO assignments (request_id, helper_id, accepted_at) VALUES (:r, :h, '2026-12-12 17:05:00+00')", ['r' => $requestId, 'h' => self::PEDRO]);
 
-        $service = new ReceiptMatchService($this->db, new ReceiptMatchRepository($this->db), new RequestRepository($this->db), new AssignmentRepository($this->db), new StoreRepository($this->db));
+        $service = new ReceiptMatchService($this->db, new ReceiptMatchRepository($this->db), new RequestRepository($this->db), new AssignmentRepository($this->db));
         $service->match(new ActingUser('pedro@example.com', self::PEDRO, 'pedro@example.com', true), $code, [
             'receiptReference' => "rcp_$code", 'sendId' => "snd_$code", 'source' => 'distill_member',
-            'storeName' => 'CONTINENTE BOM DIA FOZ', 'purchaseDate' => '2026-12-12', 'purchaseTime' => '18:00',
+            'storeNameAsPrinted' => 'CONTINENTE BOM DIA FOZ', 'purchaseDate' => '2026-12-12', 'purchaseTime' => '18:00',
             'receiptTotalCents' => $totalCents,
             'items' => [['itemId' => $itemId, 'outcome' => 'bought', 'lines' => [
                 ['lineId' => "ln_$code", 'name' => 'AZEITE', 'brand' => null, 'quantity' => 1, 'unit' => 'each', 'unitPriceCents' => $totalCents, 'priceCents' => $totalCents],

@@ -10,7 +10,6 @@ use OndeVai\Core\Env;
 use OndeVai\Repositories\AssignmentRepository;
 use OndeVai\Repositories\ReceiptMatchRepository;
 use OndeVai\Repositories\RequestRepository;
-use OndeVai\Repositories\StoreRepository;
 use OndeVai\Services\ReceiptMatchService;
 use PDO;
 
@@ -99,7 +98,7 @@ final class ConcurrentReceiptMatchTest extends DatabaseTestCase
 
     private function service(PDO $db): ReceiptMatchService
     {
-        return new ReceiptMatchService($db, new ReceiptMatchRepository($db), new RequestRepository($db), new AssignmentRepository($db), new StoreRepository($db));
+        return new ReceiptMatchService($db, new ReceiptMatchRepository($db), new RequestRepository($db), new AssignmentRepository($db));
     }
 
     /** @return array<string, mixed> */
@@ -109,7 +108,7 @@ final class ConcurrentReceiptMatchTest extends DatabaseTestCase
             'receiptReference' => $receiptReference,
             'sendId' => "snd_$receiptReference",
             'source' => 'distill_member',
-            'storeName' => 'CONTINENTE BOM DIA FOZ',
+            'storeNameAsPrinted' => 'CONTINENTE BOM DIA FOZ',
             'purchaseDate' => '2026-12-12',
             'purchaseTime' => '18:00',
             'receiptTotalCents' => 1000,
