@@ -400,3 +400,8 @@ With `DISTILL_CLIENT=fake` in `.env` (as in step 6), after `php bin/db.php reset
 | A8.3 | New request for Inês with 1 item; Upload receipt → **Send a receipt from before acceptance** | Top: "OndeVai did not accept the receipt. See why in the Receipt card below." Card: "The receipt is from before you accepted the request. Upload the receipt of this shopping trip, or report the payment instead." The request stays *Accepted* | As expected | 11/12/2026 |
 | A8.4 | Same request: Upload receipt → **Send** | Accepted now; the refusal message is gone | As expected | 11/12/2026 |
 | A8.5 | Make the browser 360 px wide on the page of A8.1 | The store line is readable and wraps; no sideways scrolling | Not checked by hand yet; the Playwright phone run (360 px, no sideways scrolling) passes | 11/12/2026 |
+
+### Contract 0.6 – At most 10 requests per guest session (US-34; contract 4.1)
+
+Covered by automated tests (`GuestSessionRequestsTest`, `GuestSessionServiceTest::testAtMostTenRequestsAreSentAndSavedWithTheTaskPageFirst`): with 12 accepted requests, OndeVai sends 10, the task page first, then the 9 most recently accepted. No manual check: it needs 11+ accepted requests for one helper.
+

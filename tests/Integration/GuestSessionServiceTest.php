@@ -51,6 +51,32 @@ final class GuestSessionServiceTest extends DatabaseTestCase
         }
     }
 
+    public function testAtMostTenRequestsAreSentAndSavedWithTheTaskPageFirst(): void
+    {
+        // 12 new accepted requests, newer than any in the demo data; the task page is the oldest of them
+        $requests = [];
+        for ($i = 0; $i < 12; $i++) {
+            $requests[$i] = $this->acceptedRequest();
+            $this->execute("UPDATE assignments SET accepted_at = now() + make_interval(mins => :i) WHERE request_id = :r", ['i' => $i + 1, 'r' => $requests[$i]['id']]);
+        }
+        $taskPage = $requests[0];
+
+        $result = $this->guestSessionService($this->db, $this->fakeClient())->start(self::PEDRO, $taskPage['id']);
+
+        $this->assertNull($result['error']);
+        $codes = array_column($this->fakeCalls()[0]['body']['requests'], 'code');
+        $this->assertSame(10, count($codes), 'Distill refuses more than 10 (contract 4.1)');
+        $this->assertSame($taskPage['code'], $codes[0], 'the task page first, even though it is the oldest');
+        $expected = array_map(fn (int $i): string => $requests[$i]['code'], [11, 10, 9, 8, 7, 6, 5, 4, 3]);
+        $this->assertSame($expected, array_slice($codes, 1), 'then the 9 most recently accepted');
+
+        $sessionId = substr((string) $result['url'], strrpos((string) $result['url'], '/') + 1);
+        $this->assertSame(10, (int) $this->fetchValue(
+            'SELECT count(*) FROM guest_session_requests l JOIN guest_sessions s ON s.id = l.guest_session_id WHERE s.session_id = :s',
+            ['s' => $sessionId]
+        ), 'only the requests that were sent belong to the session');
+    }
+
     public function testOn201TheSessionIsSavedWithItsRequestsAndTheHelperIsSentToTheLink(): void
     {
         $request = $this->acceptedRequest();

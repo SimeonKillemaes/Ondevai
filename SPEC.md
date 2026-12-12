@@ -234,7 +234,7 @@ As a helper using Distill, I want to see in Distill what happened to a request I
 **US-34 Upload receipt through a guest session** *(new in Assignment 3, contract 4.1)*
 As a helper without a Distill account, I want to upload my receipt from OndeVai so that the amount is checked without reporting it by hand.
 - On the helper's task page (`/deliveries/{id}`), while the request is *accepted*, an **Upload receipt** button (POST with CSRF) is the main action. "Report payment (Continente confirmation – simulation)" stays below it as the fallback.
-- OndeVai calls `POST /api/v1/guest-sessions` on Distill with the Distill partner key, `X-Acting-User` = the helper's email, `returnUrl` = the full address of this task page, and `requests` in the shape of 3.1: every request the helper currently has accepted, so one receipt can cover several.
+- OndeVai calls `POST /api/v1/guest-sessions` on Distill with the Distill partner key, `X-Acting-User` = the helper's email, `returnUrl` = the full address of this task page, and `requests` in the shape of 3.1: the requests the helper currently has accepted, so one receipt can cover several; at most 10 (contract 4.1, draft 0.6): this task page's request first, then the most recently accepted ones.
 - On 201 OndeVai stores the session and redirects the helper to `url` at once.
 - If Distill refuses or does not answer, the helper stays on the task page and sees a message next to the button:
   - 429 `reading_limit_reached`: "You have used today's 20 receipt readings. Report the payment instead."

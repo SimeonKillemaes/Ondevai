@@ -1,6 +1,6 @@
 # OndeVai x Distill: API Contract (version 1)
 
-**Status:** draft 0.5 for review by both sides, 11 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10, since 0.3 in section 11, since 0.4 in section 12). Nothing is built against this until both owners approve it.
+**Status:** draft 0.6 for review by both sides, 12 December 2026 (changes since 0.1 in section 9, since 0.2 in section 10, since 0.3 in section 11, since 0.4 in section 12, since 0.5 in section 13). Nothing is built against this until both owners approve it.
 
 | | OndeVai | Distill |
 |---|---|---|
@@ -336,7 +336,7 @@ Content-Type: application/json
 - `requests` uses the same shape as section 3.1. One session can cover several requests.
 - `returnUrl` must start with OndeVai's agreed origin (`https://ondevai.onrender.com/`). Any other address is refused, so the link cannot send people to another site.
 - OndeVai's `returnUrl` is the helper's task page, `/deliveries/{id}` with OndeVai's numeric request id. It has no query string of its own.
-- OndeVai puts every request the helper has accepted in `requests`, so one receipt can cover several.
+- OndeVai puts the requests the helper has accepted in `requests`, so one receipt can cover several: at most 10 per session. When the helper has more than 10, OndeVai sends the request of the task page and the 9 most recently accepted.
 
 **Response 201**
 
@@ -362,7 +362,7 @@ Content-Type: application/json
 
 | Status | code | When |
 |---|---|---|
-| 400 | `invalid_body` | Missing field, no requests, invalid `returnUrl` |
+| 400 | `invalid_body` | Missing field, no requests, more than 10 requests, invalid `returnUrl` |
 | 401 | `invalid_key` | Missing or wrong partner key |
 | 429 | `reading_limit_reached` | The helper has used 20 readings today |
 | 429 | `partner_limit_reached` | OndeVai's daily total for the key is reached (number to agree) |
@@ -408,6 +408,7 @@ Errors: 401 `invalid_key` · 403 `not_the_helper` (the acting user is not the he
 | No line is sent as "flagged"; Send stays blocked until every flag is resolved | Distill |
 | The purchase came after acceptance | OndeVai (Distill only reports what it read) |
 | The store on the receipt is shown to the requester, not checked | OndeVai |
+| At most 10 requests per guest session | OndeVai sends at most 10; Distill refuses more with `invalid_body` |
 | A send is accepted only while the request is accepted, or bought with the same receipt | OndeVai |
 | A successful send moves the request to bought | OndeVai |
 | Points: 100 only after a passed receipt check, at least 10 EUR, within the weekly and per pair caps | OndeVai, unchanged |
@@ -517,3 +518,9 @@ Proposed by Distill and agreed by OndeVai on 11 December 2026.
    - Section 5: "Store is known and allowed" is replaced by "The store on the receipt is shown to the requester, not checked".
    - Section 6: in a guest session the helper corrects the date or time (no longer the store).
 2. **Example files** (section 7): `storeName` becomes `storeNameAsPrinted` in `receipt-match-member.json`, `receipt-match-guest.json`, `receipt-match-two-lines.json`, `receipt-match-weighed.json` and in the `match` of `request-lines-sent.json`; `error-store_unknown.json` and `error-store_not_allowed.json` are removed.
+
+## 13. Changes since draft 0.5
+
+Found by Distill while building 4.1 and agreed by OndeVai on 12 December 2026.
+
+1. **4.1, at most 10 requests per guest session.** Distill refuses a session with more than 10 requests with 400 `invalid_body`. OndeVai therefore sends at most 10: the request of the task page and the 9 most recently accepted. Added to the rules of 4.1, its errors table and section 5. The example files do not change.

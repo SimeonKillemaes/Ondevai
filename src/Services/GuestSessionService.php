@@ -17,6 +17,8 @@ use PDO;
 final class GuestSessionService
 {
     public const RESULTS = ['sent', 'expired', 'cancelled', 'not_accepted'];
+    /** Distill refuses a session with more requests (contract 4.1, draft 0.6) */
+    public const MAX_REQUESTS = 10;
 
     private const START_ERRORS = [
         'reading_limit_reached' => "You have used today's 20 receipt readings. Report the payment instead.",
@@ -38,7 +40,24 @@ final class GuestSessionService
     }
 
     /**
-     * Starts a session for every request the helper has accepted; $requestId is the task page.
+     * The requests to send in one session (contract 4.1): the task page's request first, then the most
+     * recently accepted ones, at most MAX_REQUESTS in all.
+     *
+     * @param list<array{id: int, request: array<string, mixed>}> $accepted
+     * @return list<array{id: int, request: array<string, mixed>}>
+     */
+    public static function forSession(array $accepted, int $taskPageRequestId): array
+    {
+        $taskPage = array_values(array_filter($accepted, fn (array $row): bool => $row['id'] === $taskPageRequestId));
+        $others = array_values(array_filter($accepted, fn (array $row): bool => $row['id'] !== $taskPageRequestId));
+        // newest acceptance first; acceptedAt is always in the same format (ApiFormat), so text order is time order
+        usort($others, fn (array $a, array $b): int => [$b['request']['acceptedAt'], $b['id']] <=> [$a['request']['acceptedAt'], $a['id']]);
+
+        return array_slice([...$taskPage, ...$others], 0, self::MAX_REQUESTS);
+    }
+
+    /**
+     * Starts a session for the requests the helper has accepted (at most MAX_REQUESTS); $requestId is the task page.
      *
      * @return array{url: ?string, error: ?string} the link to redirect to, or the message to show
      */
@@ -51,10 +70,11 @@ final class GuestSessionService
         $helperEmail = $request['helper_email'];                                // X-Acting-User = the helper
 
         $accepted = $this->acceptedRequests->forHelperWithIds($helperId);
-        $requestIds = array_column($accepted, 'id');
-        if (!in_array($requestId, $requestIds, true)) {
+        if (!in_array($requestId, array_column($accepted, 'id'), true)) {
             return ['url' => null, 'error' => 'This request is no longer waiting for a receipt.'];
         }
+        $accepted = self::forSession($accepted, $requestId);
+        $requestIds = array_column($accepted, 'id');
 
         $returnUrl = $this->appBaseUrl . '/deliveries/' . $requestId;          // no query string of its own
         try {
